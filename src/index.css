@@ -747,12 +747,18 @@ button.sc-btn:focus-visible {
   margin-left: auto;
   flex-shrink: 0;
   height: 28px;
+  /* Pin the session/connect capsule to the trailing edge. The command bar
+     scrolls at ~1280px; without this the primary MCP action sits off-screen
+     until the user scrolls the topbar. */
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  padding-left: 10px;
+  background: linear-gradient(90deg, transparent, var(--color-bg-panel) 32%);
+  pointer-events: none;
 }
-.axis-command-trailing .axis-mcp-cta-chip,
-.axis-command-trailing [data-testid='axis-mcp-hud'] {
-  height: 28px;
-  padding: 0 10px;
-  font-size: calc(11.5px * var(--ui-scale));
+.axis-command-trailing > * {
+  pointer-events: auto;
 }
 
 /* Module-bar trailing: Logs/Status + session icons (theme…Studio) */
@@ -1646,14 +1652,22 @@ button.sc-btn:focus-visible {
   background: color-mix(in srgb, var(--color-accent) 10%, transparent);
 }
 
-/* Status scanline + HUD capsules (click inspector, never hover-open) */
+/* Status shell: fixed scanline + expandable telemetry deck.
+   Click inspector, never hover-open. */
+.axis-statusbar-shell {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  min-height: 0;
+  position: relative;
+  z-index: 3;
+  background: var(--color-bg-panel);
+}
 .axis-statusbar {
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
   flex-shrink: 0;
-  position: relative;
-  z-index: 3;
   gap: var(--ui-statusbar-gap);
   height: var(--ui-statusbar-min-h);
   min-height: var(--ui-statusbar-min-h);
@@ -1667,8 +1681,15 @@ button.sc-btn:focus-visible {
   overflow-y: hidden;
   scrollbar-width: thin;
 }
-.axis-statusbar.is-compact {
-  gap: calc(var(--ui-statusbar-gap) * 0.75);
+.axis-statusbar-spacer {
+  flex: 1 1 auto;
+  min-width: 6px;
+}
+.axis-statusbar-message {
+  max-width: min(32vw, 420px);
+}
+.axis-statusbar-pnl {
+  white-space: nowrap;
 }
 .axis-statusbar-counts {
   gap: 0.35rem;
@@ -1688,79 +1709,453 @@ button.axis-statusbar-count {
   opacity: 0.55;
   user-select: none;
 }
-.axis-hud-perf-group {
+.axis-statusbar-expand {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   flex-shrink: 0;
-}
-.axis-hud-perf-group + .axis-hud-perf-group {
-  margin-left: 2px;
-  padding-left: 6px;
-  border-left: 1px solid var(--color-border-soft);
-}
-.axis-hud-meter {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 10px;
-  flex-shrink: 0;
-}
-.axis-hud-meter-seg {
-  display: block;
-  width: 3px;
-  border-radius: 1px;
-  background: var(--color-border);
-  opacity: 0.45;
-}
-.axis-hud-meter-seg:nth-child(1) {
-  height: 4px;
-}
-.axis-hud-meter-seg:nth-child(2) {
-  height: 7px;
-}
-.axis-hud-meter-seg:nth-child(3) {
-  height: 10px;
-}
-.axis-hud-meter-seg[data-on='1'] {
-  opacity: 1;
-}
-.axis-hud-meter--latency .axis-hud-meter-seg[data-on='1'] {
-  background: var(--color-accent);
-}
-.axis-hud-meter--network .axis-hud-meter-seg[data-on='1'] {
-  background: var(--color-accent-2);
-}
-.axis-hud-meter--app .axis-hud-meter-seg[data-on='1'] {
-  background: var(--color-orange, #d97706);
-}
-.axis-statusbar-collapse {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: var(--ui-capsule-h);
   height: var(--ui-capsule-h);
-  padding: 0;
+  padding: 0 7px;
   margin-left: 2px;
   border: 1px solid transparent;
   border-radius: var(--radius-chip);
   background: transparent;
   color: var(--color-text-faint);
+  font: inherit;
+  font-size: max(10px, calc(10px * var(--ui-scale)));
   cursor: pointer;
   box-sizing: border-box;
+  white-space: nowrap;
 }
-.axis-statusbar-collapse:hover {
+.axis-statusbar-expand:hover {
   color: var(--color-text);
   background: var(--color-bg-hover);
 }
-.axis-statusbar-collapse:focus-visible {
-  outline: none;
-  box-shadow: var(--ui-focus-ring-inset);
+.axis-statusbar-expand[aria-expanded='true'] {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
 }
-.axis-statusbar-collapse[aria-pressed='true'] {
+.axis-statusbar-health {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--color-text-faint);
+}
+.axis-statusbar-health[data-state='ok'] {
+  background: var(--color-accent-2);
+}
+.axis-statusbar-health[data-state='load'] {
+  background: var(--color-orange);
+  animation: axis-reconnect-breathe 1.6s ease-out infinite;
+}
+.axis-statusbar-health[data-state='warn'] {
+  background: var(--color-orange);
+}
+.axis-statusbar-health[data-state='err'] {
+  background: var(--color-red);
+}
+@media (max-width: 980px) {
+  .axis-statusbar-expand-label {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .axis-statusbar-health[data-state='load'] {
+    animation: none;
+  }
+}
+
+/* ── Telemetry deck (expands above the scanline, logs-strip grammar) ── */
+
+.axis-telemetry-deck {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: min(50dvh, calc(100dvh - 13rem));
+  background: var(--color-bg-panel);
+  border-top: 1px solid var(--color-border);
+  box-sizing: border-box;
+}
+.axis-telemetry-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--color-border-soft);
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(9.5px * var(--ui-scale)));
+  color: var(--color-text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.axis-telemetry-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 9px;
+  color: var(--color-text-faint);
+  flex-shrink: 0;
+}
+.axis-telemetry-ident {
+  color: var(--color-text);
+  font-size: 10.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.axis-telemetry-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  color: var(--color-text-faint);
+}
+.axis-telemetry-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.axis-telemetry-live[data-state='ok'] {
+  color: var(--color-accent-2);
+}
+.axis-telemetry-live[data-state='load'] {
+  color: var(--color-orange);
+}
+.axis-telemetry-live[data-state='warn'] {
+  color: var(--color-orange);
+}
+.axis-telemetry-live[data-state='err'] {
+  color: var(--color-red);
+}
+.axis-telemetry-updated,
+.axis-telemetry-feed {
+  color: var(--color-text-faint);
+  flex-shrink: 0;
+}
+.axis-telemetry-feed {
+  padding-left: 8px;
+  border-left: 1px solid var(--color-border-soft);
+}
+.axis-telemetry-head-spacer {
+  flex: 1 1 auto;
+  min-width: 4px;
+}
+.axis-telemetry-copied {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--color-accent-2);
+  font-size: 10px;
+}
+.axis-telemetry-head-btn {
+  padding: 2px 5px;
+  color: var(--color-text-faint);
+  flex-shrink: 0;
+}
+.axis-telemetry-body {
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 10px 10px;
+  scrollbar-width: thin;
+}
+.axis-telemetry-grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1.25fr 1fr 0.95fr 1.1fr;
+  align-items: stretch;
+}
+@media (max-width: 1279px) {
+  .axis-telemetry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .axis-telemetry-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.axis-tcard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 10px 9px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 8px;
+  background: var(--color-bg-elev);
+  box-sizing: border-box;
+}
+.axis-tcard-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.axis-tcard-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-text-faint);
+  flex-shrink: 0;
+}
+.axis-tcard-note {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--color-text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.axis-tempty {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--color-text-faint);
+}
+.axis-tempty--bottom {
+  margin-top: auto;
+}
+.axis-signal-path {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 2px;
+}
+.axis-signal-path text {
+  font-family: var(--font-mono);
+}
+.axis-spark {
+  display: block;
+  width: 100%;
+  height: 28px;
+  overflow: hidden;
+}
+.axis-spark--accent {
   color: var(--color-accent);
 }
+.axis-spark--up {
+  color: var(--color-accent-2);
+}
+.axis-spark--down {
+  color: var(--color-red);
+}
+.axis-spark--warn {
+  color: var(--color-orange);
+}
+.axis-spark--muted {
+  color: var(--color-text-faint);
+}
+.axis-spark-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.axis-spark-area {
+  fill: currentColor;
+  opacity: 0.1;
+}
+.axis-spark-zero {
+  stroke: var(--color-border);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.axis-spark-empty {
+  stroke: var(--color-border);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+.axis-tlat {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.axis-tlat-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 2px;
+}
+.axis-tlat-key {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-faint);
+}
+.axis-tlat-figs {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--color-text-faint);
+}
+.axis-tlat-figs b {
+  color: var(--color-text-dim);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.axis-tbudget {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto;
+}
+.axis-tbudget-cap {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--color-text-faint);
+}
+.axis-tbudget-track {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-border);
+  overflow: hidden;
+}
+.axis-tbudget-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--color-text-faint);
+}
+.axis-tbudget-fill.is-ok {
+  background: var(--color-accent-2);
+}
+.axis-tbudget-fill.is-warn {
+  background: var(--color-orange);
+}
+.axis-tbudget-fill.is-err {
+  background: var(--color-red);
+}
+.axis-tdepth-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.axis-tdepth-figure span {
+  font-size: 9.5px;
+  color: var(--color-text-faint);
+  letter-spacing: 0.02em;
+}
+.axis-tdepth-bar {
+  display: flex;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--color-border);
+}
+.axis-tdepth-win {
+  display: block;
+  min-width: 2px;
+  background: var(--color-accent);
+}
+.axis-tdepth-back {
+  display: block;
+  flex: 1 1 auto;
+  background: color-mix(in srgb, var(--color-accent-2) 50%, var(--color-bg-elev));
+}
+.axis-tdepth-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--color-text-faint);
+}
+.axis-tdepth-legend i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  margin-right: 4px;
+  vertical-align: 1px;
+}
+.axis-tdepth-legend i.is-win {
+  background: var(--color-accent);
+}
+.axis-tdepth-legend i.is-back {
+  background: color-mix(in srgb, var(--color-accent-2) 60%, var(--color-bg-elev));
+}
+.axis-tdepth-note {
+  color: var(--color-text-faint);
+}
+.axis-tdepth-fresh {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: auto;
+  padding-top: 5px;
+  border-top: 1px solid var(--color-border-soft);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--color-text-faint);
+}
+.axis-tdepth-fresh b {
+  color: var(--color-text-dim);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.axis-tdepth-tf {
+  margin-left: auto;
+  color: var(--color-text-dim);
+}
+.axis-trun-name {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.axis-trun-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--color-text-faint);
+}
+.axis-trun-stats b {
+  color: var(--color-text-dim);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.axis-trun-eq {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.axis-trun-eq .axis-spark {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.axis-trun-pnl {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.axis-trun-note {
+  margin: 0;
+  font-size: 10px;
+  color: var(--color-text-faint);
+}
+
 .axis-status-capsule {
   display: inline-flex;
   align-items: center;
@@ -3535,29 +3930,187 @@ body.axis-ticker-dragging {
   pointer-events: auto;
   margin-top: 4px;
 }
-.axis-mcp-cta-chip {
+.axis-mcp-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex-shrink: 0;
-  height: 18px;
-  padding: 0 8px;
+  height: var(--ui-control-h);
+  padding: 0 5px;
+  border: 1px solid transparent;
   border-radius: var(--radius-chip);
-  border: 1px solid var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
-  color: var(--color-accent);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: calc(10px * var(--ui-scale));
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  background: transparent;
+  color: var(--color-text-dim);
+  font-family: var(--font-sans);
+  font-size: calc(11px * var(--ui-scale));
+  font-weight: 500;
   line-height: 1;
+  letter-spacing: -0.02em;
   cursor: pointer;
+  box-sizing: border-box;
   white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
 }
-.axis-mcp-cta-chip:hover {
-  background: color-mix(in srgb, var(--color-accent) 26%, transparent);
+.axis-mcp-chip:hover {
+  color: var(--color-text);
+  background: var(--color-bg-hover);
+  border-color: var(--color-border-soft);
+}
+.axis-mcp-chip:active {
+  transform: translateY(var(--ui-press-y));
+}
+.axis-mcp-chip.is-connect {
+  color: var(--color-text);
+  border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-border));
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-text) 4%, transparent),
+      transparent 58%
+    ),
+    color-mix(in srgb, var(--color-accent) 9%, var(--color-bg-elev));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 7%, transparent);
+}
+.axis-mcp-chip.is-connect:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 72%, var(--color-border));
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-text) 5%, transparent),
+      transparent 58%
+    ),
+    color-mix(in srgb, var(--color-accent) 14%, var(--color-bg-elev));
+}
+.axis-mcp-glyph {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 1px solid color-mix(in srgb, var(--color-text) 6%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-text) 4%, transparent);
+  color: var(--color-text-faint);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+.axis-mcp-chip.is-connect .axis-mcp-glyph {
+  border-color: color-mix(in srgb, var(--color-accent) 26%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
+}
+.axis-mcp-chip.is-connect:hover .axis-mcp-glyph {
+  border-color: color-mix(in srgb, var(--color-accent) 44%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+/* Awaiting-link ping: a hairline ring leaves the port plate, no extra width. */
+.axis-mcp-chip.is-connect .axis-mcp-glyph::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  border-radius: 3px;
+  pointer-events: none;
+  animation: axis-mcp-ping 2.4s ease-out infinite;
+}
+.axis-mcp-chip[data-state='open'] .axis-mcp-glyph {
+  color: var(--color-accent-2);
+}
+.axis-mcp-chip[data-state='error'] .axis-mcp-glyph,
+.axis-mcp-chip[data-state='closed'] .axis-mcp-glyph {
+  color: var(--color-red);
+}
+.axis-mcp-spark {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-text-faint);
+  box-shadow: 0 0 0 2px var(--color-bg-panel);
+}
+.axis-mcp-spark[data-state='open'] {
+  background: var(--color-accent-2);
+}
+.axis-mcp-spark[data-state='connecting'] {
+  background: var(--color-orange);
+  animation: axis-reconnect-breathe 1.6s ease-out infinite;
+}
+.axis-mcp-spark[data-state='error'],
+.axis-mcp-spark[data-state='closed'] {
+  background: var(--color-red);
+}
+.axis-mcp-label {
+  color: inherit;
+}
+.axis-mcp-tag {
+  padding-left: 3px;
+  border-left: 1px solid var(--color-border);
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(9px * var(--ui-scale)));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease;
+}
+.axis-mcp-chip:hover .axis-mcp-tag {
+  color: var(--color-text-dim);
+}
+.axis-mcp-chip.is-connect .axis-mcp-tag {
+  border-left-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  color: var(--color-accent);
+}
+.axis-mcp-chip.is-connect:hover .axis-mcp-tag {
   color: var(--color-accent-hover);
-  border-color: var(--color-accent-hover);
+}
+.axis-mcp-activity {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-text-faint);
+  border-radius: 50%;
+  background: transparent;
+}
+.axis-mcp-activity[data-on='1'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 18%, transparent);
+  animation: axis-live-pulse 1.6s ease-out infinite;
+}
+@keyframes axis-mcp-ping {
+  0% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.38);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .axis-mcp-chip,
+  .axis-mcp-glyph,
+  .axis-mcp-tag {
+    transition: none;
+  }
+  .axis-mcp-spark,
+  .axis-mcp-activity,
+  .axis-mcp-chip.is-connect .axis-mcp-glyph::after {
+    animation: none;
+  }
 }
 .axis-logs-strip {
   display: flex;
@@ -4337,6 +4890,7 @@ body.axis-ticker-dragging {
  */
 [data-axis-app][data-chart-only='1'] [data-testid='axis-topbar'],
 [data-axis-app][data-chart-only='1'] .axis-dock-col,
+[data-axis-app][data-chart-only='1'] [data-testid='axis-statusbar-shell'],
 [data-axis-app][data-chart-only='1'] [data-testid='axis-statusbar'],
 [data-axis-app][data-chart-only='1'] [data-testid='axis-system-logs'],
 [data-axis-app][data-chart-only='1'] [data-axis-system-logs] {

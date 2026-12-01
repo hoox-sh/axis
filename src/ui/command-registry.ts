@@ -69,6 +69,7 @@ export interface CommandActions {
   toggleAlerts?: () => void;
   toggleScriptLogs?: () => void;
   toggleStatusBar?: () => void;
+  toggleTelemetry?: () => void;
   toggleLibrary?: () => void;
   toggleDataSource?: () => void;
   toggleOnchain?: () => void;
@@ -361,6 +362,12 @@ export const DEFAULT_COMMAND_SPECS: readonly CommandSpec[] = [
     title: 'Toggle Status Bar',
     category: 'panels',
     keywords: ['status', 'hud', 'connection', 'statusbar', 'footer'],
+  },
+  {
+    id: 'panel.telemetry',
+    title: 'Toggle Telemetry Deck',
+    category: 'panels',
+    keywords: ['telemetry', 'latency', 'signal path', 'paint', 'data depth', 'metrics'],
   },
   {
     id: 'panel.library',
@@ -1064,6 +1071,7 @@ export function buildDefaultCommands(actions: CommandActions): CommandDef[] {
   if (actions.toggleScriptLogs) byId.set('panel.scriptlogs', actions.toggleScriptLogs);
   if (actions.toggleTables) byId.set('panel.tables', actions.toggleTables);
   if (actions.toggleStatusBar) byId.set('panel.statusbar', actions.toggleStatusBar);
+  if (actions.toggleTelemetry) byId.set('panel.telemetry', actions.toggleTelemetry);
   if (actions.toggleAlerts) byId.set('panel.alerts', actions.toggleAlerts);
   if (actions.toggleAgent) byId.set('panel.agent', actions.toggleAgent);
   if (actions.toggleLibrary) byId.set('panel.library', actions.toggleLibrary);

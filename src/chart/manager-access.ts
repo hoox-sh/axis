@@ -453,6 +453,12 @@ export type SetDataToChartOpts = {
   manager?: PaneManager;
   /** Paint-sig / theme key. Defaults to the active slot. */
   slotId?: string;
+  /**
+   * Chart type to paint. Defaults to `store.chartType` (the focused slot's).
+   * Inactive cells pass their own slot type so a 4-grid with per-cell types
+   * does not paint every cell as the focused one.
+   */
+  chartType?: ChartType;
 };
 
 /**
@@ -712,7 +718,7 @@ export function setDataToChart(bars: Bar[], opts: SetDataToChartOpts = {}): void
       // A slide or prefetch replace must not jump the viewport. `fit` loads
       // still call afterDataReload below.
       const keepRange = !fit && pricePane?.chart ? readLogicalRange(pricePane.chart) : null;
-      const chartType = normalizeChartType(store.chartType);
+      const chartType = normalizeChartType(opts.chartType ?? store.chartType);
 
       if (clearMarkers) {
         try {

@@ -50,8 +50,14 @@ import type { PlotMetaEntry } from '../results/plot-visuals';
 import type { splitSeriesByKind } from '../results/plot-visuals';
 import type { IndicatorSeriesCache } from '../results/plot-sources';
 import { onCommitStoreReset } from '../chart/commit-store';
-import { alignApplySeries } from './apply-context';
-import { holdForEngineHole, isEngineHoleHolding } from './engine-hole-guard';
+import { alignApplySeries, runHoleTimes } from './apply-context';
+import {
+  engineHoleIdentityFor,
+  holdForEngineHole,
+  isEngineHoleHolding,
+  markEngineHolePainted,
+} from './engine-hole-guard';
+import { extractShippedEngineTimes } from './run-helpers';
 import { appliedScriptStillOnChart, applyDrawings } from './apply-drawings';
 import { applyPlotsAndMarkers } from './apply-mutations';
 import { buildOverlayPayloads, type OverlayLine, type OverlayOhlc } from './apply-overlays';
@@ -391,9 +397,7 @@ export type MergeLivePlotSeriesInput = {
    * in unit tests.
    */
   tipCaches?:
-    | ReadonlyMap<string, LiveDataViewTipCache>
-    | Record<string, LiveDataViewTipCache>
-    | null;
+    ReadonlyMap<string, LiveDataViewTipCache> | Record<string, LiveDataViewTipCache> | null;
   fallbackRun?: {
     series?: Record<string, unknown> | null;
     plotMeta?: Record<string, DataViewPlotMeta> | null;
@@ -457,7 +461,7 @@ function overlayTipSeries(
       continue;
     }
     const next = baseArr.slice();
-    next[next.length - 1] = tipArr[tipLen - 1] as (number | null | string | boolean);
+    next[next.length - 1] = tipArr[tipLen - 1] as number | null | string | boolean;
     out[k] = next;
   }
   return out;
@@ -493,8 +497,9 @@ function runSeriesBag(run: unknown): Record<string, (number | null | string | bo
 
 function runPlotMetaBag(run: unknown): Record<string, DataViewPlotMeta> {
   if (!run || typeof run !== 'object') return {};
-  const meta = (run as { meta?: { plot_meta?: unknown }; plot_meta?: unknown }).meta?.plot_meta
-    ?? (run as { plot_meta?: unknown }).plot_meta;
+  const meta =
+    (run as { meta?: { plot_meta?: unknown }; plot_meta?: unknown }).meta?.plot_meta ??
+    (run as { plot_meta?: unknown }).plot_meta;
   if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return {};
   const out: Record<string, DataViewPlotMeta> = {};
   for (const [k, v] of Object.entries(meta as Record<string, unknown>)) {
@@ -573,9 +578,7 @@ export function mergeLivePlotSeriesForDataView(
       name: tip.scriptName || cached?.name || script?.name || id,
       series: mergedSeries as IndicatorSeriesCache[string]['series'],
       titles,
-      times: tip.ohlcvTimes?.length
-        ? tip.ohlcvTimes.slice()
-        : cached?.times?.slice() || undefined,
+      times: tip.ohlcvTimes?.length ? tip.ohlcvTimes.slice() : cached?.times?.slice() || undefined,
     };
   }
 
@@ -635,6 +638,31 @@ export function applyPrecomputedChart(
 
   if (!liveTick && !isRunEpochCurrent(epoch)) {
     return { ...result, meta: { ...result.meta, superseded: true } };
+  }
+
+  const existing = indicatorId ? store.scripts.find((s) => s.id === indicatorId) : undefined;
+  const holeIdentity = engineHoleIdentityFor(indicatorId, script);
+  const barsAxis = axisBarsForLive(bars, liveTick);
+
+  // Non-tip frames are guarded **before** `lastRun` is written: a run the
+  // chart guard withholds must not land in Results / the Data Window either.
+  // Forming tips keep the cache fast path (no O(n) align) and only reach the
+  // guard below when the cache misses.
+  if (result.status !== 'error' && !formingTip) {
+    const shippedTimes = extractShippedEngineTimes(result);
+    if (!liveTick && shippedTimes && shippedTimes.length > 1) {
+      // The repair must be in flight before the hold decision.
+      scanHole(shippedTimes, barsAxis);
+    }
+    if (
+      holdForEngineHole(indicatorId, runHoleTimes(result, bars), {
+        identity: holeIdentity,
+        label: existing?.name,
+      })
+    ) {
+      dropTipCache(id);
+      return { ...result, meta: { ...result.meta, skipped: 'engine-hole' } };
+    }
   }
 
   // Forming tips already have a run slot from the snapshot / last append —
@@ -764,6 +792,8 @@ export function applyPrecomputedChart(
           silent,
         });
       }
+      // These plots are now the ones a later hold may protect.
+      markEngineHolePainted(indicatorId, holeIdentity);
       // Tip path skips setLastRun / updateIndicatorStore — bump gen so Data
       // Window re-reads tipCaches at the crosshair without a full series write.
       bumpLiveTipCacheGen();
@@ -771,8 +801,6 @@ export function applyPrecomputedChart(
     }
   }
 
-  const existing = indicatorId ? store.scripts.find((s) => s.id === indicatorId) : undefined;
-  const barsAxis = axisBarsForLive(bars, liveTick);
   const {
     ohlcvTimes,
     plotMeta,
@@ -798,9 +826,9 @@ export function applyPrecomputedChart(
     return { ...result, meta: { ...result.meta, skipped: 'stale-no-axis' } };
   }
   if (resultTimes && resultTimes.length > 1) {
-    // Forming tips do not open new internal holes; the O(n) scan + alloc
-    // belongs on snapshots / non-live applies (runner still covers those).
-    if (!liveTick) scanHole(resultTimes, barsAxis);
+    // The hole scan already ran in the preflight for non-tip frames; tips
+    // never open a new internal hole. The behind-chart nudge still applies to
+    // every live push (a stream that stopped ticking leaves the axis behind).
     const engineLast = resultTimes[resultTimes.length - 1];
     const chartLast = ohlcvTimes.length ? ohlcvTimes[ohlcvTimes.length - 1] : null;
     if (
@@ -812,9 +840,15 @@ export function applyPrecomputedChart(
       noteEngineAxisBehindChart(engineLast, chartLast);
     }
   }
-  // Chart guard: a run evaluated over an internally holed engine window is not
-  // delivered — hold the last good plots while it repairs (bounded).
-  if (holdForEngineHole(indicatorId, holeTimes)) {
+  // Non-tip frames were checked before `lastRun`; a tip that missed the cache
+  // is checked here (a hold drops its tip cache).
+  if (
+    formingTip &&
+    holdForEngineHole(indicatorId, holeTimes, {
+      identity: holeIdentity,
+      label: existing?.name,
+    })
+  ) {
     dropTipCache(id);
     return { ...result, meta: { ...result.meta, skipped: 'engine-hole' } };
   }
@@ -862,6 +896,7 @@ export function applyPrecomputedChart(
     return { ...result, meta: { ...result.meta, skipped: 'hidden' } };
   }
 
+  let chartPainted = false;
   try {
     if (!liveTick && !isRunEpochCurrent(epoch)) {
       return { ...result, meta: { ...result.meta, superseded: true } };
@@ -896,6 +931,7 @@ export function applyPrecomputedChart(
       if (!painted.ok) {
         throw new Error(`Chart apply aborted (${painted.reason})`);
       }
+      chartPainted = true;
       // Pins off is the hot path; skip getManager + clearDebugPinMarkers.
       if (store.debugPinsEnabled) paintPins();
     }
@@ -944,6 +980,11 @@ export function applyPrecomputedChart(
       return { ...result, meta: { ...result.meta, superseded: true } };
     }
   }
+
+  // These plots are now the ones a later hold may protect. Marked after the
+  // store write: `writeStore` re-persists the script source, and a first apply
+  // of an edited script legitimately resets the guard.
+  if (chartPainted) markEngineHolePainted(indicatorId, holeIdentity);
 
   if (liveTick && Number.isFinite(t)) {
     const tipCache: LiveTipCache = {

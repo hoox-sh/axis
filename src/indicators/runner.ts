@@ -67,12 +67,7 @@ import { resolveInputSourceValues } from '../results/plot-sources';
 import { applyStrategyPropsToSource } from '../results/strategy-props';
 import { getManager, applyDebugPinsToChart } from '../chart/manager-access';
 import '../chart/series-factory';
-import {
-  axisStamp,
-  timesFromWindowAxis,
-  windowAxisFromBars,
-  windowAxisFromMeta,
-} from '../results/window-axis';
+import { axisStamp, windowAxisFromBars } from '../results/window-axis';
 import '../results/pine-color';
 import '../chart/drawing-layer';
 import '../chart/pyne-drawings';
@@ -88,15 +83,19 @@ import {
   beginRunEpoch,
   claimRunStatus,
   currentRunEpoch,
+  extractShippedEngineTimes,
   formatRunError,
   isInteractiveRunInFlight,
   isRunEpochCurrent,
+  normalizeTimeList,
   runEpochInvalidates,
   normalizeEngineResult,
   ownsRunStatus,
   releaseRunStatus,
   type NormalizedRunResult,
 } from './run-helpers';
+
+export { extractEngineResultTimes, extractShippedEngineTimes } from './run-helpers';
 import {
   buildRunCacheKey,
   fingerprintValue,
@@ -110,7 +109,7 @@ import { buildOverlayPayloads, type OverlayLine, type OverlayOhlc } from './appl
 import { applyPlotsAndMarkers } from './apply-mutations';
 import { appliedScriptStillOnChart, applyDrawings } from './apply-drawings';
 import { updateIndicatorStore } from './apply-store';
-import { resolveRunContext, alignApplySeries } from './apply-context';
+import { resolveRunContext, alignApplySeries, runHoleTimes } from './apply-context';
 import { ensureApplyPane, releaseIndicatorPane } from './apply-pane';
 import { detectScriptKind } from './script-meta';
 import { notifyPineAlertsFromRun } from '../alerts/pine-bridge';
@@ -212,34 +211,6 @@ export function tailAlignSeriesMap(
   return out;
 }
 
-/** Normalize a candidate time list to unix seconds, or null when unusable. */
-function normalizeTimeList(v: unknown): number[] | null {
-  if (!Array.isArray(v) || !v.length) return null;
-  const out: number[] = [];
-  for (const t of v) {
-    const n = normalizeBarTime(t);
-    if (n != null) out.push(n);
-  }
-  return out.length ? out : null;
-}
-
-/** Bar times from a `bars`-shaped payload field (objects or `[t, …]` tuples). */
-function timesFromBars(v: unknown): number[] | null {
-  if (!Array.isArray(v) || !v.length) return null;
-  const raw: unknown[] = [];
-  for (const b of v) {
-    if (Array.isArray(b)) {
-      if (b.length) raw.push(b[0]);
-      continue;
-    }
-    if (b && typeof b === 'object') {
-      const rec = b as Record<string, unknown>;
-      raw.push(rec['time'] ?? rec['t'] ?? rec['timestamp']);
-    }
-  }
-  return normalizeTimeList(raw);
-}
-
 /** Copy bar times from the window handed to the engine (seconds). */
 export function snapshotEvaluatedTimes(
   bars: readonly { time?: number | null }[] | null | undefined,
@@ -248,48 +219,6 @@ export function snapshotEvaluatedTimes(
   const raw: unknown[] = [];
   for (const b of bars) raw.push(b?.time);
   return normalizeTimeList(raw);
-}
-
-/**
- * Engine bar-time axis for a run result, when the backend shipped one.
- *
- * Checks `meta.engineTimes` first (stamped by the engine client from the
- * payload's `times` / `bar_times` / `bars` fields or from the live-session's
- * evaluated window), then loose top-level / `meta` fields, then a uniform
- * `windowT0`/`windowSpan`/`windowCount` stamp. Times may be unix seconds or
- * Pine-ms — both normalize to chart seconds. Null when the result carries no
- * usable axis (index tail-align remains the fallback).
- */
-export function extractEngineResultTimes(result: unknown): number[] | null {
-  if (!result || typeof result !== 'object') return null;
-  const rec = result as Record<string, unknown>;
-  const meta =
-    rec['meta'] && typeof rec['meta'] === 'object' && !Array.isArray(rec['meta'])
-      ? (rec['meta'] as Record<string, unknown>)
-      : null;
-  const lists: unknown[] = [
-    meta?.['engineTimes'],
-    meta?.['times'],
-    meta?.['bar_times'],
-    meta?.['barTimes'],
-    rec['times'],
-    rec['bar_times'],
-    rec['barTimes'],
-  ];
-  for (const c of lists) {
-    const norm = normalizeTimeList(c);
-    if (norm) return norm;
-  }
-  for (const c of [meta?.['bars'], rec['bars']]) {
-    const fromBars = timesFromBars(c);
-    if (fromBars) return fromBars;
-  }
-  // Runner-stamped uniform window (`windowT0`/`windowSpan`/`windowCount`) is
-  // the axis when the engine omitted `bar_times`. Without it a live chart that
-  // grew a few candles head-pads the short series and every overlay value
-  // slides onto a newer bar.
-  const fromStamp = timesFromWindowAxis(windowAxisFromMeta(meta));
-  return fromStamp;
 }
 
 /**
@@ -463,7 +392,11 @@ export {
   _resetRunEpochForTests,
 } from './run-helpers';
 import { normalizeBarTime } from '../data/parse-bars';
-import { holdForEngineHole } from './engine-hole-guard';
+import {
+  engineHoleIdentityFor,
+  holdForEngineHole,
+  markEngineHolePainted,
+} from './engine-hole-guard';
 
 /**
  * End interactive Run status for this epoch: ready/error when still current,
@@ -1330,6 +1263,56 @@ async function runAndApplyInner(
     };
   }
 
+  if (openResults && detectScriptKind(script) === 'strategy' && store.resultsAutoOpen) {
+    setStore('resultsPanel', 'open', true);
+  }
+  // Errors are always published — Results / Script logs must show them.
+  if (result.status === 'error') {
+    setLastRun(withAxisSource(result, script), {
+      scriptId: indicatorId ?? EDITOR_RUN_KEY,
+      focus: !silent,
+      persistence: silent || opts.liveTick ? 'skip' : 'auto',
+    });
+    return result;
+  }
+
+  const existing = indicatorId ? store.scripts.find((s) => s.id === indicatorId) : undefined;
+
+  // Chart guard, before the run is published: a run evaluated over an
+  // internally holed engine window is withheld from the chart **and** from
+  // Results / the Data Window (both keep the last good run). The repair is
+  // triggered here, before the decision, so a hold always has a fix in flight.
+  const shippedTimes = extractShippedEngineTimes(result);
+  if (shippedTimes && shippedTimes.length > 1) {
+    const { noteChartSeriesHole, noteEngineAxisBehindChart } =
+      await import('../engines/series-repair');
+    noteChartSeriesHole(shippedTimes, bars);
+    if (opts.liveTick === true) {
+      const chartTimes = getOhlcvTimesForApply(bars);
+      const engineLast = shippedTimes[shippedTimes.length - 1];
+      const chartLast = chartTimes.length ? chartTimes[chartTimes.length - 1] : null;
+      if (
+        typeof engineLast === 'number' &&
+        typeof chartLast === 'number' &&
+        chartLast > engineLast
+      ) {
+        noteEngineAxisBehindChart(engineLast, chartLast);
+      }
+    }
+  }
+  const holeIdentity = engineHoleIdentityFor(indicatorId, script);
+  if (
+    holdForEngineHole(indicatorId, runHoleTimes(result, bars), {
+      identity: holeIdentity,
+      label: existing?.name || String(result.meta?.['script_name'] || ''),
+    })
+  ) {
+    return {
+      ...result,
+      meta: { ...result.meta, skipped: 'engine-hole' },
+    };
+  }
+
   // Per-script cache. Silent / live re-runs pass focus:false so they do
   // not rewrite Script logs or Results. Live ticks also skip durable
   // saveResult — otherwise Saved runs grows by one row per second.
@@ -1338,11 +1321,6 @@ async function runAndApplyInner(
     focus: !silent,
     persistence: silent || opts.liveTick ? 'skip' : 'auto',
   });
-  if (openResults && detectScriptKind(script) === 'strategy' && store.resultsAutoOpen) {
-    setStore('resultsPanel', 'open', true);
-  }
-  // Do not auto-open Scriptlogs aggressively; panel is user-toggled.
-  if (result.status === 'error') return result;
 
   // Hide / detach after the engine returned: do not resurrect plots.
   if (indicatorId && !appliedScriptStillOnChart(indicatorId)) {
@@ -1384,7 +1362,6 @@ async function runAndApplyInner(
     };
   }
 
-  const existing = indicatorId ? store.scripts.find((s) => s.id === indicatorId) : undefined;
   // Always prefer Pine indicator()/strategy()/library() title over engine meta
   // (engine often sends "plot") or a stale file-based existing name.
   const {
@@ -1399,7 +1376,6 @@ async function runAndApplyInner(
     resultTimes,
     chartWindowBars,
     gapTimes,
-    holeTimes,
     staleNoAxis,
   } = alignApplySeries(script, result, bars, {
     silent,
@@ -1415,31 +1391,6 @@ async function runAndApplyInner(
     return {
       ...result,
       meta: { ...result.meta, skipped: 'stale-no-axis' },
-    };
-  }
-  if (resultTimes && resultTimes.length > 1) {
-    const { noteChartSeriesHole, noteEngineAxisBehindChart } =
-      await import('../engines/series-repair');
-    noteChartSeriesHole(resultTimes, bars);
-    const engineLast = resultTimes[resultTimes.length - 1];
-    const chartLast = ohlcvTimes.length ? ohlcvTimes[ohlcvTimes.length - 1] : null;
-    if (
-      opts.liveTick === true &&
-      typeof engineLast === 'number' &&
-      typeof chartLast === 'number' &&
-      chartLast > engineLast
-    ) {
-      noteEngineAxisBehindChart(engineLast, chartLast);
-    }
-  }
-  // Chart guard: the engine evaluated a window with minutes missing *in the
-  // middle*, so every plot it returned is `na` there. Do not deliver that to
-  // the chart — hold the last good plots while the repair runs (bounded; a
-  // hole that outlives the hold is painted with a break instead).
-  if (holdForEngineHole(indicatorId, holeTimes)) {
-    return {
-      ...result,
-      meta: { ...result.meta, skipped: 'engine-hole' },
     };
   }
   // Line-like series only — bgcolor/plotshape handled below
@@ -1519,6 +1470,7 @@ async function runAndApplyInner(
   }
 
   // Chart series mutations isolated — LWC throws / disposed panes must not reject
+  let chartPainted = false;
   try {
     if (runEpochInvalidates(epoch, { ...opts, silent }, indicatorId)) {
       releaseIndicatorPane(paneId);
@@ -1561,6 +1513,7 @@ async function runAndApplyInner(
       if (!painted.ok) {
         throw new Error(`Chart apply aborted (${painted.reason})`);
       }
+      chartPainted = true;
 
       // Debug pins from logs (bar_index/time) — independent of trade/shape lists
       applyDebugPinsToChart();
@@ -1605,6 +1558,11 @@ async function runAndApplyInner(
       meta: { ...result.meta, superseded: true },
     };
   }
+
+  // These plots are now the ones a later hold may protect. Marked after the
+  // store write: `updateIndicatorStore` re-persists the script source, and a
+  // first apply of an edited script legitimately resets the guard.
+  if (chartPainted) markEngineHolePainted(indicatorId, holeIdentity);
 
   return result;
 }

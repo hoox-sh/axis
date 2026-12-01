@@ -38,6 +38,7 @@ import {
 } from 'solid-js';
 import { chartDebug } from '../debug';
 import { PaneManager } from './pane-manager';
+import type { ChartType } from './chart-type';
 import { applyLabelPrefsToChart } from './label-prefs';
 import { ChartContextMenu } from './ChartContextMenu';
 import { DrawingToolbar } from './DrawingToolbar';
@@ -143,6 +144,7 @@ function safePaint(
     clearScriptState?: boolean;
     manager?: PaneManager;
     slotId?: string;
+    chartType?: ChartType;
   },
   context: string,
 ) {
@@ -362,7 +364,16 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
       if (isActive()) safePaint(existing, { fit: true }, 'Initial chart paint');
       else if (alive) {
         // Inactive: paint this manager without making it getManager().
-        safePaint(existing, { fit: true, manager, slotId: id }, 'Inactive slot paint');
+        safePaint(
+          existing,
+          {
+            fit: true,
+            manager,
+            slotId: id,
+            chartType: store.chartLayout?.slots.find((s) => s.id === id)?.chartType,
+          },
+          'Inactive slot paint',
+        );
       }
     } else if (isActive() && store.bars.length) {
       safePaint(store.bars, { fit: true }, 'Initial chart paint');
@@ -450,22 +461,32 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
     });
   });
 
-  // Inactive slots: react to their runtime gen if we bump it later
+  // Inactive slots: paint whenever their runtime bars change (grid grow, boot
+  // hydrate, slot live append). The **first** paint must fit — a hydrated cell
+  // that was never focused has no prior range to keep — and must be allowed to
+  // create the candle series (the pane is created empty, so a missing series
+  // used to make this effect bail and the cell stayed blank until focused).
   createEffect(() => {
     if (!alive || isActive()) return;
     const id = slotId();
     void getSlotChartDataGen(id);
     const bl = getSlotBars(id);
+    const slotType = store.chartLayout?.slots.find((s) => s.id === id)?.chartType;
     const m = localManager || getSlotManager(id);
     if (!m || !bl.length) return;
     untrack(() => {
       if (!alive) return;
-      const price = m.getPane('price');
-      if (!price?.series['candle']) return;
+      const firstPaint = !m.getPane('price')?.series['candle'];
       safePaint(
         bl,
-        { fit: false, clearMarkers: false, manager: m, slotId: id },
-        'Inactive slot re-paint',
+        {
+          fit: firstPaint,
+          clearMarkers: false,
+          manager: m,
+          slotId: id,
+          chartType: slotType,
+        },
+        firstPaint ? 'Inactive slot first paint' : 'Inactive slot re-paint',
       );
     });
   });

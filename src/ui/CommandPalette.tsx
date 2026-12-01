@@ -57,6 +57,7 @@ import {
   toggleAlertsPanel,
   toggleSystemLogsPanel,
   toggleStatusBarPanel,
+  toggleStatusDeck,
   toggleLibraryPanel,
   setLibraryPanelOpen,
   toggleDataSourcePanel,
@@ -230,6 +231,7 @@ export const CommandPalette: Component<CommandPaletteProps> = (props): JSX.Eleme
         window.dispatchEvent(new CustomEvent('axis-editor-show-logs'));
       },
       toggleStatusBar: () => toggleStatusBarPanel(),
+      toggleTelemetry: () => toggleStatusDeck(),
       toggleLibrary: () => toggleLibraryPanel(),
       toggleDataSource: () => toggleDataSourcePanel(),
       toggleOnchain: () => toggleOnchainPanel(),

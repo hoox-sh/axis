@@ -866,7 +866,7 @@ export function SettingsPage(props: {
 
               <StudioSection
                 title="Status HUD"
-                lead="Footer under the chart. Compact = Live/Last/Compose chips + bars/Dataset/Script/Pane counts. Expanded = latency · network · app meters."
+                lead="Footer under the chart. The scanline keeps Live/Last/Compose chips and bars/Dataset/Script/Pane counts; the chevron opens the telemetry deck (signal path · latency · data depth · last run)."
               >
                 <div class="ax-toggle-grid">
                   <StudioToggle
@@ -874,8 +874,8 @@ export function SettingsPage(props: {
                     testId="axis-settings-hud-compact"
                     checked={hudCompact()}
                     onChange={setHudCompact}
-                    label="Compact status bar"
-                    hint="Chips on the left, bars · Dataset · Script / Pane on the right. Same as the footer chevron."
+                    label="Compact chips"
+                    hint="Live/Last/Compose on the scanline. Off shows raw engine · path · source · stream · storage chips."
                   />
                   <StudioToggle
                     id="axis-hud-diagnostics"
@@ -883,7 +883,7 @@ export function SettingsPage(props: {
                     checked={hudDiagnostics()}
                     onChange={setHudDiagnostics}
                     label="Connection diagnostics"
-                    hint="When compact, replace Compose with engine/path/source/stream/storage chips."
+                    hint="While compact, replace Compose with engine/path/source/stream/storage chips."
                   />
                   <StudioToggle
                     id="axis-share-on-error"

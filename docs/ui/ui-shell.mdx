@@ -205,23 +205,44 @@ Panel open/close runs a short ease-out height/opacity pass (`ui/effects/registry
 
 ## Status bar
 
-<img src="/images/app/statusbar.png" alt="Connection HUD: LIVE, tick, engine, and source/stream/storage chips" />
+<img src="/images/app/statusbar.png" alt="AXIS status scanline with Live, Last, Compose chips and the expandable telemetry deck" />
 
-Single row:
+Two parts: a fixed one-row **scanline** and an expandable **telemetry deck**
+above it. The deck uses the same drawer grammar as System Logs — a fixed
+header, a scrolling body, and a viewport clamp — and only mounts while open.
+
+### Scanline (always visible)
 
 - **Left — Connection HUD** (`ConnectionHud`, `data-testid="axis-connection-hud"`)
   - Live control. The word stays Live. An amber dot means reconnecting; the tooltip carries attempt and backoff. Offline is the failure state.
   - Tick pulse (fixed-width price + age)
   - **Compose** chip — engine, source, stream, and storage. Opens Data or Studio.
-  - **Diagnostics** expands the raw eng / run / mode / path / src / str / sto chips. The preference persists (`telemetry.hud.diagnostics`).
+  - **Compact chips off** (or **Connection diagnostics** on) expands the raw eng / run / mode / path / src / str / sto chips. Both preferences persist (`telemetry.hud.compact`, `telemetry.hud.diagnostics`).
   - Click (or keyboard) a HUD chip for the inspector dialog above the rail. Hover does not open it. Esc or a second click closes.
-- **Right** — `status` / `statusMessage`, strategy snippet, bar / scripts / pane counts
+- **Middle** — app status (`status` / `statusMessage`) and the closed-trade strategy figure (trades · net PnL; wins / losses / max DD in the tooltip).
+- **Right** — chart bars (click to edit the rolling window), dataset bars (opens Studio → Data), Scripts / Panes, then a health dot and the **Telemetry** chevron. The counts never disappear when the deck opens.
+
+### Telemetry deck
+
+The chevron (or **Toggle Telemetry Deck** in the command palette) opens the
+drawer above the scanline:
+
+| Card | Measured content |
+| --- | --- |
+| **Signal path** | `SOURCE → STREAM → ENGINE → CHART` as an inline SVG track. Each station shows its transport and state; each hop shows its label (`WS`, engine latency, paint p95). Green open, amber connecting/degraded, red error, faint idle. |
+| **Latency** | Rolling run and tick→frame windows: last / p50 / p95 / worst, sparklines, and paint p95 against the 16.7 ms frame budget. Empty windows say so instead of drawing a trend. |
+| **Data depth** | Visible rolling window vs dataset backfill, plus tick age and last-bar age. |
+| **Last run** | Script, duration, series / events / errors / bars. Strategies add an equity sparkline with trades, win rate, max DD and profit factor. |
+
+The copy button emits a stable plain-text snapshot for bug reports. Escape
+closes the deck after any open inspector. `store.statusPanel.open` is
+ephemeral; the preferred height persists.
 
 Connect MCP is a command-palette and mobile More action, not a status-bar chip.
 
 Routine “loaded N bars” and stream reconnect lines stay in System logs. A toast fires when retries are exhausted, or when the stream recovers from an outage longer than 8s.
 
-Telemetry planes are ephemeral (`store.telemetry`). Diagnostics, compact HUD, and live prefs persist.
+Telemetry planes are ephemeral (`store.telemetry`). Diagnostics, compact chips, and live prefs persist.
 
 ### Live settings (Settings dialog)
 
@@ -229,8 +250,8 @@ Telemetry planes are ephemeral (`store.telemetry`). Diagnostics, compact HUD, an
 | --- | --- | --- |
 | Enable live stream | on | `live.preferAfterLoad` → multiplex after Load and on boot when bars exist |
 | Indicator re-run | every-tick | or `bar-close` only |
-| Compact connection HUD | off | When diagnostics are on, hide source / stream / storage chips |
-| Connection diagnostics | off | Status row shows Compose instead of raw chips |
+| Compact chips | on | Scanline shows Live/Last/Compose; off shows raw engine · path · source · stream · storage chips |
+| Connection diagnostics | off | While compact, replace Compose with the raw chips |
 
 ## Logs
 

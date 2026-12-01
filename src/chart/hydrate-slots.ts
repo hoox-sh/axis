@@ -34,7 +34,29 @@ import type { ChartSlot } from './layout';
 /** Max concurrent inactive-slot fetches (keep venue polite under 6/8 grids). */
 const HYDRATE_CONCURRENCY = 2;
 
+/**
+ * A slot with fewer bars than this holds a live tip, not history.
+ *
+ * The secondary live mux can start before hydration and append a forming bar
+ * to an empty slot; treating that one row as "the slot has data" would leave
+ * the cell showing a single candle forever.
+ */
+const HYDRATE_MIN_BARS = 2;
+
 let hydrateEpoch = 0;
+
+/**
+ * Market (`SYMBOL|interval`) a slot's bars were hydrated for.
+ *
+ * A slot that already has bars is not necessarily current: a layout recipe
+ * changes the cell's symbol *after* the grid exists, and the old market's
+ * candles must be replaced (not kept because "the slot has bars").
+ */
+const hydratedMarket = new Map<string, string>();
+
+function slotMarketKey(slot: ChartSlot): string {
+  return `${String(slot.symbol || '').toUpperCase()}|${String(slot.interval || '')}`;
+}
 
 function sourceConfig(srcId: string): Record<string, unknown> {
   const configs = store.pluginsConfig || {};
@@ -60,9 +82,13 @@ async function fetchSlotBars(
 }
 
 /**
- * Fill empty non-active slots with a single history page each.
+ * Fill non-active slots with a single history page each.
+ *
  * Skips the focused slot (caller already owns that plane via Load / live).
- * Safe to call after grid grow (`setChartGridMode` → 6/8).
+ * Fetches a slot when it has no bars **or** when its `symbol|interval` changed
+ * since the last hydrate (a layout recipe rewrites cell markets in place).
+ * Safe to call after grid grow (`setChartGridMode` → 6/8), at workspace mount,
+ * and after a layout restore.
  */
 export async function hydrateEmptyChartSlots(opts?: {
   sourceId?: string;
@@ -72,11 +98,25 @@ export async function hydrateEmptyChartSlots(opts?: {
   const layout = store.chartLayout;
   if (!layout?.slots?.length) return { attempted: 0, filled: 0 };
 
+  // Forget markets for slots the layout no longer has (grid shrink).
+  const liveIds = new Set(layout.slots.map((s) => s?.id).filter(Boolean));
+  for (const id of [...hydratedMarket.keys()]) {
+    if (!liveIds.has(id)) hydratedMarket.delete(id);
+  }
+
   const srcId = opts?.sourceId || store.source || 'binance-rest';
   const activeId = layout.activeId;
-  const targets = layout.slots.filter(
-    (s) => s && s.id !== activeId && getSlotBars(s.id).length === 0,
-  );
+  const targets = layout.slots.filter((s) => {
+    if (!s || s.id === activeId) return false;
+    const bars = getSlotBars(s.id);
+    const recorded = hydratedMarket.get(s.id);
+    if (recorded == null) {
+      // Never hydrated: an empty slot or a lone live tip needs history.
+      return bars.length < HYDRATE_MIN_BARS;
+    }
+    // A layout recipe rewrote the cell in place, or the runtime was reset.
+    return recorded !== slotMarketKey(s) || bars.length === 0;
+  });
   if (!targets.length) return { attempted: 0, filled: 0 };
 
   let filled = 0;
@@ -89,15 +129,24 @@ export async function hydrateEmptyChartSlots(opts?: {
       const idx = cursor++;
       const slot = targets[idx];
       if (!slot) continue;
+      const marketKey = slotMarketKey(slot);
       try {
         const bars = await fetchSlotBars(slot, srcId, opts?.signal);
         if (epoch !== hydrateEpoch) return;
         if (opts?.signal?.aborted) return;
         if (!bars.length) continue;
-        // Slot may have been focused/filled while we awaited.
-        if (getSlotBars(slot.id).length) continue;
+        // The slot may have been focused, refilled, or re-pointed while we
+        // awaited: drop the fetch unless it still wants this exact market.
         if (store.chartLayout?.activeId === slot.id) continue;
+        const current = store.chartLayout?.slots?.find((s) => s.id === slot.id);
+        if (!current || slotMarketKey(current) !== marketKey) continue;
+        if (getSlotBars(slot.id).length >= HYDRATE_MIN_BARS) {
+          const recorded = hydratedMarket.get(slot.id);
+          // Same market already filled (by us or a focus load) → keep it.
+          if (recorded == null || recorded === marketKey) continue;
+        }
         setSlotBars(slot.id, bars, true);
+        hydratedMarket.set(slot.id, marketKey);
         filled += 1;
       } catch {
         /* best effort — empty hint remains until focus/load */
@@ -113,4 +162,25 @@ export async function hydrateEmptyChartSlots(opts?: {
 /** @internal Test helper — bump epoch so in-flight hydrates abort. */
 export function _resetHydrateSlotsForTests(): void {
   hydrateEpoch += 1;
+  hydratedMarket.clear();
+}
+
+/**
+ * Workspace-mount entry point: fill every empty **sibling** slot.
+ *
+ * A persisted multi-chart layout restores its symbols/intervals but not the
+ * in-memory slot bars, so without this every non-focused cell shows
+ * "Focus this chart to load it" until the user clicks it. No-op for a
+ * single-chart layout (the active load owns the only cell).
+ *
+ * @returns the hydrate summary; never rejects (best effort)
+ */
+export async function hydrateSiblingSlots(): Promise<{ attempted: number; filled: number }> {
+  const slots = store.chartLayout?.slots;
+  if (!Array.isArray(slots) || slots.length < 2) return { attempted: 0, filled: 0 };
+  try {
+    return await hydrateEmptyChartSlots();
+  } catch {
+    return { attempted: 0, filled: 0 };
+  }
 }

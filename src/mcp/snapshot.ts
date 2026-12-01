@@ -51,7 +51,12 @@ function redact(value: unknown, depth = 0): unknown {
 export const MCP_SNAPSHOT_BARS_MAX = 300;
 
 /** Summary strip used when `includeBars` is false (and by `chart.get`). */
-export function barSummary(bars: Array<{ time?: number; close?: number }>): { count: number; firstTime: number | null; lastTime: number | null; lastClose: number | null; } {
+export function barSummary(bars: Array<{ time?: number; close?: number }>): {
+  count: number;
+  firstTime: number | null;
+  lastTime: number | null;
+  lastClose: number | null;
+} {
   const n = bars.length;
   const first = n ? bars[0] : null;
   const last = n ? bars[n - 1] : null;
@@ -130,6 +135,7 @@ export function buildSettingsSnapshot(): Record<string, unknown> {
     telemetry: store.telemetry
       ? {
           hudCompact: !!store.telemetry.hud?.compact,
+          deckOpen: !!store.statusPanel?.open,
           shareOnError: !!store.telemetry.shareOnError,
         }
       : null,

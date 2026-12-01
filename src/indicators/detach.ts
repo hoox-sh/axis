@@ -39,6 +39,7 @@ import {
 } from '../chart/manager-access';
 import { streamReleaseScript } from '../streams/stream-live';
 import { clearScriptChartOverlays } from './visibility';
+import { resetEngineHoleHold } from './engine-hole-state';
 
 /**
  * Clear chart series for one script, remove it from the store, and destroy its
@@ -46,6 +47,9 @@ import { clearScriptChartOverlays } from './visibility';
  */
 export function detachIndicatorFromChart(id: string): void {
   if (!id) return;
+  // A removed script has no plots to hold (and a later script must not inherit
+  // its hold budget or good-paint mark).
+  resetEngineHoleHold(id);
   // Stop `/ws/live` first so a late delta cannot re-paint overlays we clear.
   try {
     streamReleaseScript(id);
@@ -79,14 +83,14 @@ export function detachIndicatorFromChart(id: string): void {
     // Overlay scripts paint on price — also scrub any private sub-pane leftovers
     if (paneId === 'price') {
       try {
-        const privateId = `ind_${String(id).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 56)}`;
+        const privateId = `ind_${String(id)
+          .replace(/[^a-zA-Z0-9_-]/g, '_')
+          .slice(0, 56)}`;
         if (manager.getPane?.(privateId)) {
           if (typeof manager.removeOverlaysForOwner === 'function') {
             manager.removeOverlaysForOwner(privateId, id);
           }
-          const still = store.scripts.some(
-            (s) => s.id !== id && s.paneId === privateId,
-          );
+          const still = store.scripts.some((s) => s.id !== id && s.paneId === privateId);
           if (!still) {
             try {
               manager.destroyPane(privateId);

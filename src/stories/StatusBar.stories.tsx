@@ -4,10 +4,13 @@
  *
  * Empty store state — scanline capsules render dashes/offline until a session
  * seeds symbols, engine status, and connection health. Click a chip for the
- * inspector; hover does not open it.
+ * inspector; hover does not open it. The chevron expands the telemetry deck
+ * above the row (signal path · latency · data depth · last run).
  */
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { onCleanup, onMount } from 'solid-js';
 import { StatusBar } from '../ui/StatusBar';
+import { setStatusDeckOpen } from '../store';
 import '../ui/shell-chrome.css';
 const meta: Meta = {
   title: 'Chrome/StatusBar',
@@ -22,4 +25,16 @@ export const EmptyState: StoryObj = {
       <StatusBar />
     </div>
   ),
+};
+/** Telemetry deck expanded above the scanline. */
+export const TelemetryExpanded: StoryObj = {
+  render: () => {
+    onMount(() => setStatusDeckOpen(true));
+    onCleanup(() => setStatusDeckOpen(false));
+    return (
+      <div style={{ width: '1200px', 'max-width': '96vw' }}>
+        <StatusBar />
+      </div>
+    );
+  },
 };

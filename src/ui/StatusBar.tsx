@@ -18,24 +18,32 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * Bottom instrument **scanline**.
+ * Bottom instrument **scanline** + expandable telemetry deck.
  *
- * Collapsed (`telemetry.hud.compact`, default): fine-tuned Live / Last /
- * Compose chips on the left; chart bars · Dataset · Script / Pane counts on
- * the right. Expanded: deeper latency / network / app performance meters.
- * Inspectors open by click or keyboard only — never hover.
+ * The scanline is always one fixed row: Live / Last / Compose chips on the
+ * left, the app status message, the closed-trade figure, then bars · Dataset ·
+ * Scripts / Panes and the telemetry chevron on the right. Chip density follows
+ * `telemetry.hud.compact` / `telemetry.hud.diagnostics` (see ConnectionHud).
  *
- * Visibility is gated by panel chrome `statusbar`.
+ * The chevron expands a **deck above the row** — the same drawer grammar as
+ * the System Logs strip: header row stays visible, body scrolls, viewport
+ * clamped. The deck (`store.statusPanel.open`) carries the measured signal
+ * path, run / paint latency, data depth and last-run / strategy cards.
+ * Inspectors still open by click or keyboard only — never hover.
+ *
+ * Visibility of the whole strip is gated by panel chrome `statusbar`.
  *
  * @module ui/StatusBar
  */
 
-import { type Component, Show, createMemo, createSignal, onCleanup, untrack } from 'solid-js';
+import { type Component, Show, createMemo, createSignal, untrack } from 'solid-js';
 import {
   store,
   isPanelOpen,
   setStore,
   persist,
+  setStatusDeckOpen,
+  toggleStatusDeck,
   clampRollingWindowBars,
   ROLLING_WINDOW_MIN,
   ROLLING_WINDOW_MAX,
@@ -47,45 +55,11 @@ import { windowAxisFromMeta } from '../results/window-axis';
 import { barPlane } from '../stores/bars';
 import { ConnectionHud } from './ConnectionHud';
 import { HooxLoader } from './HooxLoader';
-import { peekDataset, subscribeDatasets } from '../data/dataset-store';
-import { providerDatasetLock } from '../data/provider';
 import { formatBarCount } from './bar-count';
 import { openStudioPage } from './studio/open-studio';
-
-/**
- * Bars in the active Data Source Manager dataset (memory mirror).
- *
- * The chart holds only the rolling window (Settings → Rolling window) while
- * the DSM dataset can grow up to Settings → Historical bars via deep backfill
- * (`DSM_MAX_BARS_PER_JOB` is 50k), so `{store.bars.length}`
- * alone understates how much data actually exists. Falls back to the chart
- * count whenever the mirror is cold, so the strip is never blank.
- */
-function useDatasetBarCount(): () => number {
-  const [count, setCount] = createSignal(0);
-  const read = () => {
-    const mirrored = peekDataset(
-      store.source,
-      store.symbol,
-      store.interval,
-      providerDatasetLock(store.provider),
-    );
-    const next = mirrored?.length ?? 0;
-    setCount((prev) => (prev === next ? prev : next));
-  };
-  const off = subscribeDatasets(read);
-  // Store-driven changes (symbol / interval / source switch) also matter.
-  createMemo(() => {
-    store.source;
-    store.symbol;
-    store.interval;
-    store.provider?.market;
-    store.provider?.authMode;
-    read();
-  });
-  onCleanup(off);
-  return count;
-}
+import { TelemetryDeck } from './status/TelemetryDeck';
+import { overallHealth } from './status/status-metrics';
+import { useDatasetBarCount } from './status/use-dataset-bars';
 
 const STATUS_COLORS: Record<string, string> = {
   ready: 'text-accent-2',
@@ -104,13 +78,18 @@ export const StatusBar: Component = (): JSX.Element => {
   const [draft, setDraft] = createSignal('');
   let inputEl: HTMLInputElement | undefined;
 
-  /** Compact = chips + counts; expanded = latency / network / app perf. */
+  /** Deck open state — independent of chip density (`hud.compact`). */
+  const expanded = () => !!store.statusPanel?.open;
+  /** Compact chip set vs raw engine/path/source/stream/storage chips. */
   const compact = () => !!store.telemetry?.hud?.compact;
+  /** One dot for the whole footer: worst plane + app status. */
+  const health = createMemo(() => overallHealth(store.telemetry, store.status));
 
-  const toggleCompact = () => {
-    setStore('telemetry', 'hud', 'compact', !compact());
-    persist();
-  };
+  const statusMessageVisible = () =>
+    store.status === 'error' ||
+    store.status === 'loading' ||
+    store.status === 'running' ||
+    (store.status === 'ready' && !!store.statusMessage);
 
   const scriptLabel = () => {
     const n = store.scripts.length;
@@ -165,28 +144,27 @@ export const StatusBar: Component = (): JSX.Element => {
   return (
     <Show when={isPanelOpen('statusbar')}>
       <div
-        class="axis-statusbar flex-shrink-0"
-        classList={{ 'is-compact': compact() }}
-        data-testid="axis-statusbar"
-        data-compact={compact() ? '1' : '0'}
-        role="status"
+        class="axis-statusbar-shell"
+        classList={{ 'is-expanded': expanded() }}
+        data-expanded={expanded() ? '1' : '0'}
+        data-testid="axis-statusbar-shell"
       >
-        <ConnectionHud />
+        <Show when={expanded()}>
+          <TelemetryDeck onClose={() => setStatusDeckOpen(false)} />
+        </Show>
 
-        <span class="flex-1 min-w-2" />
+        <div
+          class="axis-statusbar flex-shrink-0"
+          data-testid="axis-statusbar"
+          data-compact={compact() ? '1' : '0'}
+          data-expanded={expanded() ? '1' : '0'}
+          role="status"
+        >
+          <ConnectionHud />
 
-        {/* Collapsed right rail: fine counts. Expanded keeps strategy PnL only. */}
-        <Show when={compact()}>
-          <Show
-            when={
-              store.status === 'error' ||
-              store.status === 'loading' ||
-              store.status === 'running' ||
-              (store.status === 'ready' && !!store.statusMessage)
-            }
-          >
+          <Show when={statusMessageVisible()}>
             <span
-              class={`flex items-center gap-1 min-w-0 max-w-[18vw] text-[11px] ${color()}`}
+              class={`axis-statusbar-message flex items-center gap-1 min-w-0 text-[11px] ${color()}`}
               data-testid="axis-status-message"
             >
               {(store.status === 'running' || store.status === 'loading') && (
@@ -197,13 +175,18 @@ export const StatusBar: Component = (): JSX.Element => {
             </span>
           </Show>
 
+          <span class="axis-statusbar-spacer" aria-hidden="true" />
+
           <Show when={strategySummary()}>
             {(stats) => (
               <span
-                class={`axis-figure text-[11px] font-mono tracking-tight tabular-nums flex-shrink-0 ${
+                class={`axis-figure axis-statusbar-pnl text-[11px] font-mono tracking-tight tabular-nums flex-shrink-0 ${
                   stats().totalPnl >= 0 ? 'text-accent-2' : 'text-red'
                 }`}
-                title="Closed trades from last run"
+                title={`Closed trades from last run · ${stats().wins}W / ${stats().losses}L · max DD ${(
+                  stats().maxDD * 100
+                ).toFixed(1)}%`}
+                data-testid="axis-statusbar-pnl"
               >
                 {stats().trades} · {formatMoney(stats().totalPnl)}
               </span>
@@ -278,43 +261,28 @@ export const StatusBar: Component = (): JSX.Element => {
               {paneLabel()}
             </span>
           </span>
-        </Show>
 
-        <Show when={!compact() && strategySummary()}>
-          {(stats) => (
-            <span
-              class={`axis-figure text-[11px] font-mono tracking-tight tabular-nums flex-shrink-0 ${
-                stats().totalPnl >= 0 ? 'text-accent-2' : 'text-red'
-              }`}
-              title="Closed trades from last run"
-            >
-              {stats().trades} · {formatMoney(stats().totalPnl)}
-            </span>
-          )}
-        </Show>
-
-        <button
-          type="button"
-          class="axis-statusbar-collapse"
-          data-testid="axis-statusbar-collapse"
-          aria-pressed={compact()}
-          aria-expanded={!compact()}
-          title={
-            compact()
-              ? 'Expand status bar (latency · network · app performance)'
-              : 'Collapse status bar (chips + counts)'
-          }
-          aria-label={
-            compact()
-              ? 'Expand status bar to performance metrics'
-              : 'Collapse status bar to chips and counts'
-          }
-          onClick={toggleCompact}
-        >
-          <Show when={compact()} fallback={<Icons.chevronDown size={12} aria-hidden="true" />}>
-            <Icons.chevronUp size={12} aria-hidden="true" />
-          </Show>
-        </button>
+          <button
+            type="button"
+            class="axis-statusbar-expand"
+            data-testid="axis-statusbar-expand"
+            aria-expanded={expanded()}
+            aria-controls={expanded() ? 'axis-telemetry-deck' : undefined}
+            aria-label={expanded() ? 'Collapse telemetry deck' : 'Expand telemetry deck'}
+            title={
+              expanded()
+                ? 'Collapse telemetry (signal path · latency · data depth · last run)'
+                : 'Expand telemetry (signal path · latency · data depth · last run)'
+            }
+            onClick={toggleStatusDeck}
+          >
+            <span class="axis-statusbar-health" data-state={health()} aria-hidden="true" />
+            <span class="axis-statusbar-expand-label">Telemetry</span>
+            <Show when={expanded()} fallback={<Icons.chevronUp size={12} aria-hidden="true" />}>
+              <Icons.chevronDown size={12} aria-hidden="true" />
+            </Show>
+          </button>
+        </div>
       </div>
     </Show>
   );

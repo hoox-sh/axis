@@ -639,6 +639,12 @@ export interface AppState {
   /** System log drawer (collapsed by default) */
   logsPanel: { open: boolean; height: number };
   /**
+   * Expandable **telemetry deck** above the status scanline (collapsed by
+   * default). `open` is ephemeral — never hydrated open; `height` is the
+   * preferred body height in px, clamped to the viewport at render time.
+   */
+  statusPanel: { open: boolean; height: number };
+  /**
    * Editor profiler mode — when on, engines may collect per-line timing and the
    * editor chrome shows last-run latency. Persisted.
    */

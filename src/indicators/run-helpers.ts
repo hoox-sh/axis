@@ -30,7 +30,12 @@
 import type { RunResult as EngineRunResult } from '../plugins/types';
 import { isAbortLike, isTimeoutLike } from '../utils/errors';
 import { normalizeBarTime } from '../data/parse-bars';
-import { type RunWindowAxis, timeForBarIndex } from '../results/window-axis';
+import {
+  type RunWindowAxis,
+  timeForBarIndex,
+  timesFromWindowAxis,
+  windowAxisFromMeta,
+} from '../results/window-axis';
 
 /** Engine result with `series` / `plots` / `events` always present. */
 export type NormalizedRunResult = EngineRunResult & {
@@ -356,6 +361,96 @@ export function normalizeEngineResult(
   }
 
   return result;
+}
+
+// ── Engine bar-time axis ────────────────────────────────────────────
+
+/** Normalize a candidate time list to unix seconds, or null when unusable. */
+export function normalizeTimeList(v: unknown): number[] | null {
+  if (!Array.isArray(v) || !v.length) return null;
+  const out: number[] = [];
+  for (const t of v) {
+    const n = normalizeBarTime(t);
+    if (n != null) out.push(n);
+  }
+  return out.length ? out : null;
+}
+
+/** Bar times from a `bars`-shaped payload field (objects or `[t, …]` tuples). */
+function timesFromBars(v: unknown): number[] | null {
+  if (!Array.isArray(v) || !v.length) return null;
+  const raw: unknown[] = [];
+  for (const b of v) {
+    if (Array.isArray(b)) {
+      if (b.length) raw.push(b[0]);
+      continue;
+    }
+    if (b && typeof b === 'object') {
+      const rec = b as Record<string, unknown>;
+      raw.push(rec['time'] ?? rec['t'] ?? rec['timestamp']);
+    }
+  }
+  return normalizeTimeList(raw);
+}
+
+/**
+ * The run's **explicit** bar axis, normalized, or `null` when it only carries
+ * the uniform `windowT0` / `windowSpan` / `windowCount` stamp.
+ *
+ * Only an explicit axis can reveal an internal hole: the stamp is contiguous
+ * by construction, so treating it as "no hole" would clear a live hold.
+ */
+export function extractShippedEngineTimes(result: unknown): number[] | null {
+  if (!result || typeof result !== 'object') return null;
+  const rec = result as Record<string, unknown>;
+  const meta =
+    rec['meta'] && typeof rec['meta'] === 'object' && !Array.isArray(rec['meta'])
+      ? (rec['meta'] as Record<string, unknown>)
+      : null;
+  const lists: unknown[] = [
+    meta?.['engineTimes'],
+    meta?.['times'],
+    meta?.['bar_times'],
+    meta?.['barTimes'],
+    rec['times'],
+    rec['bar_times'],
+    rec['barTimes'],
+  ];
+  for (const c of lists) {
+    const norm = normalizeTimeList(c);
+    if (norm) return norm;
+  }
+  for (const c of [meta?.['bars'], rec['bars']]) {
+    const fromBars = timesFromBars(c);
+    if (fromBars) return fromBars;
+  }
+  return null;
+}
+
+/**
+ * Engine bar-time axis for a run result, when the backend shipped one.
+ *
+ * Checks `meta.engineTimes` first (stamped by the engine client from the
+ * payload's `times` / `bar_times` / `bars` fields or from the live-session's
+ * evaluated window), then loose top-level / `meta` fields, then a uniform
+ * `windowT0`/`windowSpan`/`windowCount` stamp. Times may be unix seconds or
+ * Pine-ms — both normalize to chart seconds. Null when the result carries no
+ * usable axis (index tail-align remains the fallback).
+ */
+export function extractEngineResultTimes(result: unknown): number[] | null {
+  const shipped = extractShippedEngineTimes(result);
+  if (shipped) return shipped;
+  if (!result || typeof result !== 'object') return null;
+  const rec = result as Record<string, unknown>;
+  const meta =
+    rec['meta'] && typeof rec['meta'] === 'object' && !Array.isArray(rec['meta'])
+      ? (rec['meta'] as Record<string, unknown>)
+      : null;
+  // Runner-stamped uniform window (`windowT0`/`windowSpan`/`windowCount`) is
+  // the axis when the engine omitted `bar_times`. Without it a live chart that
+  // grew a few candles head-pads the short series and every overlay value
+  // slides onto a newer bar.
+  return timesFromWindowAxis(windowAxisFromMeta(meta));
 }
 
 // ── User-readable errors ────────────────────────────────────────────

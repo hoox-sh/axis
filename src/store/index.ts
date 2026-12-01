@@ -43,6 +43,7 @@ import { batch } from 'solid-js';
 import { createStore, reconcile, unwrap } from 'solid-js/store';
 import { scheduleLiveFrame } from './live-frame';
 import { shouldMarkNeedsRerun } from '../chart/live-guards';
+import { resetAllEngineHoleHolds, resetEngineHoleHold } from '../indicators/engine-hole-state';
 import type {
   AccountTier,
   AppState,
@@ -644,6 +645,20 @@ export const WATCHLIST_WIDTH_MIN = 200;
 /** Upper bound that still leaves chart room on a laptop viewport. */
 export const WATCHLIST_WIDTH_MAX = 640;
 
+/** Preferred telemetry-deck body height (px) — the viewport clamp is applied at render. */
+export const STATUS_DECK_HEIGHT_DEFAULT = 420;
+/** Smallest persisted deck height that still fits the four metric cards. */
+export const STATUS_DECK_HEIGHT_MIN = 220;
+/** Largest persisted deck height — leaves the chart a usable half-screen. */
+export const STATUS_DECK_HEIGHT_MAX = 560;
+
+/** Clamp a persisted telemetry-deck height. Absent/invalid → the default. */
+export function clampStatusDeckHeight(n: unknown): number {
+  const v = typeof n === 'number' ? n : Number(n);
+  if (!Number.isFinite(v) || v <= 0) return STATUS_DECK_HEIGHT_DEFAULT;
+  return Math.min(STATUS_DECK_HEIGHT_MAX, Math.max(STATUS_DECK_HEIGHT_MIN, Math.round(v)));
+}
+
 /** Clamp a persisted drawer/panel width into usable bounds. */
 export function clampPanelWidth(n: unknown, fallback: number): number {
   const v = typeof n === 'number' ? n : Number(n);
@@ -809,6 +824,7 @@ export const DEFAULTS: AppState = {
   resultsAutoOpen: true,
   tier: 'free',
   logsPanel: { open: false, height: 160 },
+  statusPanel: { open: false, height: STATUS_DECK_HEIGHT_DEFAULT },
   profilerEnabled: false,
   inlineDebugEnabled: false,
   debugPinsEnabled: false,
@@ -1170,6 +1186,15 @@ export function parsePersistedState(raw: string): Partial<AppState> | null {
         ...DEFAULTS.logsPanel,
         ...(bag.logsPanel && typeof bag.logsPanel === 'object' ? bag.logsPanel : {}),
         open: false,
+      },
+      statusPanel: {
+        ...DEFAULTS.statusPanel,
+        ...(bag.statusPanel && typeof bag.statusPanel === 'object' ? bag.statusPanel : {}),
+        // The deck is a working surface, not a boot state: always start closed.
+        open: false,
+        height: clampStatusDeckHeight(
+          (bag.statusPanel as AppState['statusPanel'] | undefined)?.height,
+        ),
       },
       profilerEnabled: !!bag.profilerEnabled,
       inlineDebugEnabled: !!(bag as { inlineDebugEnabled?: boolean }).inlineDebugEnabled,
@@ -1821,7 +1846,8 @@ export function setActivePlugin(
   let next = id;
   if (kind === 'source' && next === 'mock-walk') next = DEFAULTS.source;
   if (kind === 'stream' && next === 'mock-poll') {
-    const sourceId = store.source === 'mock-walk' ? DEFAULTS.source : store.source || DEFAULTS.source;
+    const sourceId =
+      store.source === 'mock-walk' ? DEFAULTS.source : store.source || DEFAULTS.source;
     next = pairedStreamFor(sourceId);
   }
   id = next;
@@ -1919,6 +1945,7 @@ function seedStoreState(overlay: Partial<AppState> | null | undefined): AppState
     alertsPanel: { ...DEFAULTS.alertsPanel },
     resultsPanel: { ...DEFAULTS.resultsPanel },
     logsPanel: { ...DEFAULTS.logsPanel },
+    statusPanel: { ...DEFAULTS.statusPanel },
     scriptSettings: { ...DEFAULTS.scriptSettings },
     crosshair: { ...DEFAULTS.crosshair },
     preEval: { ...DEFAULTS.preEval, diagnostics: [] },
@@ -2127,6 +2154,7 @@ function buildPersistPayload(opts?: { slim?: boolean }): Record<string, unknown>
     resultsAutoOpen: !!s.resultsAutoOpen,
     tier: s.tier,
     logsPanel: unwrap(s.logsPanel),
+    statusPanel: unwrap(s.statusPanel),
     live: {
       streamId: s.live?.streamId,
       preferAfterLoad: s.live?.preferAfterLoad !== false,
@@ -3116,8 +3144,12 @@ async function refreshAfterSlotBarsRestore(
   if (epoch !== slotRefreshEpoch) return;
   try {
     if (!store.scripts.some((s) => s.visible !== false && String(s.code || '').trim())) return;
+    // A slot switch swaps the active chart manager: every series painted for
+    // the previous cell is gone, so no hold (or good-paint mark) survives it,
+    // and the re-run must not be deduped away by a matching bar window.
+    resetAllEngineHoleHolds();
     const { reapplyChartScripts } = await import('../indicators/reapply');
-    await reapplyChartScripts();
+    await reapplyChartScripts({ force: true });
   } catch {
     /* reapply optional */
   }
@@ -3602,6 +3634,24 @@ export function addIndicator(
 }
 
 /**
+ * Shallow value equality for a saved inputs / strategy bag.
+ *
+ * The apply path re-persists the same bag after every paint; a deep reference
+ * change must not count as a content change or the chart guard would forget
+ * its own paint immediately.
+ */
+function sameValueBag(
+  a: Record<string, unknown> | undefined,
+  b: Record<string, unknown> | undefined,
+): boolean {
+  if (a === b) return true;
+  const keys = a ? Object.keys(a) : [];
+  if (keys.length !== (b ? Object.keys(b).length : 0)) return false;
+  for (const k of keys) if (!Object.is(a?.[k], b?.[k])) return false;
+  return true;
+}
+
+/**
  * Patch an applied indicator (re-run replace path updates code / name / pane).
  * No-op when id is unknown.
  */
@@ -3615,6 +3665,19 @@ export function updateIndicator(
   >,
 ): void {
   if (!id || !patch || !Object.keys(patch).length) return;
+  // Code, visibility, inputs, and strategy props change what the chart is
+  // supposed to show: a hold that was protecting the previous plots must not
+  // survive the change (it would keep stale values up to the hold budget).
+  // The apply path re-persists the same values after every paint, so only a
+  // real content change resets the guard.
+  const current = store.scripts.find((s) => s.id === id);
+  const contentChanged =
+    (patch.code !== undefined && patch.code !== current?.code) ||
+    (patch.visible !== undefined && patch.visible !== current?.visible) ||
+    (patch.inputValues !== undefined && !sameValueBag(patch.inputValues, current?.inputValues)) ||
+    (patch.strategyProps !== undefined &&
+      !sameValueBag(patch.strategyProps, current?.strategyProps));
+  if (contentChanged) resetEngineHoleHold(id);
   let found = false;
   setStore('scripts', (s) =>
     s.map((ind) => {
@@ -4863,6 +4926,8 @@ export function resetUiLayout(): void {
   setStore('alertsPanel', 'width', chrome.alerts.w);
   setStore('logsPanel', 'open', chrome.logs.open);
   setStore('logsPanel', 'height', chrome.logs.h);
+  setStore('statusPanel', 'open', false);
+  setStore('statusPanel', 'height', STATUS_DECK_HEIGHT_DEFAULT);
 
   setStore('uiScale', 1);
   applyUiScale(1);
@@ -5021,6 +5086,21 @@ export function setStatusBarPanelOpen(open: boolean): void {
 /** Toggle Status bar pane visibility. */
 export function toggleStatusBarPanel(): void {
   setPanelOpen('statusbar', !isPanelOpen('statusbar'));
+}
+
+/**
+ * Open/close the **telemetry deck** above the status scanline. Persisted
+ * (height only survives reloads — the deck itself always boots closed).
+ */
+export function setStatusDeckOpen(open: boolean): void {
+  if (!!store.statusPanel?.open === !!open) return;
+  setStore('statusPanel', 'open', !!open);
+  persist();
+}
+
+/** Toggle the telemetry deck (status-bar chevron). */
+export function toggleStatusDeck(): void {
+  setStatusDeckOpen(!store.statusPanel?.open);
 }
 
 /** Open/close Script Library panel. */
@@ -5585,6 +5665,7 @@ export function resetPanelToDefault(id: PanelId): void {
   // Mirror legacy layout fields
   mirrorPanelWidth(id, def.w);
   if (id === 'logs') setStore('logsPanel', 'height', def.h);
+  if (id === 'statusbar') setStore('statusPanel', 'height', STATUS_DECK_HEIGHT_DEFAULT);
   if (id === 'editor' && def.dock !== 'window') {
     setStore('editor', 'mode', 'docked');
   }
@@ -5788,10 +5869,7 @@ export function setEditorInputValues(values: Record<string, unknown>): void {
 
 /** Persist input overrides on an applied indicator. */
 export function setIndicatorInputValues(id: string, values: Record<string, unknown>): void {
-  setStore('scripts', (s) =>
-    s.map((ind) => (ind.id === id ? { ...ind, inputValues: { ...values } } : ind)),
-  );
-  persist();
+  updateIndicator(id, { inputValues: { ...values } });
 }
 
 /** Persist Strategy Properties overrides for the docked editor document. */
@@ -5802,10 +5880,7 @@ export function setEditorStrategyProps(values: Record<string, unknown>): void {
 
 /** Persist Strategy Properties overrides on an applied strategy script. */
 export function setIndicatorStrategyProps(id: string, values: Record<string, unknown>): void {
-  setStore('scripts', (s) =>
-    s.map((ind) => (ind.id === id ? { ...ind, strategyProps: { ...values } } : ind)),
-  );
-  persist();
+  updateIndicator(id, { strategyProps: { ...values } });
 }
 
 /** Show/hide a chart pane (store only; ChartHost/manager apply visibility). */

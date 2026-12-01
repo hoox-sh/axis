@@ -17,7 +17,6 @@ Format: **Term** — one line. _Avoid:_ the near-synonym that causes drift.
 - **Design** — TODO: what the design slice owns, and what it never does.
 
 <!-- oo:glossary:begin -->
-
 ## Engineering vocabulary
 
 Shared ground for humans and seats, adapted from the codebase-design skill.
@@ -40,5 +39,4 @@ Use these terms exactly; do not substitute near-synonyms.
 2. One line per term; link the doc that owns the detail instead of growing entries.
 3. If this file and the code disagree, one of them is wrong — fix it in the same change.
 4. Reviewers: flag domain terms that appear without an entry here.
-
 <!-- oo:glossary:end -->

@@ -5,7 +5,8 @@
 
 /**
  * Status-bar: HUD inspector opens on click, never on hover.
- * Compact = Live/Last/Compose + bars/Dataset/Script/Pane; expanded = perf meters.
+ * Scanline = Live/Last/Compose + bars/Dataset/Script/Pane; the chevron opens
+ * the telemetry deck above it without replacing the scanline.
  */
 import { test, expect } from '@playwright/test';
 import { seedAxisStore, stubAppNetwork } from './charts';
@@ -69,35 +70,45 @@ test.describe('status-bar scanline', () => {
     await expect(page.getByTestId('axis-compose-menu')).toHaveCount(0);
   });
 
-  test('expand shows perf meters; collapse restores chips + counts', async ({ page }) => {
+  test('telemetry deck expands above the scanline; counts stay put', async ({ page }) => {
     await page.goto('/');
     const bar = page.getByTestId('axis-statusbar');
     await expect(bar).toBeVisible({ timeout: 30_000 });
-    await expect(bar).toHaveAttribute('data-compact', '1');
+    await expect(bar).toHaveAttribute('data-expanded', '0');
     await expect(page.getByTestId('axis-hud-compose')).toBeVisible();
-    await expect(page.getByTestId('axis-hud-diagnostics')).toHaveCount(0);
     await expect(page.getByTestId('axis-statusbar-counts')).toBeVisible();
     await expect(page.getByTestId('axis-statusbar-bars')).toBeVisible();
-    await expect(page.getByTestId('axis-hud-perf')).toHaveCount(0);
+    await expect(page.getByTestId('axis-telemetry-deck')).toHaveCount(0);
 
-    await page.getByTestId('axis-statusbar-collapse').click();
-    await expect(bar).toHaveAttribute('data-compact', '0');
-    await expect(page.getByTestId('axis-hud-live')).toBeVisible();
-    await expect(page.getByTestId('axis-tick-indicator')).toBeVisible();
-    await expect(page.getByTestId('axis-hud-perf')).toBeVisible();
-    await expect(page.getByTestId('axis-hud-perf-latency')).toBeVisible();
-    await expect(page.getByTestId('axis-hud-perf-network')).toBeVisible();
-    await expect(page.getByTestId('axis-hud-perf-app')).toBeVisible();
-    await expect(page.getByTestId('axis-hud-perf-run')).toBeVisible();
-    await expect(page.getByTestId('axis-hud-perf-paint')).toBeVisible();
-    await expect(page.getByTestId('axis-hud-perf-path')).toBeVisible();
-    await expect(page.getByTestId('axis-hud-compose')).toHaveCount(0);
-    await expect(page.getByTestId('axis-statusbar-counts')).toHaveCount(0);
+    await page.getByTestId('axis-statusbar-expand').click();
+    await expect(bar).toHaveAttribute('data-expanded', '1');
+    await expect(page.getByTestId('axis-telemetry-deck')).toBeVisible();
+    await expect(page.getByTestId('axis-signal-path')).toBeVisible();
+    await expect(page.getByTestId('axis-telemetry-latency')).toBeVisible();
+    await expect(page.getByTestId('axis-telemetry-latency-run')).toBeVisible();
+    // Paint row only exists once a live tick has landed; otherwise the card
+    // says so instead of drawing an empty trend.
+    await expect(
+      page
+        .getByTestId('axis-telemetry-latency-paint')
+        .or(page.getByText(/Tick → frame samples appear/)),
+    ).toBeVisible();
+    await expect(page.getByTestId('axis-telemetry-depth')).toBeVisible();
+    await expect(page.getByTestId('axis-telemetry-run')).toBeVisible();
 
-    await page.getByTestId('axis-statusbar-collapse').click();
-    await expect(bar).toHaveAttribute('data-compact', '1');
-    await expect(page.getByTestId('axis-hud-compose')).toBeVisible();
+    // The deck opens above the row — it never replaces the scanline.
     await expect(page.getByTestId('axis-statusbar-counts')).toBeVisible();
-    await expect(page.getByTestId('axis-hud-perf')).toHaveCount(0);
+    await expect(page.getByTestId('axis-hud-compose')).toBeVisible();
+
+    await page.getByTestId('axis-telemetry-close').click();
+    await expect(page.getByTestId('axis-telemetry-deck')).toHaveCount(0);
+    await expect(bar).toHaveAttribute('data-expanded', '0');
+
+    // Escape closes the deck from the expand control.
+    await page.getByTestId('axis-statusbar-expand').click();
+    await expect(page.getByTestId('axis-telemetry-deck')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('axis-telemetry-deck')).toHaveCount(0);
+    await expect(bar).toHaveAttribute('data-expanded', '0');
   });
 });

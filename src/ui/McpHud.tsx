@@ -7,60 +7,58 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 //
+// axis is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with axis.  If not, see <https://www.gnu.org/licenses/>.
+//
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
  * MCP bridge capsule on the command bar trailing edge (very top row, above Studio).
  *
- * Two dots:
- * - **Session dot** — bridge socket state (green open, amber connecting,
- *   red error/closed, dim idle) plus the attached-tab count for this key's
- *   Worker session.
- * - **Activity dot** — lights accent while an agent invoke is in flight
- *   (recently received on the socket), dim outline otherwise. MCP clients
- *   are stateless HTTP, so socket invokes are the only presence signal.
+ * One shell, two readings:
+ * - **Connect** — the bridge still needs this tab attached. The chip is a
+ *   promoted port capsule (accent plate, pulsing LED, `Connect │ MCP ›`).
+ * - **Status** — the bridge is open / connecting / errored / idle. The same
+ *   shell drops to a quiet row: cable glyph, state LED, `MCP │ 1 tab`, and an
+ *   activity dot that lights while an agent invoke is in flight.
  *
- * Click opens Settings when the bridge is up. While it is down, the chip
- * is a Connect MCP action (Settings if the Worker key is missing).
+ * MCP clients are stateless HTTP, so socket invokes are the only presence
+ * signal. Clicking the status state opens Settings → Storage → Cloud Worker.
  *
  * @module ui/McpHud
  */
 
-import { type Component, Show, createSignal, onCleanup } from 'solid-js';
+import { type Component, createMemo, createSignal, onCleanup } from 'solid-js';
 import { useNow } from './clock';
 import { mcpBridgeState, onMcpBridge, type McpBridgeState } from '../mcp/bridge';
 import { requestMcpConnect } from '../mcp/host';
 import { mcpNeedsConnect } from './McpConnectCta';
+import { McpChip } from './McpChip';
 
 /** Activity window: an invoke counts as "active" this long after receipt. */
 export const MCP_ACTIVITY_WINDOW_MS = 6000;
 
-function dotClass(status: McpBridgeState['status']): string {
-  switch (status) {
-    case 'open':
-      return 'bg-accent-2';
-    case 'connecting':
-      return 'bg-orange animate-pulse';
-    case 'error':
-    case 'closed':
-      return 'bg-red';
-    default:
-      return 'bg-text-faint';
-  }
-}
-
-function label(s: McpBridgeState): string {
+/** Split the bridge state into the chip's main word + mono tag. */
+function parts(s: McpBridgeState): { label: string; tag: string } {
   switch (s.status) {
     case 'open':
-      return s.tabs == null ? 'MCP · …' : `MCP · ${s.tabs} tab${s.tabs === 1 ? '' : 's'}`;
+      return {
+        label: 'MCP',
+        tag: s.tabs == null ? '…' : `${s.tabs} tab${s.tabs === 1 ? '' : 's'}`,
+      };
     case 'connecting':
-      return 'MCP · …';
+      return { label: 'MCP', tag: '…' };
     case 'error':
-      return 'MCP · error';
+      return { label: 'MCP', tag: 'error' };
     case 'closed':
-      return 'MCP · off';
+      return { label: 'MCP', tag: 'off' };
     default:
-      return s.session ? 'MCP · idle' : 'MCP · no key';
+      return { label: 'MCP', tag: s.session ? 'idle' : 'no key' };
   }
 }
 
@@ -102,47 +100,33 @@ export const McpHud: Component = (): JSX.Element => {
 
   const offerConnect = () => mcpNeedsConnect(s().status);
 
+  const view = createMemo(() => {
+    const st = s();
+    if (mcpNeedsConnect(st.status)) {
+      return {
+        connect: true,
+        label: 'Connect',
+        tag: 'MCP',
+        title: 'Connect this tab to MCP. Opens Settings if no Worker key is saved.',
+      };
+    }
+    const p = parts(st);
+    return { connect: false, label: p.label, tag: p.tag, title: title(st, now()) };
+  });
+
   return (
-    <button
-      type="button"
-      class={
-        offerConnect()
-          ? 'axis-mcp-cta-chip'
-          : 'inline-flex items-center gap-1.5 text-[11px] font-mono tabular-nums text-text-dim hover:text-accent flex-shrink-0'
-      }
-      title={
-        offerConnect()
-          ? 'Connect this tab to MCP. Opens Settings if no Worker key is saved.'
-          : title(s(), now())
-      }
-      data-testid="axis-mcp-hud"
-      data-connect={offerConnect() ? '1' : '0'}
+    <McpChip
+      connect={view().connect}
+      state={s().status}
+      label={view().label}
+      tag={view().tag}
+      title={view().title}
+      active={active()}
+      lastCapability={s().lastCapability}
       onClick={() => {
         if (offerConnect()) requestMcpConnect();
         else openSettings();
       }}
-    >
-      <span
-        class={`inline-block size-1.5 shrink-0 rounded-full ${dotClass(s().status)}`}
-        title="Bridge socket state"
-      />
-      <Show when={!offerConnect()}>
-        <span
-          data-testid="axis-mcp-activity"
-          data-active={active() ? 'true' : 'false'}
-          title={
-            s().lastCapability
-              ? `Last agent call: ${s().lastCapability}`
-              : 'Lights up while an agent drives this tab'
-          }
-          class={
-            active()
-              ? 'inline-block size-1.5 shrink-0 rounded-full bg-accent'
-              : 'inline-block size-1.5 shrink-0 rounded-full border border-text-faint'
-          }
-        />
-      </Show>
-      <span>{offerConnect() ? 'Connect MCP' : label(s())}</span>
-    </button>
+    />
   );
 };

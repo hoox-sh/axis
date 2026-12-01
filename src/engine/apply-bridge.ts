@@ -161,7 +161,6 @@ export function streamFullToPrecomputed(
       count: full.count,
       executionContext: resolveStreamExecutionContext(full, via),
       ...(incomingMeta ? { plot_meta: incomingMeta } : {}),
-      ...(axisTimes?.length && !engineTimes?.length ? { engineTimes: axisTimes } : {}),
     },
   } as RunResult;
 }
@@ -314,10 +313,11 @@ function previousRunPlotMeta(
   try {
     const results = (store.runResults ?? {}) as Record<
       string,
-      {
-        meta?: { plot_meta?: Record<string, unknown> };
-        plot_meta?: Record<string, unknown>;
-      } | undefined
+      | {
+          meta?: { plot_meta?: Record<string, unknown> };
+          plot_meta?: Record<string, unknown>;
+        }
+      | undefined
     >;
     const entry = results[indicatorId];
     const meta = entry?.meta?.plot_meta ?? entry?.plot_meta;

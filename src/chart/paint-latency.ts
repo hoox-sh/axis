@@ -301,6 +301,16 @@ export function paintLatencyStats(): PaintLatencyStats {
   };
 }
 
+/**
+ * Copy of the rolling tick → frame samples (ms), oldest first.
+ *
+ * The telemetry deck draws a sparkline from the same window the stats
+ * summarize, so the number and the shape never disagree.
+ */
+export function paintLatencySamples(): number[] {
+  return samples.slice();
+}
+
 /** Tests: swap the frame scheduler (`null` restores the platform default). */
 export function _setPaintLatencyScheduler(next: FrameScheduler | null): void {
   scheduler = next;

@@ -24,11 +24,12 @@
  * @module chart/ChartWorkspace
  */
 
-import { type Component, For, Show, createEffect } from 'solid-js';
+import { type Component, For, Show, createEffect, onMount } from 'solid-js';
 import { store, setActiveChartSlot } from '../store';
 import { gridClassForMode } from './layout';
 import { ChartHost } from './ChartHost';
 import { setActiveSlotId } from './chart-registry';
+import { hydrateSiblingSlots } from './hydrate-slots';
 import { BarReplayControls } from '../ui/BarReplayControls';
 import { onchainManagerState } from '../onchain/manager';
 import { isPhoneViewport } from '../ui/responsive';
@@ -39,6 +40,14 @@ export const ChartWorkspace: Component = (): JSX.Element => {
   createEffect(() => {
     const id = store.chartLayout?.activeId;
     if (id) setActiveSlotId(id);
+  });
+
+  // A persisted multi-chart layout restores symbols but not the in-memory
+  // slot bars: load every sibling cell up front so the whole grid paints,
+  // instead of waiting for the user to focus each cell. Phones render one
+  // cell at a time, so fetching the hidden ones would only waste data.
+  onMount(() => {
+    if (!isPhoneViewport()) void hydrateSiblingSlots();
   });
 
   const mode = () => store.chartLayout?.mode || '1';

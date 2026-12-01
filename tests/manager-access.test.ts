@@ -20,6 +20,7 @@ beforeAll(() => {
 const { getManager, setManager, getDrawingLayer, setDrawingLayer, setDataToChart } =
   await import('../src/chart/manager-access');
 const { createBaseChart } = await import('../src/chart/series-factory');
+const { setStore } = await import('../src/store');
 
 describe('manager-access', () => {
   beforeEach(() => {
@@ -83,6 +84,39 @@ describe('manager-access', () => {
     // clearMarkers path + clearChartScriptState both clear trade markers
     expect(markersCleared).toBeGreaterThanOrEqual(1);
     expect(priceType).toBe('candles');
+  });
+
+  it('paints the caller slot chart type into a never-painted pane', () => {
+    // Inactive grid cells mount with an empty `series` map and their own
+    // chart type. The paint must create the candle series (first paint) and
+    // honour the slot type instead of the focused chart's.
+    setStore('chartType', 'candles');
+    const el = document.createElement('div') as unknown as HTMLElement;
+    document.body.appendChild(el as never);
+    const chart = createBaseChart(el);
+    const panes = new Map<
+      string,
+      { id: string; series: Record<string, unknown>; chart: typeof chart }
+    >();
+    panes.set('price', { id: 'price', series: {}, chart });
+    panes.set('volume', { id: 'volume', series: {}, chart });
+    let priceType: string | null = null;
+    setManager({
+      getPane: (id: string) => panes.get(id),
+      clearTradeMarkers: () => {},
+      getPriceChartType: () => priceType,
+      setPriceChartType: (t: string) => {
+        priceType = t;
+      },
+      detachPriceMarkers: () => {},
+      reapplyPriceMarkers: () => {},
+    } as never);
+
+    setDataToChart([{ time: 1, open: 1, high: 2, low: 0.5, close: 1.5, volume: 10 }], {
+      chartType: 'heikinashi',
+    });
+    expect(panes.get('price')!.series['candle']).toBeDefined();
+    expect(priceType).toBe('heikinashi');
   });
 
   it('setDataToChart opts can skip fit and markers', () => {

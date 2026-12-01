@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * Status-bar HUD inspector: click/keyboard only. Hover never opens a container.
- * Compact = Live/Last/Compose + bars/Dataset/Script/Pane; expanded = perf meters.
+ * Status bar HUD inspector: click/keyboard only. Hover never opens a container.
+ * The scanline keeps the chips + counts; the telemetry deck above it carries
+ * the measured signal path, latency, data depth and last-run cards.
  */
 
 import { describe, expect, it } from 'bun:test';
@@ -55,7 +56,25 @@ describe('latencySampleStats', () => {
   });
 });
 
-describe('scanline source contract', () => {
+describe('status shell source contract', () => {
+  it('StatusBar keeps the scanline and adds an expandable deck', () => {
+    const src = read('src/ui/StatusBar.tsx');
+    expect(src).toMatch(/scanline/i);
+    expect(src).toContain('never hover');
+    expect(src).toContain('data-testid="axis-statusbar"');
+    expect(src).toContain('data-testid="axis-statusbar-bars"');
+    expect(src).toContain('data-testid="axis-statusbar-dataset"');
+    expect(src).toContain('data-testid="axis-statusbar-counts"');
+    expect(src).toContain('data-testid="axis-statusbar-expand"');
+    expect(src).toContain('data-testid="axis-statusbar-pnl"');
+    expect(src).toContain('data-expanded');
+    expect(src).toContain('TelemetryDeck');
+    expect(src).toContain('toggleStatusDeck');
+    expect(src).toContain('Dataset');
+    // Chip density is ConnectionHud's job; the scanline no longer flips it.
+    expect(src).not.toContain("setStore('telemetry', 'hud', 'compact'");
+  });
+
   it('ConnectionHud has no hover-open inspector', () => {
     const src = read('src/ui/ConnectionHud.tsx');
     expect(src).not.toContain('onMouseEnter');
@@ -84,74 +103,107 @@ describe('scanline source contract', () => {
     expect(src).toContain('axis-hud-info');
     expect(src).toContain('Click a chip for details');
   });
+});
 
-  it('StatusBar collapsed shows fine counts and collapse control', () => {
-    const src = read('src/ui/StatusBar.tsx');
-    expect(src).toMatch(/scanline/i);
-    expect(src).toContain('never hover');
-    expect(src).toContain('data-testid="axis-statusbar"');
-    expect(src).toContain('data-testid="axis-statusbar-bars"');
-    expect(src).toContain('data-testid="axis-statusbar-dataset"');
-    expect(src).toContain('data-testid="axis-statusbar-counts"');
-    expect(src).toContain('data-testid="axis-statusbar-collapse"');
-    expect(src).toContain("setStore('telemetry', 'hud', 'compact'");
-    expect(src).toContain('data-compact');
-    expect(src).toContain('Dataset');
-    expect(src).toContain('when={compact()}');
+describe('telemetry deck source contract', () => {
+  it('deck renders the four measured cards', () => {
+    const src = read('src/ui/status/TelemetryDeck.tsx');
+    expect(src).toContain('axis-telemetry-deck');
+    expect(src).toContain('axis-telemetry-path');
+    expect(src).toContain('axis-telemetry-latency');
+    expect(src).toContain('axis-telemetry-depth');
+    expect(src).toContain('axis-telemetry-run');
+    expect(src).toContain('buildStatusMetrics');
+    expect(src).toContain('formatStatusSnapshot');
+    expect(src).toContain('paintLatencyStats');
+    expect(src).toContain('SignalPath');
+    expect(src).toContain('Sparkline');
   });
 
-  it('ConnectionHud compact is fine chips; expanded is measured perf meters', () => {
+  it('signal path is an accessible orthogonal SVG with masked labels', () => {
+    const src = read('src/ui/status/SignalPath.tsx');
+    expect(src).toContain('role="img"');
+    expect(src).toContain('axis-signal-path-title');
+    expect(src).toContain('axis-signal-path-desc');
+    expect(src).toContain('TRACK_Y');
+    expect(src).toContain('marker-end');
+    // Mask fill must match the card it sits on, not the page.
+    expect(src).toContain('var(--color-bg-elev)');
+  });
+
+  it('metrics model stays pure and measured', () => {
+    const src = read('src/ui/status/status-metrics.ts');
+    expect(src).toContain('buildStatusMetrics');
+    expect(src).toContain('paintLatency');
+    expect(src).toContain('windowShare');
+    expect(src).toContain('formatStatusSnapshot');
+    expect(src).not.toContain('Math.random');
+  });
+});
+
+describe('chip density', () => {
+  it('ConnectionHud compact is Compose; raw chips otherwise', () => {
     const src = read('src/ui/ConnectionHud.tsx');
     expect(src).toContain('hud?.compact');
-    expect(src).toContain('when={compact()}');
-    expect(src).toContain('when={!compact()}');
-    expect(src).toContain('axis-hud-perf');
-    expect(src).toContain('axis-hud-perf-latency');
-    expect(src).toContain('axis-hud-perf-network');
-    expect(src).toContain('axis-hud-perf-app');
-    expect(src).toContain('PerfMeter');
-    expect(src).toContain('paintLatencyStats');
-    expect(src).toContain('latencySampleStats');
+    expect(src).toContain('rawChips');
+    expect(src).toContain('diagnostics');
+    expect(src).toContain('when={rawChips()}');
+    expect(src).toContain('ComposeChip');
     expect(src).toContain('axis-hud-metric');
     expect(src).toContain('metric="live"');
     expect(src).toContain('metric="last"');
     expect(src).toContain('kind="compose"');
-    expect(src).not.toContain('data-testid="axis-hud-diagnostics"');
+    // Measured perf moved to the deck — not the one-line rail.
+    expect(src).not.toContain('axis-hud-perf');
+    expect(src).not.toContain('paintLatencyStats');
+    expect(src).not.toContain('PerfMetrics');
   });
+});
 
-  it('Popover can pin above the anchor', () => {
+describe('Popover can pin above the anchor', () => {
+  it('supports top-side placement', () => {
     const src = read('src/ui/Popover.tsx');
     expect(src).toContain("side?: 'top' | 'bottom'");
     expect(src).toContain("props.side === 'top'");
   });
+});
 
-  it('Settings labels match chips+counts compact + diagnostics', () => {
+describe('Settings labels match chips + deck', () => {
+  it('describes compact chips and the telemetry deck', () => {
     const src = read('src/ui/settings/SettingsPage.tsx');
-    expect(src).toContain('Compact status bar');
-    expect(src).toContain('Chips on the left, bars · Dataset · Script / Pane on the right');
+    expect(src).toContain('Compact chips');
+    expect(src).toContain('raw engine · path · source · stream · storage chips');
+    expect(src).toContain('telemetry deck');
     expect(src).toContain('axis-settings-hud-compact');
     expect(src).toContain('axis-settings-hud-diagnostics');
-    expect(src).toContain('When compact, replace Compose');
+    expect(src).toContain('While compact, replace Compose');
     expect(src).not.toContain('Collapse to Live + Last only');
     expect(src).not.toContain('Classic scanline (Live, Last, Compose, bars)');
   });
+});
 
-  it('CSS metric icons and perf meters respect prefers-reduced-motion', () => {
+describe('CSS metric glyphs and deck respect reduced motion', () => {
+  it('keeps the HUD glyphs and ships the deck styles', () => {
     const css = read('src/index.css');
     expect(css).toContain('axis-hud-metric--live');
     expect(css).toContain('axis-hud-metric--last');
     expect(css).toContain('axis-hud-metric--compose');
-    expect(css).toContain('axis-hud-meter');
-    expect(css).toContain('axis-statusbar-collapse');
+    expect(css).toContain('axis-statusbar-expand');
     expect(css).toContain('axis-statusbar-counts');
+    expect(css).toContain('axis-telemetry-deck');
+    expect(css).toContain('axis-tcard');
+    expect(css).toContain('axis-spark-line');
     expect(css).toMatch(
       /prefers-reduced-motion: reduce[\s\S]*axis-hud-metric--live[\s\S]*animation:\s*none/,
     );
   });
+});
 
-  it('store defaults compact to chips + counts', () => {
+describe('store defaults', () => {
+  it('compact chips are on and the deck boots closed', () => {
     const src = read('src/store/index.ts');
     expect(src).toContain('hud: { compact: true, overlay: false, diagnostics: false }');
+    expect(src).toContain('statusPanel: { open: false, height: STATUS_DECK_HEIGHT_DEFAULT }');
     expect(src).not.toContain('hud: { compact: false, overlay: false, diagnostics: false }');
   });
 });

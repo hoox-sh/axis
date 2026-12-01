@@ -649,7 +649,10 @@ export async function invokeCapability(
       return { ok: true, id, ...(visible !== undefined ? { visible } : {}) };
     }
     case 'indicators.run': {
-      const reapplied = await reapplyChartScripts();
+      // An explicit run must re-evaluate even when the bar window has not
+      // moved — otherwise a preceding `indicators.update` (inputs / code)
+      // silently never reaches the chart until the next bar.
+      const reapplied = await reapplyChartScripts({ force: true });
       return {
         ok: true,
         count: store.scripts.filter((s) => s.visible).length,

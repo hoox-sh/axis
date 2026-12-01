@@ -4,8 +4,10 @@
  */
 
 /**
- * "Connect MCP" button. Hidden once the bridge is open or already connecting.
- * Click attaches this tab, or opens Settings when the Worker key is missing.
+ * "Connect MCP" call to action. Hidden once the bridge is open or already
+ * connecting. Click attaches this tab, or opens Settings when the Worker key
+ * is missing. Shares the command-bar {@link McpChip} so the splash and the
+ * topbar never drift apart.
  *
  * @module ui/McpConnectCta
  */
@@ -13,6 +15,7 @@
 import { type Component, Show, createSignal, onCleanup } from 'solid-js';
 import { mcpBridgeState, onMcpBridge, type McpBridgeState } from '../mcp/bridge';
 import { requestMcpConnect } from '../mcp/host';
+import { McpChip } from './McpChip';
 
 /**
  * Whether the MCP bridge still needs an explicit connect action.
@@ -32,15 +35,16 @@ export const McpConnectCta: Component<{ class?: string }> = (props): JSX.Element
 
   return (
     <Show when={mcpNeedsConnect(s().status)}>
-      <button
-        type="button"
-        class={`sc-btn sc-btn-primary axis-mcp-cta ${props.class || ''}`}
-        data-testid="axis-mcp-connect-cta"
+      <McpChip
+        connect
+        state={s().status}
+        label="Connect"
+        tag="MCP"
         title="Connect this tab so agents can drive the chart. Opens Settings if no Worker key is saved."
         onClick={() => requestMcpConnect()}
-      >
-        Connect MCP
-      </button>
+        class={props.class}
+        testId="axis-mcp-connect-cta"
+      />
     </Show>
   );
 };

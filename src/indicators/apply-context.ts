@@ -39,7 +39,7 @@ import { commitSeriesMap } from '../chart/commit-store';
 import {
   alignSeriesMapToTimes,
   alignSeriesToTimes,
-  extractEngineResultTimes,
+  extractShippedEngineTimes,
   extendSeriesToWindow,
   getOhlcvTimesForApply,
   missingChartTimes,
@@ -60,7 +60,11 @@ import {
   normalizePlotKind,
   splitSeriesByKind,
 } from '../results/plot-visuals';
-import { timesFromWindowOnChart, windowAxisFromMeta } from '../results/window-axis';
+import {
+  timesFromWindowAxis,
+  timesFromWindowOnChart,
+  windowAxisFromMeta,
+} from '../results/window-axis';
 import { resolveScriptDisplayName } from './run-target';
 import { detectDeclaredOverlay, detectScriptKind } from './script-meta';
 import { engineHoleTimes } from './engine-hole-guard';
@@ -140,9 +144,10 @@ export interface AlignedApplySeries {
   /**
    * The subset of {@link gapTimes} that sits **inside** the engine axis' own
    * span — a genuine hole, not a shorter window. The chart guard holds the last
-   * good plots while such a run is repaired.
+   * good plots while such a run is repaired. `null` = the run shipped no
+   * explicit bar axis, so a hole can be neither ruled in nor out.
    */
-  holeTimes: number[];
+  holeTimes: number[] | null;
   /**
    * A session/stream run whose engine shipped no bar axis while its series
    * length disagrees with the chart window: a live push over a moved window
@@ -281,7 +286,8 @@ export function alignApplySeries(
   // cover a different window (session replica, or a slide that dropped the
   // head and appended a bar so length is unchanged). Checking only the last
   // stamp misses a head-shifted window whose tip happens to match.
-  const engineTimes = extractEngineResultTimes(result);
+  const shippedTimes = extractShippedEngineTimes(result);
+  const engineTimes = shippedTimes ?? timesFromWindowAxis(windowAxisFromMeta(result.meta));
   const engineFirst = engineTimes?.length ? engineTimes[0]! : null;
   const engineLast = engineTimes?.length ? engineTimes[engineTimes.length - 1]! : null;
   const chartFirst = ohlcvTimes.length ? ohlcvTimes[0]! : null;
@@ -489,9 +495,27 @@ export function alignApplySeries(
     resultTimes,
     chartWindowBars,
     gapTimes: staleNoAxis ? [] : missingChartTimes(ohlcvTimes, resultTimes),
-    holeTimes: staleNoAxis ? [] : engineHoleTimes(ohlcvTimes, resultTimes),
+    holeTimes: staleNoAxis || !shippedTimes ? null : engineHoleTimes(ohlcvTimes, shippedTimes),
     staleNoAxis,
   };
+}
+
+/**
+ * Chart-guard preflight for a run that has **not** been aligned yet.
+ *
+ * Used before a run is published to Results / the Data Window so a withheld
+ * run never lands there. Cheap: it only reads the run's shipped axis and the
+ * cached chart axis — no series join, no commit.
+ *
+ * @param result the run payload
+ * @param bars the bars the engine evaluated
+ * @returns `[]` when the shipped axis is clean, the skipped chart times when it
+ *   is holed, or `null` when the run shipped no explicit axis
+ */
+export function runHoleTimes(result: RunResult, bars: Bar[]): number[] | null {
+  const shipped = extractShippedEngineTimes(result);
+  if (!shipped) return null;
+  return engineHoleTimes(getOhlcvTimesForApply(bars), shipped);
 }
 
 function scriptTypeOf(result: RunResult): string {

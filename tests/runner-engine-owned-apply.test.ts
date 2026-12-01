@@ -40,7 +40,11 @@ import {
 import { alignApplySeries, _resetNoEngineAxisWarnForTests } from '../src/indicators/apply-context';
 import { resolvePlotFillBands } from '../src/results/plot-visuals';
 import { setManager, setDrawingLayer } from '../src/chart/manager-access';
-import { _resetEngineHoleGuardForTests } from '../src/indicators/engine-hole-guard';
+import {
+  _resetEngineHoleGuardForTests,
+  engineHoleIdentityFor,
+  markEngineHolePainted,
+} from '../src/indicators/engine-hole-guard';
 import { SAMPLE_BARS } from './fixtures/bars';
 
 const ENDPOINT = 'http://run.test:5002';
@@ -204,9 +208,14 @@ describe('alignApplySeries length mismatch', () => {
         plot_meta: { EMA: { kind: 'plot', title: 'EMA' } },
       },
     } as unknown as RunResult;
-    const aligned = alignApplySeries('indicator("AXIS EMA", overlay=true)\nplot(close)', result, bars, {
-      silent: true,
-    });
+    const aligned = alignApplySeries(
+      'indicator("AXIS EMA", overlay=true)\nplot(close)',
+      result,
+      bars,
+      {
+        silent: true,
+      },
+    );
     expect(aligned.needsAlign).toBe(true);
     expect(aligned.resultTimes).toEqual([T(0), T(1), T(2), T(3)]);
     expect(aligned.seriesMap.EMA).toEqual([10, 11, 12, 13, null, null]);
@@ -236,9 +245,14 @@ describe('alignApplySeries length mismatch', () => {
         plot_meta: { EMA: { kind: 'plot', title: 'EMA' } },
       },
     } as unknown as RunResult;
-    const aligned = alignApplySeries('indicator("AXIS EMA", overlay=true)\nplot(close)', result, bars, {
-      silent: true,
-    });
+    const aligned = alignApplySeries(
+      'indicator("AXIS EMA", overlay=true)\nplot(close)',
+      result,
+      bars,
+      {
+        silent: true,
+      },
+    );
     expect(aligned.needsAlign).toBe(true);
     expect(aligned.resultTimes).toEqual([T(0), T(1), T(2), T(4)]);
     // Head-padding would put 10 on T(2); hold would fake T(5)/T(6).
@@ -269,9 +283,14 @@ describe('alignApplySeries length mismatch', () => {
         plot_meta: { EMA: { kind: 'plot', title: 'EMA' } },
       },
     } as unknown as RunResult;
-    const aligned = alignApplySeries('indicator("AXIS EMA", overlay=true)\nplot(close)', result, bars, {
-      silent: true,
-    });
+    const aligned = alignApplySeries(
+      'indicator("AXIS EMA", overlay=true)\nplot(close)',
+      result,
+      bars,
+      {
+        silent: true,
+      },
+    );
     expect(aligned.seriesMap.EMA).toEqual([10, 11, 12, 13, null, null]);
   });
 });
@@ -590,7 +609,10 @@ describe('alignSeriesToTimes', () => {
     // Stamp grew by two live candles after eval. Head-padding would yield
     // [null, null, 1, 2] and slide EMA onto newer bars; hold would fake the tip.
     expect(alignSeriesToTimes([1, 2], [T(0), T(1), T(2), T(3)], [T(0), T(1), T(2), T(3)])).toEqual([
-      1, 2, null, null,
+      1,
+      2,
+      null,
+      null,
     ]);
   });
 
@@ -958,6 +980,8 @@ describe('engine-owned series apply', () => {
     // hole (or a connector) in the indicator, so the guard keeps the last good
     // plots and lets the repair close the hole first.
     _resetEngineHoleGuardForTests();
+    // The guard only protects plots that are actually on the chart.
+    markEngineHolePainted(undefined, engineHoleIdentityFor(undefined, SCRIPT));
     captured = [];
     setManager({
       getPane: (id: string) =>
@@ -996,6 +1020,109 @@ describe('engine-owned series apply', () => {
     expect(r.meta?.skipped).toBe('engine-hole');
     expect(captured).toHaveLength(0);
     expect(store.logs.some((l) => /internal hole of 1 bar/i.test(l.message))).toBe(true);
+  });
+
+  it('does not publish a held run — Results keeps the last good run', async () => {
+    _resetEngineHoleGuardForTests();
+    captured = [];
+    setManager({
+      getPane: (id: string) =>
+        id === 'price'
+          ? { id: 'price', type: 'price', chart: {}, series: {}, priceLines: {} }
+          : undefined,
+      syncOverlayLines: (paneId: string, lines: CapturedApply['lines']) => {
+        captured.push({ paneId, lines });
+      },
+      syncBgcolorBands: () => {},
+    } as never);
+
+    const bars = SAMPLE_BARS as readonly Bar[];
+    const chartTimes = bars.map((b) => b.time);
+    const before = new Set(Object.keys(store.runResults || {}));
+    const good: RunResult = {
+      status: 'success',
+      plots: [],
+      series: { plot0: bars.map((_, i) => i + 1) },
+      events: [],
+      meta: {
+        sessionVia: 'session-tick',
+        session_id: 's12',
+        overlay: true,
+        script_name: 'eo',
+        plot_meta: { plot0: {} },
+        engineTimes: chartTimes,
+      },
+    };
+    await runAndApply(SCRIPT, undefined, {
+      silent: true,
+      openResults: false,
+      liveTick: true,
+      precomputedResult: good,
+    });
+    expect(captured.length).toBeGreaterThan(0);
+    // An editor apply auto-adds a card and re-keys its run to the new id.
+    const runKey = Object.keys(store.runResults || {}).find((k) => !before.has(k));
+    expect(runKey).toBeTruthy();
+    const published = store.runResults[runKey!];
+    expect(published).toBeTruthy();
+
+    const holed: RunResult = {
+      ...good,
+      series: { plot0: [1, 2, 4, 5] },
+      meta: {
+        ...good.meta,
+        engineTimes: [bars[0]!.time, bars[1]!.time, bars[3]!.time, bars[4]!.time],
+      },
+    };
+    const r = await runAndApply(SCRIPT, undefined, {
+      silent: true,
+      openResults: false,
+      liveTick: true,
+      precomputedResult: holed,
+    });
+    expect(r.meta?.skipped).toBe('engine-hole');
+    // The holed payload never reached runResults / lastRun.
+    expect(Object.keys(store.runResults || {})).toHaveLength(before.size + 1);
+    expect(store.runResults[runKey!]).toBe(published);
+  });
+
+  it('paints a holed first run with breaks instead of holding a blank pane', async () => {
+    _resetEngineHoleGuardForTests();
+    captured = [];
+    setManager({
+      getPane: (id: string) =>
+        id === 'price'
+          ? { id: 'price', type: 'price', chart: {}, series: {}, priceLines: {} }
+          : undefined,
+      syncOverlayLines: (paneId: string, lines: CapturedApply['lines']) => {
+        captured.push({ paneId, lines });
+      },
+      syncBgcolorBands: () => {},
+    } as never);
+
+    const bars = SAMPLE_BARS as readonly Bar[];
+    const holed: RunResult = {
+      status: 'success',
+      plots: [],
+      series: { plot0: [1, 2, 4, 5] },
+      events: [],
+      meta: {
+        sessionVia: 'session-tick',
+        session_id: 's13',
+        overlay: true,
+        script_name: 'eo',
+        plot_meta: { plot0: {} },
+        engineTimes: [bars[0]!.time, bars[1]!.time, bars[3]!.time, bars[4]!.time],
+      },
+    };
+    const r = await runAndApply(SCRIPT, undefined, {
+      silent: true,
+      openResults: false,
+      liveTick: true,
+      precomputedResult: holed,
+    });
+    expect(r.meta?.skipped).toBeUndefined();
+    expect(captured.length).toBeGreaterThan(0);
   });
 
   it('skips a shorter session series when the chart grew without an axis (idle gap)', async () => {

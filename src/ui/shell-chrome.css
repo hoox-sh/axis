@@ -13,10 +13,11 @@
 .axis-module-util:focus-visible,
 .axis-engine-switch-btn:focus-visible,
 .axis-tb-brand-btn:focus-visible,
-.axis-statusbar-collapse:focus-visible,
+.axis-statusbar-expand:focus-visible,
 .axis-status-capsule:focus-visible,
 button.axis-statusbar-count:focus-visible,
-.axis-mcp-cta-chip:focus-visible,
+.axis-telemetry-head-btn:focus-visible,
+.axis-mcp-chip:focus-visible,
 [data-testid='axis-mcp-hud']:focus-visible,
 .axis-cmd-palette-item:focus-visible,
 .axis-mbrand:focus-visible,
@@ -42,10 +43,11 @@ button.axis-statusbar-count:focus-visible,
   .axis-module-util:focus-visible,
   .axis-engine-switch-btn:focus-visible,
   .axis-tb-brand-btn:focus-visible,
-  .axis-statusbar-collapse:focus-visible,
+  .axis-statusbar-expand:focus-visible,
   .axis-status-capsule:focus-visible,
   button.axis-statusbar-count:focus-visible,
-  .axis-mcp-cta-chip:focus-visible,
+.axis-telemetry-head-btn:focus-visible,
+  .axis-mcp-chip:focus-visible,
   [data-testid='axis-mcp-hud']:focus-visible,
   .axis-cmd-palette-item:focus-visible,
   .axis-mbrand:focus-visible,
@@ -183,7 +185,7 @@ button.axis-statusbar-count:focus-visible,
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.axis-statusbar-collapse:focus-visible,
+.axis-statusbar-expand:focus-visible,
 .axis-status-capsule:focus-visible {
   box-shadow: none;
 }
