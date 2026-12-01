@@ -27,16 +27,8 @@
  * @module indicators/IndicatorPanel
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createMemo,
-  createResource,
-  createSignal,
-  onCleanup,
-  onMount,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, onSettled } from 'solid-js';
+import { createResource } from '../store/legacy-resource';
 import { store, isPanelOpen, setStore, persist, setStatus } from '../store';
 import { IndicatorCard } from './IndicatorCard';
 import { FloatableShell } from '../ui/panels/FloatableShell';
@@ -54,6 +46,7 @@ import {
 import { setScriptChartVisible } from './visibility';
 import { getEngineCapabilities } from '../engines/catalog';
 import { bindSlashToSearch } from '../ui/focus-search';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 type ScriptFilter = 'all' | 'indicator' | 'strategy' | 'errors' | 'hidden';
 
@@ -181,7 +174,11 @@ export const IndicatorPanel: Component = (): JSX.Element => {
     setFilter('all');
   };
 
-  onMount(() => onCleanup(bindSlashToSearch(() => searchInput)));
+  onSettled(() => {
+    const cleanups = cleanupCollector();
+    cleanups.add(bindSlashToSearch(() => searchInput));
+    return () => cleanups.dispose();
+  });
 
   const streamId = () => store.live?.streamId || store.activePlugins?.stream || '—';
   const eng = () => store.engine || store.activePlugins?.engine || 'server';
@@ -196,7 +193,7 @@ export const IndicatorPanel: Component = (): JSX.Element => {
     }),
   );
 
-  const [liveCaps] = createResource(
+  const liveCaps = createResource(
     () => String(store.activePlugins?.engine || store.engine || ''),
     async (id) => getEngineCapabilities(id || undefined),
   );
@@ -269,11 +266,10 @@ export const IndicatorPanel: Component = (): JSX.Element => {
               </span>
               <button
                 type="button"
-                class="ax-scripts-icon"
-                classList={{ 'is-on': helpOpen() }}
+                class={['ax-scripts-icon', { 'is-on': helpOpen() }]}
                 title="Badge key"
                 aria-label="Badge key"
-                aria-expanded={helpOpen()}
+                aria-expanded={helpOpen() ? 'true' : 'false'}
                 onClick={() => setHelpOpen((v) => !v)}
               >
                 ?
@@ -362,9 +358,8 @@ export const IndicatorPanel: Component = (): JSX.Element => {
                 {(chip) => (
                   <button
                     type="button"
-                    class="ax-scripts-filter"
-                    classList={{ 'is-on': filter() === chip.id }}
-                    aria-pressed={filter() === chip.id}
+                    class={['ax-scripts-filter', { 'is-on': filter() === chip.id }]}
+                    aria-pressed={filter() === chip.id ? 'true' : 'false'}
                     data-testid={`axis-scripts-filter-${chip.id}`}
                     onClick={() => setFilter(chip.id)}
                   >
@@ -376,8 +371,7 @@ export const IndicatorPanel: Component = (): JSX.Element => {
               <span class="ax-scripts-spacer" />
               <button
                 type="button"
-                class="ax-scripts-tool"
-                classList={{ 'is-on': pickerOpen() }}
+                class={['ax-scripts-tool', { 'is-on': pickerOpen() }]}
                 title="Add an original AXIS built-in study"
                 data-testid="axis-scripts-add-builtin"
                 onClick={() => setPickerOpen((v) => !v)}
@@ -386,11 +380,10 @@ export const IndicatorPanel: Component = (): JSX.Element => {
               </button>
               <button
                 type="button"
-                class="ax-scripts-tool"
-                classList={{ 'is-on': bulkOpen() }}
+                class={['ax-scripts-tool', { 'is-on': bulkOpen() }]}
                 title="Bulk script actions"
                 aria-label="Bulk script actions"
-                aria-expanded={bulkOpen()}
+                aria-expanded={bulkOpen() ? 'true' : 'false'}
                 data-testid="axis-scripts-bulk-toggle"
                 onClick={() => setBulkOpen((v) => !v)}
               >

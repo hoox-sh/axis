@@ -18,6 +18,7 @@
 * [src/ui/script-settings](script-settings.md) - Script Settings modal preferences — which Pine group= sections the user collapsed.
 * [src/ui/settings](settings.md) - Settings studio canvas — product chrome.
 * [src/ui/shortcuts](shortcuts.md) - Public API for the keyboard shortcut system.
+* [src/ui/status](status.md) - Pure telemetry model for the expandable status deck.
 * [src/ui/studio](studio.md) - Single studio overlay host.
 * [src/ui/theme-panel](theme-panel.md) - Chart Theme Manager — presets, saved themes, and per-token editors.
 * [src/ui/wire](wire.md) - Wire studio canvas — compose source / stream / engine / storage / dataset.

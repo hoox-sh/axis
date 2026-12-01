@@ -27,7 +27,8 @@
  * @module ui/panels/hover-slide
  */
 
-import { createStore } from 'solid-js/store';
+import { createStore } from 'solid-js';
+import { legacyStoreSetter } from '../../store/legacy-setter';
 import type { PanelDock, PanelId } from './types';
 import { isHoverSlideEligible } from './types';
 
@@ -44,7 +45,8 @@ export const HOVER_SLIDE_LEAVE_MS = 3000;
  * Ephemeral expanded map — not persisted.
  * Missing / false ⇒ collapsed when hover-slide is enabled.
  */
-const [hoverExpanded, setHoverExpanded] = createStore<Partial<Record<PanelId, boolean>>>({});
+const [hoverExpanded, setHoverExpandedRaw] = createStore<Partial<Record<PanelId, boolean>>>({});
+const setHoverExpanded = legacyStoreSetter(setHoverExpandedRaw);
 
 /** Reactive expanded map (for DockColumn / shells). */
 export function getHoverSlideExpandedMap(): Partial<Record<PanelId, boolean>> {

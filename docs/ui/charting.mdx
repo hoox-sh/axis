@@ -223,7 +223,7 @@ On cleanup: destroy drawing layer, dispose manager, clear accessors.
 
 ### Data path
 
-`setDataToChart(bars)` applies OHLCV; `createEffect` on `store.bars` re-applies if bars change outside load helper.
+`setDataToChart(bars)` applies OHLCV; `createTrackedEffect` on `store.bars` re-applies if bars change outside load helper.
 
 ### Run apply (chart side)
 

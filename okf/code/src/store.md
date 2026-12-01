@@ -7,7 +7,7 @@ tags: [code, store]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-23T19:28:52Z
+  at: 2026-12-01T23:33:26Z
 sources:
   - id: tree
     resource: "src/store"
@@ -18,13 +18,16 @@ okf_lock: generated
 
 # Files
 
+* `cleanup-collector.ts` — CleanupCollector, cleanupCollector
 * `index.ts` — AppendLogOpts, BarAppendResult, DEFAULTS, DEFAULT_NOTIFICATIONS, EDITOR_DOC_KEY, EDITOR_RUN_KEY, HISTORY_BARS_DEFAULT, HISTORY_BARS_MAX, HISTORY_BARS_MIN, LEGACY_STORAGE_KEYS, NotifyOpts, PERSIST_SCHEMA_VERSION
+* `legacy-resource.ts` — LegacyResource, LegacyResourceState, createResource
+* `legacy-setter.ts` — LegacyStoreSetter, legacyStoreSetter
 * `live-frame.ts` — _setLiveFrameSchedulerForTests, scheduleLiveFrame
 * `types.ts` — AccountTier, ActivePlugins, AppState, AppStatus, Bar, ChartThemeState, CompareState, ConnState, Drawing, DrawingPrefs, DrawingToolId, DrawingUi
 
 # Packages
 
-`solid-js`, `solid-js/store`
+`solid-js`
 
 # Depends on
 
@@ -75,6 +78,7 @@ okf_lock: generated
 * [src/ui/alerts](/code/src/ui/alerts.md)
 * [src/ui/architecture](/code/src/ui/architecture.md)
 * [src/ui/dsm](/code/src/ui/dsm.md)
+* [src/ui/effects](/code/src/ui/effects.md)
 * [src/ui/extras](/code/src/ui/extras.md)
 * [src/ui/library](/code/src/ui/library.md)
 * [src/ui/mobile](/code/src/ui/mobile.md)
@@ -84,6 +88,7 @@ okf_lock: generated
 * [src/ui/runtime](/code/src/ui/runtime.md)
 * [src/ui/settings](/code/src/ui/settings.md)
 * [src/ui/shortcuts](/code/src/ui/shortcuts.md)
+* [src/ui/status](/code/src/ui/status.md)
 * [src/ui/theme-panel](/code/src/ui/theme-panel.md)
 * [src/ui/wire](/code/src/ui/wire.md)
 * [src/ui/workers](/code/src/ui/workers.md)

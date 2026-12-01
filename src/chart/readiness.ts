@@ -25,7 +25,8 @@
  * @module chart/readiness
  */
 
-import { createStore } from 'solid-js/store';
+import { createStore } from 'solid-js';
+import { legacyStoreSetter } from '../store/legacy-setter';
 
 /** Splash / settle phases for one chart generation. */
 export type ChartReadinessPhase =
@@ -58,7 +59,7 @@ const PHASE_TITLE: Record<ChartReadinessPhase, string> = {
   error: 'Chart failed to load',
 };
 
-const [readiness, setReadiness] = createStore<ChartReadinessState>({
+const [readiness, setReadinessRaw] = createStore<ChartReadinessState>({
   generation: 0,
   phase: 'ready',
   symbol: '',
@@ -69,6 +70,7 @@ const [readiness, setReadiness] = createStore<ChartReadinessState>({
   title: '',
   sentence: '',
 });
+const setReadiness = legacyStoreSetter(setReadinessRaw);
 
 /** Ids already counted for the active applying-scripts generation. */
 const settledIds = new Set<string>();

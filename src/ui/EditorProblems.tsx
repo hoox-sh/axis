@@ -108,7 +108,7 @@ function SeverityGlyph(props: { severity: DiagnosticSeverity | string }) {
   return (
     <span
       class={`inline-flex w-3.5 justify-center flex-shrink-0 ${severityClass(props.severity)}`}
-      aria-hidden
+      aria-hidden="true"
       title={String(props.severity)}
     >
       {glyph()}
@@ -224,7 +224,7 @@ export const EditorProblems: Component<EditorProblemsProps> = (props): JSX.Eleme
       />
 
       <div class="flex items-center gap-2 px-2 py-1 border-b border-border-soft flex-shrink-0">
-        <span class="text-text-faint text-[11px] leading-none" aria-hidden>
+        <span class="text-text-faint text-[11px] leading-none" aria-hidden="true">
           ⚠
         </span>
         <span class="text-[10px] uppercase tracking-wider text-text-faint font-semibold">

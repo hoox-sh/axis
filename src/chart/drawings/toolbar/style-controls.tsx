@@ -52,12 +52,11 @@ export const ColorSwatch: Component<{
 }> = (props): JSX.Element => (
   <button
     type="button"
-    class="axis-draw-swatch"
-    classList={{ 'is-active': props.selected }}
+    class={["axis-draw-swatch", { 'is-active': props.selected }]}
     style={{ 'background-color': props.color }}
     title={props.color}
     aria-label={`Color ${props.color}`}
-    aria-pressed={props.selected}
+    aria-pressed={(props.selected) ? 'true' : 'false'}
     onClick={() => props.onPick(props.color)}
   />
 );
@@ -106,14 +105,13 @@ export const WidthChip: Component<{
 }> = (props): JSX.Element => (
   <button
     type="button"
-    class="axis-draw-chip"
-    classList={{
+    class={["axis-draw-chip", {
       'is-active': props.active,
       'is-pressed': props.active,
-    }}
+    }]}
     title={`Width ${props.width}`}
     aria-label={`Line width ${props.width}`}
-    aria-pressed={props.active}
+    aria-pressed={(props.active) ? 'true' : 'false'}
     onClick={() => props.onPick(props.width)}
   >
     {props.width === 1.5 ? '1½' : props.width}
@@ -128,11 +126,10 @@ export const LineStyleChip: Component<{
 }> = (props): JSX.Element => (
   <button
     type="button"
-    class="axis-draw-chip is-line"
-    classList={{ 'is-active': props.active }}
+    class={["axis-draw-chip is-line", { 'is-active': props.active }]}
     title={props.style}
     aria-label={`Line style ${props.style}`}
-    aria-pressed={props.active}
+    aria-pressed={(props.active) ? 'true' : 'false'}
     onClick={() => props.onPick(props.style)}
   >
     <span class="axis-draw-line-preview" data-style={props.style} aria-hidden="true" />
@@ -150,11 +147,10 @@ export const ToggleChip: Component<{
 }> = (props): JSX.Element => (
   <button
     type="button"
-    class={`axis-draw-chip${props.class ? ` ${props.class}` : ''}`}
-    classList={{ 'is-active': props.active }}
+    class={[`axis-draw-chip${props.class ? ` ${props.class}` : ''}`, { 'is-active': props.active }]}
     title={props.title}
     aria-label={props.title}
-    aria-pressed={props.active}
+    aria-pressed={(props.active) ? 'true' : 'false'}
     onClick={props.onToggle}
   >
     {props.label}

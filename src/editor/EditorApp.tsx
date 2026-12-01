@@ -27,13 +27,14 @@
  * @module editor/EditorApp
  */
 
-import { type Component, createSignal, onMount, onCleanup } from 'solid-js';
+import { type Component, createSignal, onSettled } from 'solid-js';
 import { EditorPane } from './EditorPane';
 import { bridgeSubscribe, bridgePublish, writeSharedDoc, readSharedDoc } from './editor-bridge';
 import { store, isScriptRunBlockedByPreEval } from '../store';
 import { applyThemeToDocument } from '../theme';
 import { runPreevalNow } from './preevaluate';
 import { UpdateBanner } from '../ui/UpdateBanner';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 /** Pop-out / new-tab editor shell; does not host the chart. */
 export const EditorApp: Component = (): JSX.Element => {
@@ -42,7 +43,8 @@ export const EditorApp: Component = (): JSX.Element => {
     getDoc: () => '',
   };
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     document.title = 'AXIS · Editor';
     applyThemeToDocument(store.chartTheme);
     bridgePublish({ type: 'hello', role: 'editor' });
@@ -72,11 +74,12 @@ export const EditorApp: Component = (): JSX.Element => {
     };
     window.addEventListener('beforeunload', onBeforeUnload);
 
-    onCleanup(() => {
+    cleanups.add(() => {
       unsub();
       window.removeEventListener('beforeunload', onBeforeUnload);
       bridgePublish({ type: 'popout-closed' });
     });
+    return () => cleanups.dispose();
   });
 
   const onRun = async (doc: string) => {
@@ -111,7 +114,7 @@ export const EditorApp: Component = (): JSX.Element => {
           class={`sc-btn ${isRunBusy() ? 'sc-btn-primary is-active' : 'sc-btn-ghost'} ${
             runBlocked() ? 'opacity-50 cursor-not-allowed' : ''
           }`}
-          aria-busy={isRunBusy()}
+          aria-busy={(isRunBusy()) ? 'true' : 'false'}
           disabled={runBlocked() || isRunBusy()}
           title={
             runBlocked() ? 'Fix script errors before running' : 'Add script in main chart window'

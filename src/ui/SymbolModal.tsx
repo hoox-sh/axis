@@ -22,15 +22,7 @@
  * (resolved from source, with stream as fallback).
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, createTrackedEffect } from 'solid-js';
 import { store } from '../store';
 import {
   type SymbolEntry,
@@ -95,7 +87,7 @@ export const SymbolModal: Component<SymbolModalProps> = (props): JSX.Element => 
   });
 
   // Seed search + focus when the modal opens (not on every source change)
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!props.open) return;
     const initial = (props.initialQuery || store.symbol || '').toUpperCase();
     setQuery(initial);
@@ -127,7 +119,7 @@ export const SymbolModal: Component<SymbolModalProps> = (props): JSX.Element => 
   const isFavorite = (sym: string) => picks().favorites.includes(sym);
 
   // Preload instrument list for venue (source → stream)
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!props.open) return;
 
     const v = resolveSymbolVenue(store.source, activeStreamId());
@@ -172,9 +164,9 @@ export const SymbolModal: Component<SymbolModalProps> = (props): JSX.Element => 
         if (!signal.aborted) setLoading(false);
       });
 
-    onCleanup(() => {
+    return () => {
       abort?.abort();
-    });
+    };
   });
 
   const pick = (sym: string) => {
@@ -422,14 +414,13 @@ export const SymbolModal: Component<SymbolModalProps> = (props): JSX.Element => 
             <For each={filtered()}>
               {(row, i) => (
                 <li
-                  class="axis-symbol-row"
-                  classList={{ 'is-active': active() === i() }}
+                  class={["axis-symbol-row", { 'is-active': active() === i() }]}
                   onMouseEnter={() => setActive(i())}
                 >
                   <button
                     type="button"
                     role="option"
-                    aria-selected={active() === i()}
+                    aria-selected={(active() === i()) ? 'true' : 'false'}
                     class="axis-symbol-row-main"
                     onClick={() => pick(row.symbol)}
                   >
@@ -438,9 +429,8 @@ export const SymbolModal: Component<SymbolModalProps> = (props): JSX.Element => 
                   </button>
                   <button
                     type="button"
-                    class="axis-symbol-star"
-                    classList={{ 'is-on': isFavorite(row.symbol) }}
-                    aria-pressed={isFavorite(row.symbol)}
+                    class={["axis-symbol-star", { 'is-on': isFavorite(row.symbol) }]}
+                    aria-pressed={(isFavorite(row.symbol)) ? 'true' : 'false'}
                     aria-label={
                       isFavorite(row.symbol)
                         ? `Remove ${row.symbol} from favorites`

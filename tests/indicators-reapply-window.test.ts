@@ -28,7 +28,7 @@ import {
 } from '../src/engines/catalog';
 import { _resetStorageRegistrationFlag } from '../src/storage/catalog';
 import { _resetDataSessionMemo } from '../src/engines/data-sessions';
-import { reconcile } from 'solid-js/store';
+import { reconcile } from 'solid-js';
 import { store, setStore, setActivePlugin, addIndicator, clearLogs } from '../src/store';
 import {
   reapplyChartScripts,

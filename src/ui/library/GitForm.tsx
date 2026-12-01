@@ -217,7 +217,7 @@ export const GitSettingsForm: Component<{
         type="button"
         class="sc-btn sc-btn-ghost text-[10px] self-start"
         onClick={props.onToggleAdvanced}
-        aria-expanded={props.showAdvanced}
+        aria-expanded={(props.showAdvanced) ? 'true' : 'false'}
       >
         {props.showAdvanced ? 'Hide advanced' : 'Advanced (token / OAuth app)'}
       </button>

@@ -28,7 +28,7 @@
  * FloatableShell id `price` (`floatOnly` — no layout docks).
  */
 
-import { type Component, Show, createEffect, createSignal, onCleanup } from 'solid-js';
+import { type Component, Show, createSignal, onCleanup, createTrackedEffect } from 'solid-js';
 import { store, isPanelOpen } from '../store';
 import { FloatableShell } from './panels/FloatableShell';
 import { Icons } from './icons';
@@ -44,14 +44,11 @@ export const PricePanel: Component = (): JSX.Element => {
   let copyTimer: number | undefined;
 
   // REST seed for the 24h change row (mirrors QuotePanel).
-  createEffect(() => {
+  createTrackedEffect(() => {
     const sym = store.symbol;
     const src = store.source;
     if (!sym || !isPanelOpen('price')) return;
     let cancelled = false;
-    onCleanup(() => {
-      cancelled = true;
-    });
     void fetchWatchlistTickers([sym], src)
       .then((seed) => {
         if (cancelled) return;
@@ -61,6 +58,9 @@ export const PricePanel: Component = (): JSX.Element => {
       .catch(() => {
         if (!cancelled) setChange24h(undefined);
       });
+    return () => {
+      cancelled = true;
+    };
   });
 
   onCleanup(() => {
@@ -109,8 +109,7 @@ export const PricePanel: Component = (): JSX.Element => {
             </span>
             <span class="ax-price-spacer" />
             <span
-              class="ax-price-live"
-              classList={{ 'is-live': isLive() }}
+              class={["ax-price-live", { 'is-live': isLive() }]}
               title={`Stream state: ${liveState()}`}
             >
               <span class="ax-price-live-dot" />
@@ -120,12 +119,11 @@ export const PricePanel: Component = (): JSX.Element => {
 
           <button
             type="button"
-            class="ax-price-value pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
-            classList={{
+            class={["ax-price-value pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]", {
               'is-up': (change() ?? 0) >= 0 && change() != null,
               'is-down': (change() ?? 0) < 0,
               'is-copied': copied(),
-            }}
+            }]}
             title="Copy price"
             aria-label={`Copy ${store.symbol} price`}
             data-testid="axis-price-value"
@@ -139,11 +137,10 @@ export const PricePanel: Component = (): JSX.Element => {
 
           <div class="ax-price-sub" data-testid="axis-price-sub">
             <span
-              class="ax-price-change"
-              classList={{
+              class={["ax-price-change", {
                 'is-up': change() != null && (change() ?? 0) >= 0,
                 'is-down': change() != null && (change() ?? 0) < 0,
-              }}
+              }]}
             >
               <Show when={change() != null} fallback={<span>—</span>}>
                 <span class="ax-price-arrow">{(change() ?? 0) >= 0 ? '▲' : '▼'}</span>

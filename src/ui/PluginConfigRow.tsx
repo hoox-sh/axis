@@ -40,8 +40,11 @@
  * @module ui/PluginConfigRow
  */
 
-import { For, Show, createMemo, createResource } from 'solid-js';
-import type { JSX } from 'solid-js';
+import { For, Show, createMemo } from 'solid-js';
+import { createResource } from '../store/legacy-resource';
+import type { JSX } from '@solidjs/web';
+
+
 import { store, persist } from '../store';
 import { getActiveSource, getActiveStream } from '../plugins/active';
 import { pluginKey, type FieldSchema } from '../plugins/types';
@@ -133,7 +136,7 @@ export function PluginConfigRow(props: PluginConfigRowProps): JSX.Element {
     return g === 'pyne' || g === 'sidecar' ? g : 'auto';
   });
 
-  const [exchangeList] = createResource(gatewayMode, (mode) => fetchGatewayExchanges(mode));
+  const exchangeList = createResource(gatewayMode, (mode) => fetchGatewayExchanges(mode));
 
   /** Reading a failed resource throws in Solid — never call `exchangeList()` in the error state. */
   const loadedExchanges = (): string[] => {

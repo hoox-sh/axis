@@ -10,7 +10,9 @@
  * @module ui/settings/SettingsPage
  */
 
-import { For, Show, batch, createEffect, createSignal, onCleanup, type JSX } from 'solid-js';
+import { For, Show, createSignal, onCleanup, createTrackedEffect } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 import {
   store,
   setStore,
@@ -269,20 +271,20 @@ function writeTopbarKey(key: keyof TopbarSettings, value: boolean) {
 }
 
 function applyTopbarDefaults() {
-  batch(() => {
+  (() => {
     for (const key of TOPBAR_KEYS) {
       setStore('topbar', key, DEFAULTS.topbar[key]);
     }
-  });
+  })();
   persist();
 }
 
 function setTopbarKeys(items: TopbarToggle[], value: boolean) {
-  batch(() => {
+  (() => {
     for (const item of items) {
       setStore('topbar', item.key, value);
     }
-  });
+  })();
   persist();
 }
 
@@ -402,8 +404,12 @@ export function SettingsPage(props: {
   const [hudDiagnostics, setHudDiagnostics] = createSignal(
     store.telemetry?.hud?.diagnostics === true,
   );
-  createEffect(() => setHudCompact(!!store.telemetry?.hud?.compact));
-  createEffect(() => setHudDiagnostics(store.telemetry?.hud?.diagnostics === true));
+  createTrackedEffect(() => {
+    setHudCompact(!!store.telemetry?.hud?.compact);
+  });
+  createTrackedEffect(() => {
+    setHudDiagnostics(store.telemetry?.hud?.diagnostics === true);
+  });
   const [shareOnError, setShareOnError] = createSignal(!!store.telemetry?.shareOnError);
   const [uiScale, setUiScaleLocal] = createSignal(clampUiScale(store.uiScale ?? 1));
   const [priceScaleLabels, setPriceScaleLabels] = createSignal(
@@ -457,7 +463,7 @@ export function SettingsPage(props: {
     applyUiScale(store.uiScale);
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const t = props.initialTab;
     if (isSettingsTabId(t)) setTab(t);
   });

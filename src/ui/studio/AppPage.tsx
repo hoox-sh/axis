@@ -10,7 +10,9 @@
  * @module ui/studio/AppPage
  */
 
-import { For, Show, createEffect, type JSX, onCleanup } from 'solid-js';
+import { For, Show, createTrackedEffect } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 import { Icons } from '../icons';
 import { HooxLogo } from '../HooxLogo';
 import { installFocusTrap } from '../focus-trap';
@@ -66,12 +68,12 @@ export function AppPage(props: {
   // Focus trap follows modality: tracked so navigating the rail between a
   // modal and a non-modal page installs/disposes the trap correctly.
   let pageEl: HTMLDivElement | undefined;
-  createEffect(() => {
+  createTrackedEffect(() => {
     const el = pageEl;
     if (!el) return;
     if (!modal()) return;
     const dispose = installFocusTrap(el, { autoFocus: true });
-    onCleanup(dispose);
+    return dispose;
   });
 
   return (
@@ -85,11 +87,11 @@ export function AppPage(props: {
         <div
           class="ax-page"
           role="dialog"
-          aria-modal={modal() ? true : undefined}
+          aria-modal={modal() ? 'true' : undefined}
           aria-labelledby={meta().titleId}
           data-testid={meta().testId}
           data-studio-page={props.page}
-          tabIndex={-1}
+          tabindex={-1}
           ref={(el) => {
             pageEl = el;
           }}

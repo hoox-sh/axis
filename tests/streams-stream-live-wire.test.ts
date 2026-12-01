@@ -89,7 +89,7 @@ const {
   streamEvalScript,
 } = await import('../src/streams/stream-live');
 const { setStore, store } = await import('../src/store');
-const { reconcile } = await import('solid-js/store');
+const { reconcile } = await import('solid-js');
 const { setEngineApiKey } = await import('../src/storage/vault');
 const { setEngineTransport, resetEngineTransport } = await import('../src/engine/v1/transport');
 

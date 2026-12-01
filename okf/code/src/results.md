@@ -7,7 +7,7 @@ tags: [code, results]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-13T10:10:43Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/results"
@@ -56,6 +56,7 @@ okf_lock: generated
 * [src/ui](/code/src/ui.md)
 * [src/ui/results](/code/src/ui/results.md)
 * [src/ui/settings](/code/src/ui/settings.md)
+* [src/ui/status](/code/src/ui/status.md)
 * [tests](/code/tests.md)
 * [tests/engine](/code/tests/engine.md)
 * [tests/integration](/code/tests/integration.md)

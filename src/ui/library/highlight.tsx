@@ -7,7 +7,9 @@
  * @module ui/library/highlight
  */
 
-import { For, type JSX } from 'solid-js';
+import { For } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 import { splitHighlight } from './format';
 
 /**

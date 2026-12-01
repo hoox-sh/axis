@@ -97,7 +97,7 @@ export const ErrorFallback: Component<ErrorFallbackProps> = (props): JSX.Element
             data-testid="axis-error-share"
             onClick={() => void share()}
             disabled={exporting()}
-            aria-busy={exporting()}
+            aria-busy={(exporting()) ? 'true' : 'false'}
           >
             {exporting() ? 'Exporting…' : 'Share data'}
           </button>
@@ -148,7 +148,7 @@ export const ErrorFallback: Component<ErrorFallbackProps> = (props): JSX.Element
           data-testid="axis-error-share"
           onClick={() => void share()}
           disabled={exporting()}
-          aria-busy={exporting()}
+          aria-busy={(exporting()) ? 'true' : 'false'}
         >
           {exporting() ? 'Exporting…' : 'Share data'}
         </button>

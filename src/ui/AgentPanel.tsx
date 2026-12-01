@@ -22,12 +22,13 @@
  * panel body. The plugin fills the shell; this file does not draw a launcher.
  */
 
-import { type Component, Show, createSignal, onCleanup, onMount } from 'solid-js';
+import { type Component, Show, createSignal, onSettled } from 'solid-js';
 import { registry } from '../plugins/registry';
 import { pluginKey } from '../plugins/types';
 import { isPanelOpen, store } from '../store';
 import { getAgentApiKey } from '../storage/vault';
 import { FloatableShell } from './panels/FloatableShell';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 function agentApi(): Record<string, unknown> {
   return {
@@ -48,14 +49,16 @@ function agentApi(): Record<string, unknown> {
 const AgentSlot: Component = () => {
   let host: HTMLDivElement | undefined;
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const component = registry.getComponent('pyne-agent');
     const el = host;
-    if (!component || !el) return;
+    if (!component || !el) return () => cleanups.dispose();
     const stop = component.mount('panel', el, agentApi());
-    onCleanup(() => {
+    cleanups.add(() => {
       if (typeof stop === 'function') stop();
     });
+    return () => cleanups.dispose();
   });
 
   return (
@@ -67,13 +70,15 @@ const AgentSlot: Component = () => {
 export const AgentPanel: Component = () : JSX.Element => {
   const [ready, setReady] = createSignal(!!registry.getComponent('pyne-agent'));
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const off = registry.on((ev) => {
       if (ev.kind !== 'component' || ev.id !== 'pyne-agent') return;
       setReady(!!registry.getComponent('pyne-agent'));
     });
     setReady(!!registry.getComponent('pyne-agent'));
-    onCleanup(off);
+    cleanups.add(off);
+    return () => cleanups.dispose();
   });
 
   return (

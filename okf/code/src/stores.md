@@ -7,7 +7,7 @@ tags: [code, stores]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-16T21:28:50Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/stores"
@@ -22,7 +22,7 @@ okf_lock: generated
 
 # Packages
 
-`solid-js`, `solid-js/store`
+`solid-js`
 
 # Depends on
 
@@ -37,4 +37,5 @@ okf_lock: generated
 * [src/store](/code/src/store.md)
 * [src/ui](/code/src/ui.md)
 * [src/ui/extras](/code/src/ui/extras.md)
+* [src/ui/status](/code/src/ui/status.md)
 * [tests](/code/tests.md)

@@ -15,8 +15,8 @@
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test": "bun test --isolate --max-concurrency=1 tests/ worker/tests/",
-    "test:fast": "bun test --isolate --parallel tests/ worker/tests/",
+    "test": "bun test --isolate --max-concurrency=1 tests/ worker/tests/ && bun test --conditions=browser --isolate ./tests/theme-panel.render.tsx",
+    "test:fast": "bun test --isolate --parallel tests/ worker/tests/ && bun test --conditions=browser --isolate ./tests/theme-panel.render.tsx",
     "test:cli": "bun --cwd packages/cli test",
     "typecheck": "bun check",
     "typecheck:worker": "cd worker && bun check",
@@ -28,8 +28,8 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write --unsafe .",
     "prepare": "git config core.hooksPath .githooks",
-    "test:unit": "bun test --isolate tests/",
-    "test:coverage": "bun test --isolate --max-concurrency=1 --coverage --coverage-reporter=lcov --coverage-reporter=text --coverage-dir=coverage tests/ worker/tests/",
+    "test:unit": "bun test --isolate tests/ && bun test --conditions=browser --isolate ./tests/theme-panel.render.tsx",
+    "test:coverage": "bun test --isolate --max-concurrency=1 --coverage --coverage-reporter=lcov --coverage-reporter=text --coverage-dir=coverage tests/ worker/tests/ && bun test --conditions=browser --isolate ./tests/theme-panel.render.tsx",
     "test:coverage:gate": "bun run test:coverage && bun scripts/check-coverage.mjs",
     "test:security": "bun test --isolate tests/security/",
     "test:bench": "AXIS_BENCH=1 bun test tests/bench/",
@@ -72,15 +72,17 @@
     "@codemirror/state": "^6.5.0",
     "@codemirror/theme-one-dark": "^6.1.2",
     "@codemirror/view": "^6.36.0",
+    "@solidjs/web": "^2.0.4",
     "@tauri-apps/api": "^2.11.1",
     "@tauri-apps/plugin-dialog": "^2.7.2",
     "lightweight-charts": "^5.2.0",
     "lucide-solid": "^1.27.0",
-    "solid-js": "^1.9.19"
+    "solid-js": "^2.0.4"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.12",
     "@playwright/test": "^1.51.0",
+    "@solidjs/h": "^2.0.3",
     "@storybook/addon-docs": "^10.6.7",
     "@tailwindcss/vite": "^4.1.0",
     "@tauri-apps/cli": "^2.11.4",
@@ -88,11 +90,11 @@
     "@types/ws": "^8.18.2",
     "prettier": "^3.9.6",
     "storybook": "^10.6.7",
-    "storybook-solidjs-vite": "^10.7.2",
+    "storybook-solidjs-vite": "^10.7.4",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.8.0",
-    "vite": "^6.4.6",
-    "vite-plugin-solid": "^2.11.0",
+    "vite": "^8.4.0",
+    "vite-plugin-solid": "^3.0.0-next.27",
     "ws": "^8.22.0"
   },
   "description": "AXIS — open charting PWA: CEX OHLCV, drawings, on-chain overlays, and Pine Script™ via PYNE (local API, Cloudflare Worker, or Pyodide). Part of HOOX: hoox.sh/axis",
@@ -130,5 +132,8 @@
   "overrides": {
     "nanoid": "^3.3.20",
     "source-map-js": "^1.2.2"
+  },
+  "patchedDependencies": {
+    "lucide-solid@1.27.0": "patches/lucide-solid@1.27.0.patch"
   }
 }

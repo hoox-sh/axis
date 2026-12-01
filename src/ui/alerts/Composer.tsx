@@ -31,7 +31,9 @@
  * @module ui/alerts/Composer
  */
 
-import { type Component, type JSX, For, Show, createEffect, createMemo, createSignal } from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, createTrackedEffect } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 import { store } from '../../store';
 import { drawingsForSymbol } from '../../chart/drawings/sync';
 import {
@@ -258,7 +260,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
 
   // The panel's bell can grant permission while the composer is open.
   let lastGranted = 0;
-  createEffect(() => {
+  createTrackedEffect(() => {
     const n = props.notifyGranted;
     if (n > lastGranted) {
       lastGranted = n;
@@ -268,7 +270,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
 
   // Seed the draft from the request. A fresh request object per open is what
   // re-runs this; the parent closes by dropping the request.
-  createEffect(() => {
+  createTrackedEffect(() => {
     const req = props.request();
     resetDraft();
     if (req.alert) loadFrom(req.alert);
@@ -778,7 +780,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
         <button
           type="button"
           class="ax-alerts-disclosure"
-          aria-expanded={deliveryOpen()}
+          aria-expanded={(deliveryOpen()) ? 'true' : 'false'}
           data-testid="axis-alerts-delivery-toggle"
           onClick={() => setDeliveryOpen((v) => !v)}
         >

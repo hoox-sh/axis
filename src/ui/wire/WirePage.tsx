@@ -9,7 +9,7 @@
  * @module ui/wire/WirePage
  */
 
-import { For, Show, createEffect, createMemo, createSignal, onMount } from 'solid-js';
+import { For, Show, createMemo, createSignal, createTrackedEffect, onSettled } from 'solid-js';
 import { Icons } from '../icons';
 import { CapabilityBadges } from '../plugin-badges';
 import { store } from '../../store';
@@ -49,7 +49,7 @@ export function WirePage(props: {
   const [baseId, setBaseId] = createSignal(seedBaseId(seedConfig()));
   const [config, setConfig] = createSignal<AxisConfig>(seedConfig());
 
-  onMount(() => {
+  onSettled(() => {
     const next = seedConfig();
     setConfig(next);
     setBaseId(seedBaseId(next));
@@ -57,12 +57,12 @@ export function WirePage(props: {
 
   const plan = createMemo(() => derivePlan(config(), baseId()));
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const id = plan().base.id;
     if (id !== baseId()) setBaseId(id);
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     props.onTitle?.(`Wire · ${plan().planName}`);
   });
 

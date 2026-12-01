@@ -1,7 +1,9 @@
 // Copyright (c) 2026 HOOX · AXIS · hoox-sh (jango_blockchained)
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { JSX } from 'solid-js';
+
+import type { JSX } from '@solidjs/web';
+
 
 /**
  * Compact labelled control — the `sc-field` shape.

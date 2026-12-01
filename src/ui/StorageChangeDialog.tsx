@@ -38,7 +38,7 @@
  * @module ui/StorageChangeDialog
  */
 
-import { For, Show, createSignal, createEffect, type Component } from 'solid-js';
+import { For, Show, createSignal, type Component, createTrackedEffect } from 'solid-js';
 import { Icons } from './icons';
 import { Spinner } from './Spinner';
 import { Modal } from './Modal';
@@ -122,7 +122,7 @@ const StorageChangeDialog: Component<StorageChangeDialogProps> = (props) => {
   const busy = () => phase() === 'migrating';
 
   /** Reset transient state every time the dialog (re-)opens. */
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (props.open) {
       setPhase('idle');
       setProgress({ current: 0, total: 0, currentName: '' });

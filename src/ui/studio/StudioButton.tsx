@@ -8,8 +8,10 @@
  * @module ui/studio/StudioButton
  */
 
-import type { JSX } from 'solid-js';
 import { Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
+
 
 /** Tone of the legacy `ax-btn` studio button; defaults to `ghost`. */
 export type StudioButtonVariant = 'primary' | 'ghost' | 'danger';
@@ -56,8 +58,8 @@ export function StudioButton(props: {
       type={props.type || 'button'}
       class={className()}
       disabled={blocked()}
-      aria-busy={busy() ? true : undefined}
-      aria-disabled={blocked() ? true : undefined}
+      aria-busy={busy() ? 'true' : undefined}
+      aria-disabled={blocked() ? 'true' : undefined}
       onClick={(e) => {
         e.stopPropagation();
         if ((props.type || 'button') !== 'submit') e.preventDefault();

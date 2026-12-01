@@ -26,12 +26,13 @@
  * @module ui/shortcuts/ShortcutsModal
  */
 
-import { type Component, For, Show, createSignal, onCleanup, onMount } from 'solid-js';
+import { type Component, For, Show, createSignal, onSettled } from 'solid-js';
 import { store } from '../../store';
 import { DEFAULT_BINDINGS, getDisplay } from './registry';
 import { detectPlatform } from './keys';
 import type { ShortcutDef } from './types';
 import { Modal } from '../Modal';
+import { cleanupCollector } from '../../store/cleanup-collector';
 
 const SCOPE_ORDER: ShortcutDef['scope'][] = ['app', 'editor', 'chart', 'palette'];
 const SCOPE_LABEL: Record<ShortcutDef['scope'], string> = {
@@ -62,12 +63,14 @@ export function closeShortcutsModal(): void {
 export const ShortcutsModal: Component = () : JSX.Element => {
   const close = () => closeShortcutsModal();
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const onOpen = () => openShortcutsModal();
     window.addEventListener('axis-shortcuts-open', onOpen);
-    onCleanup(() => {
+    cleanups.add(() => {
       window.removeEventListener('axis-shortcuts-open', onOpen);
     });
+    return () => cleanups.dispose();
   });
 
   const overrides = () => store.shortcuts?.overrides ?? {};

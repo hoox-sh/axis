@@ -32,11 +32,10 @@ import {
   type Component,
   For,
   Show,
-  createEffect,
   createMemo,
   createSignal,
-  onCleanup,
-  onMount,
+  createTrackedEffect,
+  onSettled,
 } from 'solid-js';
 import {
   store,
@@ -91,9 +90,10 @@ import { LayerEmpty, LayerRow, LayerSection } from './layers/rows';
 import { DrawingTemplates } from './layers/templates';
 import { readCollapsedSections, toggleCollapsedSection, type LayerSectionId } from './layers/prefs';
 import { bindSlashToSearch } from './focus-search';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 /** Pane / indicator / drawing visibility and remove actions. */
-export const LayerPanel: Component = () : JSX.Element => {
+export const LayerPanel: Component = (): JSX.Element => {
   /** Bump to re-read localStorage template catalog. */
   const [tplTick, setTplTick] = createSignal(0);
   const [query, setQuery] = createSignal('');
@@ -169,13 +169,17 @@ export const LayerPanel: Component = () : JSX.Element => {
   );
 
   // A filter typed for the previous ticker should not hide the next symbol's rows.
-  createEffect(() => {
+  createTrackedEffect(() => {
     void store.symbol;
     setQuery('');
     setHiddenOnly(false);
   });
 
-  onMount(() => onCleanup(bindSlashToSearch(() => searchInput)));
+  onSettled(() => {
+    const cleanups = cleanupCollector();
+    cleanups.add(bindSlashToSearch(() => searchInput));
+    return () => cleanups.dispose();
+  });
 
   const isCollapsed = (id: LayerSectionId) => collapsed().has(id);
   const toggleSection = (id: LayerSectionId) => {
@@ -499,11 +503,10 @@ export const LayerPanel: Component = () : JSX.Element => {
             </div>
             <button
               type="button"
-              class="ax-layers-icon"
-              classList={{ 'is-on': hiddenOnly() }}
+              class={['ax-layers-icon', { 'is-on': hiddenOnly() }]}
               title={hiddenOnly() ? 'Show all layers' : 'Show only hidden layers'}
               aria-label="Show only hidden layers"
-              aria-pressed={hiddenOnly()}
+              aria-pressed={hiddenOnly() ? 'true' : 'false'}
               data-testid="axis-layers-hidden-only"
               onClick={() => setHiddenOnly((v) => !v)}
             >

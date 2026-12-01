@@ -26,15 +26,7 @@
  * @module editor/LanguageFeatureBar
  */
 
-import {
-  For,
-  Show,
-  createEffect,
-  createSignal,
-  onCleanup,
-  onMount,
-  type Component,
-} from 'solid-js';
+import { For, Show, createSignal, onCleanup, type Component, createTrackedEffect, onSettled } from 'solid-js';
 import { getEditorIntel, patchEditorIntel, store } from '../store';
 import { readEditorIntel } from './editor-intel';
 import {
@@ -46,6 +38,7 @@ import {
   type FeatureSetting,
   type LanguageFeatureGroup,
 } from './language-features';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 function clampNum(raw: string, min: number, max: number, fallback: number): number {
   const n = Number(raw);
@@ -132,14 +125,16 @@ export const LanguageFeatureBar: Component<LanguageFeatureBarProps> = (props): J
     }
   };
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     refresh();
     const timer = window.setInterval(refresh, FEATURE_BAR_POLL_MS);
-    onCleanup(() => window.clearInterval(timer));
+    cleanups.add(() => window.clearInterval(timer));
+    return () => cleanups.dispose();
   });
 
   // Intel flips (e.g. toggles from this bar's own menus) refresh immediately.
-  createEffect(() => {
+  createTrackedEffect(() => {
     void readEditorIntel(store.editorIntel);
     refresh();
   });
@@ -207,7 +202,7 @@ export const LanguageFeatureBar: Component<LanguageFeatureBarProps> = (props): J
   };
 
   // Close the popover on outside pointer-down / Escape.
-  createEffect(() => {
+  createTrackedEffect(() => {
     const id = openId();
     if (id === null) return;
     const menuId = menuDomId(id);
@@ -259,7 +254,7 @@ export const LanguageFeatureBar: Component<LanguageFeatureBarProps> = (props): J
     };
     document.addEventListener('pointerdown', onDocDown, true);
     document.addEventListener('keydown', onKey, true);
-    onCleanup(() => {
+    return () => {
       document.removeEventListener('pointerdown', onDocDown, true);
       document.removeEventListener('keydown', onKey, true);
       if (openId() !== null) return;
@@ -274,7 +269,7 @@ export const LanguageFeatureBar: Component<LanguageFeatureBarProps> = (props): J
       } catch {
         /* jsdom / unmounted */
       }
-    });
+    };
   });
 
   onCleanup(cancelPress);
@@ -298,8 +293,8 @@ export const LanguageFeatureBar: Component<LanguageFeatureBarProps> = (props): J
               data-testid={`axis-editor-feature-${group.id}`}
               data-active={active() ? 'true' : 'false'}
               title={`${group.label}: ${active() ? 'active now' : enabled() ? 'on (idle)' : 'off'} — ${group.hint}`}
-              aria-pressed={enabled()}
-              aria-expanded={openId() === group.id}
+              aria-pressed={(enabled()) ? 'true' : 'false'}
+              aria-expanded={(openId() === group.id) ? 'true' : 'false'}
               aria-controls={menuDomId(group.id)}
               onPointerDown={(e) => onChipDown(e, group)}
               onPointerUp={onChipUpOrCancel}
@@ -322,7 +317,7 @@ export const LanguageFeatureBar: Component<LanguageFeatureBarProps> = (props): J
             role="dialog"
             aria-modal="true"
             aria-label={`${group().label} settings`}
-            tabIndex={-1}
+            tabindex={-1}
           >
             <div class="axis-editor-feature-menu-title">{group().label} settings</div>
             <For each={group().settings}>{(setting) => <FeatureMenuRow setting={setting} />}</For>

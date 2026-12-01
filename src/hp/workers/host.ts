@@ -25,8 +25,10 @@
  * @module hp/workers/host
  */
 
-import { unwrap } from 'solid-js/store';
+
 import type { Redesign2Frame, SeriesMeta } from '../../engine/frames';
+import { snapshot } from 'solid-js';
+
 import {
   endpointToRedesign2WsUrl,
   Redesign2WsClient,
@@ -51,7 +53,7 @@ export function cloneForWorker<T>(value: T): T {
   let candidate: unknown = value;
   if (candidate !== null && typeof candidate === 'object') {
     try {
-      candidate = unwrap(candidate as object);
+      candidate = snapshot(candidate as object);
     } catch {
       /* keep original */
     }

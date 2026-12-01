@@ -25,7 +25,7 @@ import {
   HISTORY_BARS_MIN,
   setActivePlugin,
 } from '../../src/store';
-import { reconcile } from 'solid-js/store';
+import { reconcile } from 'solid-js';
 import {
   loadSymbolData,
   _resetLoadGeneration,

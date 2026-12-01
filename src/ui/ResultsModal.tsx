@@ -29,17 +29,8 @@
  * @module ui/ResultsModal
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createMemo,
-  createResource,
-  createSignal,
-  onCleanup,
-  onMount,
-  untrack,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, onCleanup, untrack, onSettled } from 'solid-js';
+import { createResource } from '../store/legacy-resource';
 import { store, setStore, setStrategyUi, setLastRun, appendLog } from '../store';
 import type { RunResult } from '../indicators/runner';
 import {
@@ -75,6 +66,7 @@ import {
   type StoredRunResult,
 } from '../storage/service';
 import { getActiveStorageId } from '../plugins/active';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 type TabId = import('./results/tab-request').ResultsTabId;
 
@@ -97,11 +89,13 @@ export const ResultsModal: Component = (): JSX.Element => {
   // A run can request a subpage before this overlay mounts (it is code-split),
   // so replay the pending request and subscribe to later ones. See
   // `ui/results/tab-request`.
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const pending = takePendingResultsTab();
     if (pending) setTab(pending);
     const off = onResultsTabRequest(setTab);
-    onCleanup(off);
+    cleanups.add(off);
+    return () => cleanups.dispose();
   });
 
   const result = () => store.lastRun as RunResult | null;
@@ -235,7 +229,7 @@ export const ResultsModal: Component = (): JSX.Element => {
   /** Bumped by hand to force a re-fetch of the saved-runs resource. */
   const [savedRunsTick, setSavedRunsTick] = createSignal(0);
 
-  const [savedRunsResource] = createResource<
+  const savedRunsResource = createResource<
     ResultMeta[],
     {
       scriptId: string | null;
@@ -351,15 +345,17 @@ export const ResultsModal: Component = (): JSX.Element => {
     }
   };
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     window.addEventListener('keydown', onKey);
-    onCleanup(() => {
+    cleanups.add(() => {
       window.removeEventListener('keydown', onKey);
       if (copiedTimer !== undefined) {
         clearTimeout(copiedTimer);
         copiedTimer = undefined;
       }
     });
+    return () => cleanups.dispose();
   });
 
   return (
@@ -376,7 +372,7 @@ export const ResultsModal: Component = (): JSX.Element => {
           aria-labelledby="axis-results-title"
           data-testid="axis-results"
           data-studio-page="results"
-          tabIndex={-1}
+          tabindex={-1}
           ref={(el) => {
             if (!el) return;
             const dispose = installFocusTrap(el, { autoFocus: true });
@@ -529,11 +525,10 @@ export const ResultsModal: Component = (): JSX.Element => {
                                     {formatNum(s().max ?? undefined)}
                                   </span>
                                   <span
-                                    class="ax-plot-stat"
-                                    classList={{
+                                    class={["ax-plot-stat", {
                                       'ax-table-pos': positive(),
                                       'ax-table-neg': !positive(),
-                                    }}
+                                    }]}
                                   >
                                     <span class="ax-plot-stat-k">Δ</span>
                                     <span>

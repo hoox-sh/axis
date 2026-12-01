@@ -8,8 +8,10 @@
  * @module ui/studio/AppPageHeader
  */
 
-import type { JSX } from 'solid-js';
-import 'solid-js';
+
+import type { JSX } from '@solidjs/web';
+
+
 import type { StudioPageMeta } from './pages';
 import { Icons } from '../icons';
 import { StudioButton } from './StudioButton';

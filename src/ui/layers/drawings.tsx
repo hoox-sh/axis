@@ -60,8 +60,7 @@ export const DrawingList: Component<{
     <div class="ax-layers-drawings">
       <div class="ax-layers-drawings-bar">
         <span
-          class="ax-layers-tool-chip"
-          classList={{ 'is-active': props.toolActive }}
+          class={["ax-layers-tool-chip", { 'is-active': props.toolActive }]}
           title="Active drawing tool — pick tools from the chart toolbar"
           data-testid="axis-layers-active-tool"
         >
@@ -81,11 +80,10 @@ export const DrawingList: Component<{
         </Show>
         <button
           type="button"
-          class="ax-layers-icon"
-          classList={{ 'is-on': menuOpen() }}
+          class={["ax-layers-icon", { 'is-on': menuOpen() }]}
           title="Drawing actions"
           aria-label="Drawing actions"
-          aria-expanded={menuOpen()}
+          aria-expanded={(menuOpen()) ? 'true' : 'false'}
           data-testid="axis-layers-drawings-menu"
           onClick={() => setMenuOpen((v) => !v)}
         >

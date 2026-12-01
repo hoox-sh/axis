@@ -28,7 +28,7 @@
  * @module editor/ScriptLogsPane
  */
 
-import { type Component, For, Show, createEffect, createMemo, createSignal } from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, createTrackedEffect } from 'solid-js';
 import { store } from '../store';
 import { normalizePyneLogs, type PyneLogEntry, type PyneLogLevel } from '../results/pyne-logs';
 import { jumpToDebugPin } from '../chart/manager-access';
@@ -112,7 +112,7 @@ export const ScriptLogsPane: Component<{ open: boolean; onClose: () => void }> =
     return list.filter((e) => normalizeLevel(e.level) === f);
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     // Auto-scroll while open and the log list grows / filter changes.
     void filtered().length;
     void allEntries().length;
@@ -161,7 +161,7 @@ export const ScriptLogsPane: Component<{ open: boolean; onClose: () => void }> =
               <button
                 type="button"
                 class={`sc-chip ${filter() === f.id ? 'is-active' : ''}`}
-                aria-pressed={filter() === f.id}
+                aria-pressed={(filter() === f.id) ? 'true' : 'false'}
                 data-testid={`axis-scriptlogs-filter-${f.id}`}
                 onClick={() => setFilter(f.id)}
               >
@@ -274,7 +274,7 @@ export const ScriptLogsPane: Component<{ open: boolean; onClose: () => void }> =
                       data-index={i()}
                       title={jumpable() ? 'Jump to bar on chart' : undefined}
                       role={jumpable() ? 'button' : undefined}
-                      tabIndex={jumpable() ? 0 : undefined}
+                      tabindex={jumpable() ? 0 : undefined}
                       onClick={onJump}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {

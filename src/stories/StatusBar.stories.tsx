@@ -8,7 +8,7 @@
  * above the row (signal path · latency · data depth · last run).
  */
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { onCleanup, onMount } from 'solid-js';
+import { onCleanup, onSettled } from 'solid-js';
 import { StatusBar } from '../ui/StatusBar';
 import { setStatusDeckOpen } from '../store';
 import '../ui/shell-chrome.css';
@@ -29,7 +29,7 @@ export const EmptyState: StoryObj = {
 /** Telemetry deck expanded above the scanline. */
 export const TelemetryExpanded: StoryObj = {
   render: () => {
-    onMount(() => setStatusDeckOpen(true));
+    onSettled(() => setStatusDeckOpen(true));
     onCleanup(() => setStatusDeckOpen(false));
     return (
       <div style={{ width: '1200px', 'max-width': '96vw' }}>

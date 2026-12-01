@@ -26,10 +26,11 @@
  * @module ui/ContextMenu
  */
 
-import { type Component, For, createSignal, onCleanup, onMount } from 'solid-js';
-import { Portal } from 'solid-js/web';
+import { type Component, For, createSignal, onSettled } from 'solid-js';
+import { Portal } from '@solidjs/web';
 import { clampMenuPosition, type ContextMenuEntry } from './context-menu';
 import { dismissOnOutside } from './dismiss-on-outside';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 /**
  * Portal-rendered context menu at a pointer position. Clamps itself into the
@@ -61,7 +62,8 @@ export const ContextMenu: Component<{
     buttons[i]?.focus();
   };
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const rect = root?.getBoundingClientRect();
     const vw = window.innerWidth || 0;
     const vh = window.innerHeight || 0;
@@ -110,12 +112,13 @@ export const ContextMenu: Component<{
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', onDismiss);
-    onCleanup(() => {
+    cleanups.add(() => {
       disposeDismiss();
       document.removeEventListener('keydown', onKey, true);
       window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', onDismiss);
     });
+    return () => cleanups.dispose();
   });
 
   return (
@@ -143,11 +146,13 @@ export const ContextMenu: Component<{
                 props.onClose();
               };
               const row = {
-                class: 'axis-context-item',
-                classList: {
-                  'is-active': !!entry.checked,
-                  'is-danger': !!entry.danger,
-                },
+                class: [
+                  'axis-context-item',
+                  {
+                    'is-active': !!entry.checked,
+                    'is-danger': !!entry.danger,
+                  },
+                ],
                 disabled: !!entry.disabled,
                 'data-testid': `axis-context-${entry.id}`,
                 onClick,
@@ -161,13 +166,13 @@ export const ContextMenu: Component<{
               }
               if (entry.id.startsWith('type.')) {
                 return (
-                  <button type="button" role="menuitemradio" aria-checked={entry.checked} {...row}>
+                  <button type="button" role="menuitemradio" aria-checked={(entry.checked) ? 'true' : 'false'} {...row}>
                     <span class="axis-context-label">{entry.label}</span>
                   </button>
                 );
               }
               return (
-                <button type="button" role="menuitemcheckbox" aria-checked={entry.checked} {...row}>
+                <button type="button" role="menuitemcheckbox" aria-checked={(entry.checked) ? 'true' : 'false'} {...row}>
                   <span class="axis-context-label">{entry.label}</span>
                 </button>
               );

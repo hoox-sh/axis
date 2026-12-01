@@ -31,15 +31,9 @@
  * @module ui/results/EventsTab
  */
 
-import {
-  type JSX,
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { For, Show, createMemo, createSignal, untrack, createTrackedEffect } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 import { store } from '../../store';
 import type { RunResult } from '../../indicators/runner';
 import { formatMoney, type StrategyEvent } from '../../results/strategy';
@@ -102,7 +96,7 @@ export function EventsTab(props: EventsTabProps): JSX.Element {
   );
 
   const [eventPages, setEventPages] = createSignal(1);
-  createEffect(() => {
+  createTrackedEffect(() => {
     eventQuery();
     eventDir();
     eventSide();
@@ -153,7 +147,7 @@ export function EventsTab(props: EventsTabProps): JSX.Element {
             <button
               type="button"
               class={`ax-view-switch-btn${eventsView() === 'stream' ? ' is-on' : ''}`}
-              aria-pressed={eventsView() === 'stream'}
+              aria-pressed={(eventsView() === 'stream') ? 'true' : 'false'}
               title="Chronological event stream with fill details"
               data-testid="axis-events-view-stream"
               onClick={() => setEventsView('stream')}
@@ -163,7 +157,7 @@ export function EventsTab(props: EventsTabProps): JSX.Element {
             <button
               type="button"
               class={`ax-view-switch-btn${eventsView() === 'positions' ? ' is-on' : ''}`}
-              aria-pressed={eventsView() === 'positions'}
+              aria-pressed={(eventsView() === 'positions') ? 'true' : 'false'}
               title="Open ⇄ Close — entries left, exits right (pyramiding-aware)"
               data-testid="axis-events-view-positions"
               onClick={() => setEventsView('positions')}
@@ -210,9 +204,8 @@ export function EventsTab(props: EventsTabProps): JSX.Element {
           <div class="ax-results-chips" role="group" aria-label="Event side">
             <button
               type="button"
-              class="ax-results-chip"
-              classList={{ 'is-on': eventSide() === 'all' }}
-              aria-pressed={eventSide() === 'all'}
+              class={["ax-results-chip", { 'is-on': eventSide() === 'all' }]}
+              aria-pressed={(eventSide() === 'all') ? 'true' : 'false'}
               data-testid="axis-events-side-all"
               onClick={() => setEventSide('all')}
             >
@@ -221,9 +214,8 @@ export function EventsTab(props: EventsTabProps): JSX.Element {
             </button>
             <button
               type="button"
-              class="ax-results-chip"
-              classList={{ 'is-on': eventSide() === 'entries' }}
-              aria-pressed={eventSide() === 'entries'}
+              class={["ax-results-chip", { 'is-on': eventSide() === 'entries' }]}
+              aria-pressed={(eventSide() === 'entries') ? 'true' : 'false'}
               data-testid="axis-events-side-entries"
               onClick={() => setEventSide('entries')}
             >
@@ -232,9 +224,8 @@ export function EventsTab(props: EventsTabProps): JSX.Element {
             </button>
             <button
               type="button"
-              class="ax-results-chip"
-              classList={{ 'is-on': eventSide() === 'exits' }}
-              aria-pressed={eventSide() === 'exits'}
+              class={["ax-results-chip", { 'is-on': eventSide() === 'exits' }]}
+              aria-pressed={(eventSide() === 'exits') ? 'true' : 'false'}
               data-testid="axis-events-side-exits"
               onClick={() => setEventSide('exits')}
             >
@@ -248,9 +239,8 @@ export function EventsTab(props: EventsTabProps): JSX.Element {
               {(d) => (
                 <button
                   type="button"
-                  class="ax-results-chip"
-                  classList={{ 'is-on': eventDir() === d }}
-                  aria-pressed={eventDir() === d}
+                  class={["ax-results-chip", { 'is-on': eventDir() === d }]}
+                  aria-pressed={(eventDir() === d) ? 'true' : 'false'}
                   data-testid={`axis-events-dir-${d}`}
                   onClick={() => setEventDir(d)}
                 >

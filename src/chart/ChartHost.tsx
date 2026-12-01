@@ -26,16 +26,7 @@
  * @module chart/ChartHost
  */
 
-import {
-  type Component,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onMount,
-  onCleanup,
-  untrack,
-} from 'solid-js';
+import { type Component, Show, createMemo, createSignal, onCleanup, untrack, createTrackedEffect, onSettled } from 'solid-js';
 import { chartDebug } from '../debug';
 import { PaneManager } from './pane-manager';
 import type { ChartType } from './chart-type';
@@ -101,6 +92,7 @@ import { reportUiError } from '../ui/boot-errors';
 import { FirstRunHint } from '../ui/FirstRunHint';
 import { pinChartSlot, unpinChartSlot } from '../streams/stream-live';
 import './chart-chrome.css';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 export {
   getManager,
@@ -279,8 +271,9 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
     void loadSymbolData(sym, iv, store.source);
   };
 
-  onMount(() => {
-    if (!panesEl) return;
+  onSettled(() => {
+    const cleanups = cleanupCollector();
+    if (!panesEl) return () => cleanups.dispose();
     const id = slotId();
     pinChartSlot(id);
     alive = true;
@@ -295,7 +288,7 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
         context: 'Chart mount failed',
         status: true,
       });
-      return;
+      return () => cleanups.dispose();
     }
     localManager = manager;
     setSlotManager(id, manager);
@@ -414,7 +407,7 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
     hostEl?.addEventListener('pointercancel', syncRanging);
     const rangingTimer = setInterval(syncRanging, 1000);
 
-    onCleanup(() => {
+    cleanups.add(() => {
       ro?.disconnect();
       window.removeEventListener('resize', onWin);
       window.removeEventListener('axis-chart-reflow', onWin);
@@ -424,10 +417,11 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
       clearInterval(rangingTimer);
       setIsRanging(false);
     });
+    return () => cleanups.dispose();
   });
 
   // When this slot becomes active, register its manager as the global target
-  createEffect(() => {
+  createTrackedEffect(() => {
     const id = slotId();
     const active = isActive();
     if (!active) return;
@@ -437,7 +431,7 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
   });
 
   // Full history reloads for active slot (store.chartDataGen)
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!alive || !isActive()) return;
     const gen = store.chartDataGen;
     void gen;
@@ -466,7 +460,7 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
   // that was never focused has no prior range to keep — and must be allowed to
   // create the candle series (the pane is created empty, so a missing series
   // used to make this effect bail and the cell stayed blank until focused).
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!alive || isActive()) return;
     const id = slotId();
     void getSlotChartDataGen(id);
@@ -491,7 +485,7 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
     });
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!alive || !isActive()) return;
     const type = store.chartType;
     void type;
@@ -502,14 +496,14 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
     });
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     void store.panelChrome;
     void store.chartLayout?.mode;
     scheduleReflow();
   });
 
   // Chart theme (preset / overrides) + document theme → re-apply LWC options
-  createEffect(() => {
+  createTrackedEffect(() => {
     const ct = store.chartTheme;
     void ct?.presetId;
     void JSON.stringify(ct?.overrides || {});
@@ -523,7 +517,7 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
     });
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!isActive()) return;
     const tool = store.drawingTool;
     try {
@@ -541,7 +535,7 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
   });
 
   // Pane corner badges track applied scripts (settings / eye / re-run / remove)
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!isActive()) return;
     void store.scripts;
     void store.panes;
@@ -561,7 +555,7 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
   });
 
   // Debug pins from last-run logs (bar_index / time) — markers on price series
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!isActive()) return;
     void store.debugPinsEnabled;
     void store.lastRun;
@@ -583,7 +577,7 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
   });
 
   // Compare / second-symbol overlay (active slot only — multi-chart safe)
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!alive || !isActive()) return;
     const enabled = store.compare?.enabled;
     const mode = store.compare?.mode ?? 'percent';
@@ -629,7 +623,7 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
   });
 
   // On-chain scalar overlays (active slot only — multi-chart safe)
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!alive || !isActive()) return;
     // Track series rows + nested fields so point/visibility updates re-paint
     const tracked = onchainManagerState.series.map((s, i) => ({
@@ -683,7 +677,7 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
   });
 
   // On-chain event markers (active slot only — dedicated host series, not candle)
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!alive || !isActive()) return;
     // Manager may expose `events` / `eventsLoading` (sibling agent). Track via cast
     // until typed on OnchainManagerState — reading keeps the effect live.
@@ -730,7 +724,7 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
   });
 
   // Refetch compare when main interval/source/history reloads while enabled
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!alive || !isActive()) return;
     if (!store.compare?.enabled) return;
     const sym = (store.compare.symbol || '').trim().toUpperCase();
@@ -741,9 +735,6 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
     void store.chartDataGen;
 
     let cancelled = false;
-    onCleanup(() => {
-      cancelled = true;
-    });
 
     untrack(() => {
       if (!alive || !store.bars.length) return;
@@ -762,6 +753,9 @@ export const ChartHost: Component<ChartHostProps> = (props): JSX.Element => {
           clearCompareBars();
         });
     });
+    return () => {
+      cancelled = true;
+    };
   });
 
   onCleanup(() => {

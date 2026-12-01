@@ -43,8 +43,10 @@
  * @module ui/SideRays
  */
 
-import { createEffect, createSignal, mergeProps, on, onCleanup } from 'solid-js';
-import type { Component, JSX } from 'solid-js';
+import { createEffect, createSignal, createTrackedEffect, type Component, merge } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
+
 
 /** Highest canvas pixel count before the DPR gets clamped down. */
 const PIXEL_BUDGET = 2.4e6;
@@ -427,7 +429,7 @@ const DEFAULTS: Required<SideRaysProps> = {
  * React Bits' SideRays — props match the upstream table).
  */
 export const SideRays: Component<SideRaysProps> = (rawProps): JSX.Element => {
-  const props = mergeProps(DEFAULTS, rawProps);
+  const props = merge(DEFAULTS, rawProps);
   let containerEl!: HTMLDivElement;
   let canvasEl!: HTMLCanvasElement;
   const [generation, setGeneration] = createSignal(0);
@@ -436,13 +438,14 @@ export const SideRays: Component<SideRaysProps> = (rawProps): JSX.Element => {
 
   // Mirror of the upstream "wake after every render" effect: props changed →
   // recompute settings (tracked here) and restart the RAF loop if it idled.
-  createEffect(() => {
+  createTrackedEffect(() => {
     settingsRef.current = computeSettings(props);
     wake?.();
   });
 
   createEffect(
-    on(generation, () => {
+    () => generation(),
+    () => {
       const container = containerEl;
       const canvas = canvasEl;
       if (!container || !canvas) return;
@@ -632,7 +635,7 @@ export const SideRays: Component<SideRaysProps> = (rawProps): JSX.Element => {
       resize();
       wakeFrame();
 
-      onCleanup(() => {
+      return () => {
         cancelAnimationFrame(raf);
         wake = null;
         resizeObserver.disconnect();
@@ -648,8 +651,8 @@ export const SideRays: Component<SideRaysProps> = (rawProps): JSX.Element => {
           gl.deleteVertexArray(vao);
           gl.deleteProgram(shader.program);
         }
-      });
-    }),
+      };
+    },
   );
 
   return (

@@ -51,7 +51,7 @@ describe('Results overlay is split into subpages', () => {
     expect(app).toContain("import('./ui/ResultsModal')");
     expect(app).not.toMatch(/^import \{ ResultsModal \} from '\.\/ui\/ResultsModal';$/m);
     expect(app).toMatch(
-      /<Show when=\{store\.resultsPanel\.open\}>\s*<Suspense fallback=\{null\}>\s*<ResultsModal \/>/,
+      /<Show when=\{store\.resultsPanel\.open\}>\s*<Loading fallback=\{null\}>\s*<ResultsModal \/>/,
     );
   });
 
@@ -95,7 +95,7 @@ describe('Watchlist stays out of the initial bundle', () => {
     expect(app).toContain("import('./ui/Watchlist')");
     expect(app).not.toMatch(/^import \{ Watchlist \} from '\.\/ui\/Watchlist';$/m);
     expect(app).toMatch(
-      /<Show when=\{isPanelOpen\('watchlist'\) \|\| store\.watchlist\.open\}>\s*<Suspense fallback=\{null\}>\s*<Watchlist \/>/,
+      /<Show when=\{isPanelOpen\('watchlist'\) \|\| store\.watchlist\.open\}>\s*<Loading fallback=\{null\}>\s*<Watchlist \/>/,
     );
   });
 });
@@ -144,8 +144,8 @@ describe('Watchlist quote lifecycle', () => {
     );
   });
 
-  it('does not seed daily closes unconditionally from onMount', () => {
-    const mount = src().slice(src().indexOf('onMount(() => {'));
+  it('does not seed daily closes unconditionally from onSettled', () => {
+    const mount = src().slice(src().indexOf('onSettled(() => {'));
     const body = mount.slice(0, mount.indexOf('\n  });'));
     // The bug shape was a bare `void load();` as the first statement. Every
     // remaining call inside onMount (interval, focus) is panel-gated inline.
@@ -155,7 +155,7 @@ describe('Watchlist quote lifecycle', () => {
   });
 
   it('seeds on open through a dedicated effect', () => {
-    expect(src()).toMatch(/createEffect\(\(\) => \{\s*\n\s*if \(!panelOpen\(\)\) return;/);
+    expect(src()).toMatch(/createTrackedEffect\(\(\) => \{\s*\n\s*if \(!panelOpen\(\)\) return;/);
   });
 
   it('has exactly one panel-open predicate', () => {

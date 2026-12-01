@@ -34,15 +34,9 @@
  * @module editor/EditorPane
  */
 
-import {
-  type Component,
-  type JSX,
-  Show,
-  createMemo,
-  createSignal,
-  onMount,
-  onCleanup,
-} from 'solid-js';
+import { type Component, Show, createMemo, createSignal, onSettled } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 import { TabbedEditor } from './tabbed-editor';
 import {
   store,
@@ -72,6 +66,7 @@ import { convertPineToV6Result } from './pine-convert';
 import { addMissingTypeDeclarations } from './pine-declare-types';
 import { getRegisteredDebugEditorView } from './inline-debug';
 import { findReferences, goToDefinition, startRename } from './symbol-nav';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 interface Props {
   editorRef: {
@@ -134,7 +129,8 @@ export const EditorPane: Component<Props> = (props): JSX.Element => {
   });
 
   // Alt-P toggles pins when focus is outside CodeMirror (CM has its own Alt-p map).
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (e.key !== 'p' && e.key !== 'P') return;
@@ -149,7 +145,8 @@ export const EditorPane: Component<Props> = (props): JSX.Element => {
       toggleDebugPinsEnabled();
     };
     window.addEventListener('keydown', onKey);
-    onCleanup(() => window.removeEventListener('keydown', onKey));
+    cleanups.add(() => window.removeEventListener('keydown', onKey));
+    return () => cleanups.dispose();
   });
 
   const profilerTitle = () => {
@@ -269,7 +266,8 @@ export const EditorPane: Component<Props> = (props): JSX.Element => {
     }
   };
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const onConvert = () => convertActiveDocToV6();
     const onDefinition = () => {
       const view = getRegisteredDebugEditorView();
@@ -287,12 +285,13 @@ export const EditorPane: Component<Props> = (props): JSX.Element => {
     window.addEventListener('axis-editor-goto-definition', onDefinition);
     window.addEventListener('axis-editor-find-references', onReferences);
     window.addEventListener('axis-editor-rename-symbol', onRename);
-    onCleanup(() => {
+    cleanups.add(() => {
       window.removeEventListener('axis-editor-convert-v6', onConvert);
       window.removeEventListener('axis-editor-goto-definition', onDefinition);
       window.removeEventListener('axis-editor-find-references', onReferences);
       window.removeEventListener('axis-editor-rename-symbol', onRename);
     });
+    return () => cleanups.dispose();
   });
 
   /** True after at least one successful engine run (enables type-declare). */
@@ -552,7 +551,8 @@ const EditorOverflowMenu: Component<{
 
   const close = () => setOpen(false);
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const onDoc = (e: PointerEvent) => {
       if (!open()) return;
       const t = e.target as Node | null;
@@ -564,10 +564,11 @@ const EditorOverflowMenu: Component<{
     };
     document.addEventListener('pointerdown', onDoc, true);
     document.addEventListener('keydown', onKey);
-    onCleanup(() => {
+    cleanups.add(() => {
       document.removeEventListener('pointerdown', onDoc, true);
       document.removeEventListener('keydown', onKey);
     });
+    return () => cleanups.dispose();
   });
 
   return (
@@ -585,7 +586,7 @@ const EditorOverflowMenu: Component<{
         }`}
         title="More editor tools"
         aria-label="More editor tools"
-        aria-expanded={open()}
+        aria-expanded={(open()) ? 'true' : 'false'}
         aria-haspopup="menu"
         data-testid="axis-editor-overflow-btn"
         onClick={() => setOpen((v) => !v)}
@@ -765,7 +766,7 @@ const EditorOverflowMenu: Component<{
             }
             data-testid="axis-btn-editor-declare-types"
             disabled={!props.canDeclareTypes}
-            aria-disabled={!props.canDeclareTypes}
+            aria-disabled={(!props.canDeclareTypes) ? 'true' : 'false'}
             onClick={() => {
               if (!props.canDeclareTypes) return;
               props.onDeclareTypes?.();
@@ -821,8 +822,8 @@ const EditorToolBtn: Component<{
       }`}
       title={props.title}
       aria-label={props.label}
-      aria-pressed={props.pressed}
-      aria-disabled={props.disabled || undefined}
+      aria-pressed={(props.pressed) ? 'true' : 'false'}
+      aria-disabled={props.disabled ? 'true' : undefined}
       disabled={props.disabled}
       data-testid={props.testId}
       data-tool-id={props.id}

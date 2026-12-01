@@ -29,15 +29,7 @@
  * with the current price marked; the last bar is split into O/H/L/C tiles.
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, onCleanup, createTrackedEffect } from 'solid-js';
 import { store, isPanelOpen } from '../store';
 import { barPlane } from '../stores/bars';
 import { FloatableShell } from './panels/FloatableShell';
@@ -55,14 +47,11 @@ export const QuotePanel: Component = (): JSX.Element => {
   let copyTimer: number | undefined;
 
   // REST seed for the 24h change row (builder falls back to day-bar math).
-  createEffect(() => {
+  createTrackedEffect(() => {
     const sym = store.symbol;
     const src = store.source;
     if (!sym || !isPanelOpen('quote')) return;
     let cancelled = false;
-    onCleanup(() => {
-      cancelled = true;
-    });
     void fetchWatchlistTickers([sym], src)
       .then((seed) => {
         if (cancelled) return;
@@ -72,6 +61,9 @@ export const QuotePanel: Component = (): JSX.Element => {
       .catch(() => {
         if (!cancelled) setChange24h(undefined);
       });
+    return () => {
+      cancelled = true;
+    };
   });
 
   onCleanup(() => {
@@ -204,8 +196,7 @@ export const QuotePanel: Component = (): JSX.Element => {
                   </span>
                   <span class="ax-quote-spacer" />
                   <span
-                    class="ax-quote-live"
-                    classList={{ 'is-live': isLive() }}
+                    class={["ax-quote-live", { 'is-live': isLive() }]}
                     title={`Stream state: ${liveState()}`}
                   >
                     <span class="ax-quote-live-dot" />
@@ -213,8 +204,7 @@ export const QuotePanel: Component = (): JSX.Element => {
                   </span>
                   <button
                     type="button"
-                    class="ax-quote-icon"
-                    classList={{ 'is-copied': copied() }}
+                    class={["ax-quote-icon", { 'is-copied': copied() }]}
                     title="Copy symbol, price, and 24h change"
                     aria-label="Copy quote"
                     data-testid="axis-quote-copy"
@@ -226,21 +216,19 @@ export const QuotePanel: Component = (): JSX.Element => {
 
                 <div class="ax-quote-price-row">
                   <span
-                    class="ax-quote-price"
-                    classList={{
+                    class={["ax-quote-price", {
                       'is-up': stats()?.trend === 'up',
                       'is-down': stats()?.trend === 'down',
-                    }}
+                    }]}
                     data-testid="axis-quote-price"
                   >
                     {formatExtraPrice(stats()?.price ?? NaN)}
                   </span>
                   <span
-                    class="ax-quote-change"
-                    classList={{
+                    class={["ax-quote-change", {
                       'is-up': (stats()?.change ?? 0) >= 0,
                       'is-down': (stats()?.change ?? 0) < 0,
-                    }}
+                    }]}
                     data-testid="axis-quote-change"
                   >
                     {changeText()}
@@ -285,11 +273,10 @@ export const QuotePanel: Component = (): JSX.Element => {
                       <div class="ax-quote-ohlc-cell">
                         <span class="ax-quote-ohlc-label">{p.label}</span>
                         <span
-                          class="ax-quote-ohlc-value"
-                          classList={{
+                          class={["ax-quote-ohlc-value", {
                             'is-up': p.id === 'c' && p.value > (stats()?.last?.open ?? p.value),
                             'is-down': p.id === 'c' && p.value < (stats()?.last?.open ?? p.value),
-                          }}
+                          }]}
                         >
                           {formatExtraPrice(p.value)}
                         </span>

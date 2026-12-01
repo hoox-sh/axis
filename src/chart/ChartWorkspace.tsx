@@ -24,7 +24,7 @@
  * @module chart/ChartWorkspace
  */
 
-import { type Component, For, Show, createEffect, onMount } from 'solid-js';
+import { type Component, For, Show, createTrackedEffect, onSettled } from 'solid-js';
 import { store, setActiveChartSlot } from '../store';
 import { gridClassForMode } from './layout';
 import { ChartHost } from './ChartHost';
@@ -37,7 +37,7 @@ import { isPhoneViewport } from '../ui/responsive';
 /** Root chart area for the main app shell (replaces bare ChartHost). */
 export const ChartWorkspace: Component = (): JSX.Element => {
   // Keep registry active id aligned with store (boot + external loads)
-  createEffect(() => {
+  createTrackedEffect(() => {
     const id = store.chartLayout?.activeId;
     if (id) setActiveSlotId(id);
   });
@@ -46,7 +46,7 @@ export const ChartWorkspace: Component = (): JSX.Element => {
   // slot bars: load every sibling cell up front so the whole grid paints,
   // instead of waiting for the user to focus each cell. Phones render one
   // cell at a time, so fetching the hidden ones would only waste data.
-  onMount(() => {
+  onSettled(() => {
     if (!isPhoneViewport()) void hydrateSiblingSlots();
   });
 
@@ -153,7 +153,7 @@ export const ChartWorkspace: Component = (): JSX.Element => {
               <button
                 type="button"
                 class={`axis-slot-badge ${activeId() === slot.id ? 'is-active' : ''}`}
-                aria-pressed={activeId() === slot.id}
+                aria-pressed={(activeId() === slot.id) ? 'true' : 'false'}
                 data-testid={`axis-mobile-slot-${slot.id}`}
                 onClick={() => {
                   try {

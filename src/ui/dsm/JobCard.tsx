@@ -37,14 +37,13 @@ export const JobCard: Component<{
 
   return (
     <article
-      class="ax-dsm-job"
-      classList={{
+      class={["ax-dsm-job", {
         'is-run': tone() === 'run',
         'is-ok': tone() === 'ok',
         'is-warn': tone() === 'warn',
         'is-bad': tone() === 'bad',
         'is-muted': tone() === 'muted',
-      }}
+      }]}
       data-testid={`axis-datasource-job-${props.job.id}`}
       data-status={props.job.status}
       data-phase={props.job.phase}
@@ -90,7 +89,7 @@ export const JobCard: Component<{
       </div>
 
       <Show when={props.job.error}>
-        <div class="ax-dsm-job-error" classList={{ 'is-muted': noteMuted() }}>
+        <div class={["ax-dsm-job-error", { 'is-muted': noteMuted() }]}>
           {props.job.error}
         </div>
       </Show>

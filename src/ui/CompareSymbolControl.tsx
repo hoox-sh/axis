@@ -106,7 +106,7 @@ export const CompareSymbolControl: Component = (): JSX.Element => {
         type="button"
         class={`sc-btn sc-btn-ghost ${store.compare.enabled ? 'is-active' : ''}`}
         title="Overlay another symbol for comparison"
-        aria-pressed={store.compare.enabled}
+        aria-pressed={(store.compare.enabled) ? 'true' : 'false'}
         data-testid="axis-compare-enabled"
         onClick={() => onToggle(!store.compare.enabled)}
       >
@@ -156,7 +156,7 @@ export const CompareSymbolControl: Component = (): JSX.Element => {
               store.compare.normalizeMain ? 'is-active' : ''
             }`}
             title="Also plot main symbol as % from the first common bar"
-            aria-pressed={store.compare.normalizeMain}
+            aria-pressed={(store.compare.normalizeMain) ? 'true' : 'false'}
             data-testid="axis-compare-normalize-main"
             onClick={() => setCompareNormalizeMain(!store.compare.normalizeMain)}
           >

@@ -51,7 +51,7 @@ export function hasConfigFields(schema?: ConfigSchema): boolean {
 /**
  * Write a single field into a plugin's `pluginsConfig` bag.
  *
- * `solid-js/store` does not auto-create intermediate nodes on deep paths, so
+ * `solid-js` does not auto-create intermediate nodes on deep paths, so
  * `setStore('pluginsConfig', key, field, v)` throws a TypeError when the
  * plugin's bag does not exist yet (first-ever config write). Create the bag
  * shallowly in that case.

@@ -78,6 +78,6 @@ describe('shared popover shell', () => {
 
   it('dialog popovers are modal so app.escape does not swallow Esc', () => {
     const src = read('src/ui/Popover.tsx');
-    expect(src).toContain("aria-modal={props.role === 'menu' ? undefined : true}");
+    expect(src).toContain("aria-modal={props.role === 'menu' ? undefined : 'true'}");
   });
 });

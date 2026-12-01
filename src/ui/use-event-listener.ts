@@ -28,7 +28,8 @@
  * @module ui/use-event-listener
  */
 
-import { onCleanup, onMount } from 'solid-js';
+import { onSettled } from 'solid-js';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 /**
  * Attach a DOM event listener and return the disposer.
@@ -68,8 +69,10 @@ export function useEventListener<E extends Event = Event>(
   handler: (ev: E) => void,
   options?: boolean | AddEventListenerOptions,
 ): void {
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const dispose = attachEventListener(target, type, handler as (ev: Event) => void, options);
-    onCleanup(dispose);
+    cleanups.add(dispose);
+    return () => cleanups.dispose();
   });
 }

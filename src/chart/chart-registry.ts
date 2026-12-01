@@ -28,8 +28,9 @@
  * @module chart/chart-registry
  */
 
-import { batch, createSignal } from 'solid-js';
-import { createStore, produce } from 'solid-js/store';
+import { createSignal, createStore } from 'solid-js';
+
+import { legacyStoreSetter } from '../store/legacy-setter';
 import type { PaneManager } from './pane-manager';
 import type { DrawingLayer } from './drawing-layer';
 import type { Bar } from '../store/types';
@@ -54,7 +55,8 @@ interface SlotRefs {
   drawingLayer?: DrawingLayer;
 }
 
-const [slotData, setSlotData] = createStore<Record<string, SlotReactive>>({});
+const [slotData, setSlotDataRaw] = createStore<Record<string, SlotReactive>>({});
+const setSlotData = legacyStoreSetter(setSlotDataRaw);
 const slotRefs = new Map<string, SlotRefs>();
 let activeSlotId: string | null = null;
 
@@ -147,22 +149,22 @@ export function getSlotDrawingLayer(slotId: string): DrawingLayer | undefined {
  */
 export function setSlotBars(slotId: string, bars: Bar[], bumpGen = true): void {
   if (slotData[slotId] == null) {
-    batch(() => {
+    (() => {
       setSlotData(slotId, {
         bars,
         chartDataGen: bumpGen ? 1 : 0,
       });
       setStructureEpoch((n) => n + 1);
-    });
+    })();
     if (!slotRefs.has(slotId)) slotRefs.set(slotId, {});
     return;
   }
-  batch(() => {
+  (() => {
     setSlotData(slotId, 'bars', bars);
     if (bumpGen) {
       setSlotData(slotId, 'chartDataGen', (n) => n + 1);
     }
-  });
+  })();
 }
 
 /**
@@ -221,14 +223,14 @@ export function removeSlotRuntime(slotId: string): void {
   disposeSlotChart(slotId);
   slotRefs.delete(slotId);
   if (slotData[slotId] != null) {
-    batch(() => {
+    (() => {
       setSlotData(
-        produce((s) => {
+        (s) => {
           delete s[slotId];
-        }),
+        },
       );
       setStructureEpoch((n) => n + 1);
-    });
+    })();
   }
   if (activeSlotId === slotId) activeSlotId = null;
 }

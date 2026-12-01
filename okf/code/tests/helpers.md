@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "tests/helpers"
-description: "tests/helpers contains mini-dom.ts, mock-chart-host.ts, mock-fetch.ts, and 4 more files."
+description: "tests/helpers contains mini-dom.ts, mock-chart-host.ts, mock-fetch.ts, and 5 more files."
 resource: "tests/helpers"
 tags: [code, helpers, tests]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-23T19:28:52Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "tests/helpers"
@@ -22,13 +22,14 @@ okf_lock: generated
 * `mock-chart-host.ts` — installChartHostMock
 * `mock-fetch.ts` — FetchHandler, jsonResponse, mockFetch
 * `mock-lwc.ts` — FakeChart, FakePriceLine, FakeSeries, installLightweightChartsMock, makeFakeChart
+* `mock-solid-client.ts`
 * `mock-solid.ts`
 * `mock-ws.ts` — MockWebSocket
 * `offline-source.ts` — TEST_OFFLINE_SOURCE_ID, registerTestOfflineSource, testOfflineSource
 
 # Packages
 
-`bun:test`, `lightweight-charts`, `solid-js/h/jsx-dev-runtime`, `solid-js/web/dist/dev.js`
+`@solidjs/h/jsx-dev-runtime`, `bun:test`, `lightweight-charts`, `node:module`, `node:path`, `node:url`
 
 # Depends on
 

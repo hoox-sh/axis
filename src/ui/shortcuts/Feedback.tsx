@@ -30,8 +30,9 @@
  * clicks. Platform-correct glyphs come from `formatChord` (⌘K vs Ctrl+K).
  */
 
-import { type Component, createSignal, onCleanup, onMount } from 'solid-js';
+import { type Component, createSignal, onSettled } from 'solid-js';
 import { formatChord } from './keys';
+import { cleanupCollector } from '../../store/cleanup-collector';
 
 /** Payload of the `axis-shortcut-fired` CustomEvent (see runtime.ts). */
 export interface ShortcutFiredDetail {
@@ -59,7 +60,8 @@ export const ShortcutFeedback: Component = (): JSX.Element => {
   const [label, setLabel] = createSignal('');
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const onFired = (e: Event) => {
       const detail = (e as CustomEvent<ShortcutFiredDetail>).detail;
       if (!detail?.chord) return;
@@ -71,10 +73,11 @@ export const ShortcutFeedback: Component = (): JSX.Element => {
       timer = setTimeout(() => setVisible(false), HIDE_MS);
     };
     window.addEventListener(SHORTCUT_FIRED_EVENT, onFired);
-    onCleanup(() => {
+    cleanups.add(() => {
       window.removeEventListener(SHORTCUT_FIRED_EVENT, onFired);
       if (timer) clearTimeout(timer);
     });
+    return () => cleanups.dispose();
   });
 
   return (

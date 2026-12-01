@@ -42,7 +42,7 @@ import {
   subscribeCredentials,
 } from '../src/data/credentials';
 import { flushPersist, parsePersistedState, STORAGE_KEY, setStore, store } from '../src/store';
-import { reconcile } from 'solid-js/store';
+import { reconcile } from 'solid-js';
 
 const SECRET = 's3cr3t-NEVER-PERSIST-9f3a';
 const API_KEY = 'ak_LIVE_never_dump';

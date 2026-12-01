@@ -246,7 +246,7 @@ describe('batched result reuse (runner seam)', () => {
   // `engine:server.preferWs: false` flips `classifyTransport` to 'rest').
   afterEach(async () => {
     const { setStore } = await import('../src/store');
-    const { reconcile } = await import('solid-js/store');
+    const { reconcile } = await import('solid-js');
     // `setStore('pluginsConfig', {})` MERGES in a Solid store, so the leaked
     // `engine:server.preferWs: false` would survive it — reconcile({}) replaces.
     setStore('pluginsConfig', reconcile({}));

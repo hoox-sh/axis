@@ -12,7 +12,7 @@
  * @module ui/workers/WorkersPage
  */
 
-import { For, Show, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
+import { For, Show, createMemo, createSignal, onCleanup, onSettled } from 'solid-js';
 import { getInstalledPlugins } from '../../plugins/loader';
 import { copyToClipboard } from '../clipboard';
 import { Icons } from '../icons';
@@ -89,7 +89,7 @@ export function WorkersPage(props: {
   // Inventory/cards render from the local catalog immediately; only the
   // health snapshot waits, and a slow/failed probe never blocks the panel.
   let rafId = 0;
-  onMount(() => {
+  onSettled(() => {
     rafId = requestAnimationFrame(() => {
       rafId = requestAnimationFrame(() => {
         rafId = 0;
@@ -138,7 +138,7 @@ export function WorkersPage(props: {
                 label="Show optional workers"
                 hint="PYNE Agent and edge eval are optional — they do not replace the calculation backend."
               />
-              <div class="ax-grid ax-grid--2" aria-busy={!inv.snap()}>
+              <div class="ax-grid ax-grid--2" aria-busy={(!inv.snap()) ? 'true' : 'false'}>
                 <Show
                   when={inv.snap()}
                   fallback={

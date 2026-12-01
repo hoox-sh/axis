@@ -23,7 +23,7 @@
  * @module ui/ChartLayoutMenu
  */
 
-import { type Component, For, Show, createSignal, onCleanup, onMount } from 'solid-js';
+import { type Component, For, Show, createSignal, onSettled } from 'solid-js';
 import {
   store,
   setChartGridMode,
@@ -42,6 +42,7 @@ import { loadSymbolData } from '../data/load-symbol';
 import { getSlotBars } from '../chart/chart-registry';
 import { getDisplay } from './shortcuts/registry';
 import type { ShortcutId } from './shortcuts/types';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 const GRID_SHORTCUT_ID: Record<ChartGridMode, ShortcutId> = {
   '1': 'chart.layout-1',
@@ -60,7 +61,8 @@ export const ChartLayoutMenu: Component = (): JSX.Element => {
 
   const close = () => setOpen(false);
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     // Auto-load when a slot is focused and has no bars yet
     const onSlot = (e: Event) => {
       const slotId = (e as CustomEvent).detail?.slotId as string | undefined;
@@ -71,9 +73,10 @@ export const ChartLayoutMenu: Component = (): JSX.Element => {
       void loadSymbolData(slot.symbol, slot.interval, store.source);
     };
     window.addEventListener('axis-slot-activate', onSlot);
-    onCleanup(() => {
+    cleanups.add(() => {
       window.removeEventListener('axis-slot-activate', onSlot);
     });
+    return () => cleanups.dispose();
   });
 
   const mode = () => store.chartLayout?.mode || '1';
@@ -132,9 +135,9 @@ export const ChartLayoutMenu: Component = (): JSX.Element => {
         type="button"
         class={`sc-btn sc-btn-ghost ${open() ? 'is-active' : ''}`}
         title="Chart layouts — multi-chart grid and saved layouts"
-        aria-expanded={open()}
+        aria-expanded={(open()) ? 'true' : 'false'}
         aria-haspopup="menu"
-        aria-pressed={open()}
+        aria-pressed={(open()) ? 'true' : 'false'}
         data-testid="axis-btn-layouts"
         onClick={() => setOpen((o) => !o)}
       >

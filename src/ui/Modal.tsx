@@ -31,7 +31,9 @@
  * @module ui/Modal
  */
 
-import { type JSX, Show, onCleanup } from 'solid-js';
+import { Show, onCleanup } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 import { useEventListener } from './use-event-listener';
 import { installFocusTrap } from './focus-trap';
 import { Icons } from './icons';
@@ -151,7 +153,7 @@ function ModalShell(props: ModalProps) {
         aria-labelledby={props.titleId}
         aria-describedby={props.describedBy}
         data-testid={props.testId}
-        tabIndex={-1}
+        tabindex={-1}
         onKeyDown={props.onKeyDown}
         ref={(el) => {
           if (!el) return;

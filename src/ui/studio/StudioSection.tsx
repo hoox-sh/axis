@@ -8,8 +8,10 @@
  * @module ui/studio/StudioSection
  */
 
-import type { JSX } from 'solid-js';
 import { Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
+
 
 /**
  * Titled block that groups studio controls under a heading, optional lead copy,

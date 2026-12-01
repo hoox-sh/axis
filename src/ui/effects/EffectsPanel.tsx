@@ -67,11 +67,10 @@ function EffectBlock(props: { def: EffectDef }) {
       <Show when={props.def.preview}>
         {(preview) => (
           <div
-            class={preview().sampleClass}
-            classList={{
+            class={[preview().sampleClass, {
               [preview().upClass]: dir() === 'up',
               [preview().downClass]: dir() === 'down',
-            }}
+            }]}
             data-testid={`axis-fx-${id()}-preview`}
           >
             <span class="font-semibold">

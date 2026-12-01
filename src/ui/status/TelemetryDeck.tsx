@@ -36,15 +36,7 @@
  * @module ui/status/TelemetryDeck
  */
 
-import {
-  type Component,
-  Show,
-  createMemo,
-  createSignal,
-  onCleanup,
-  onMount,
-  untrack,
-} from 'solid-js';
+import { type Component, Show, createMemo, createSignal, untrack, onSettled } from 'solid-js';
 import { STATUS_DECK_HEIGHT_DEFAULT, store } from '../../store';
 import type { RunResult } from '../../indicators/runner';
 import {
@@ -73,6 +65,7 @@ import {
   type StrategySummary,
 } from './status-metrics';
 import { useDatasetBarCount } from './use-dataset-bars';
+import { cleanupCollector } from '../../store/cleanup-collector';
 
 /** Whole-percent helper for the depth card (`50%`, not `50.00%`). */
 function pctInt(v: number): string {
@@ -95,7 +88,8 @@ export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element
     samples: paintLatencySamples(),
   });
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const id = globalThis.setInterval(() => {
       setPaint({ stats: paintLatencyStats(), samples: paintLatencySamples() });
     }, 500);
@@ -117,10 +111,11 @@ export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element
       props.onClose();
     };
     globalThis.addEventListener('keydown', onKey, true);
-    onCleanup(() => {
+    cleanups.add(() => {
       globalThis.clearInterval(id);
       globalThis.removeEventListener('keydown', onKey, true);
     });
+    return () => cleanups.dispose();
   });
 
   /** Strategy summary — recomputed on reload / fill-mode change, not per tick. */
@@ -417,7 +412,7 @@ export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element
               <span class="axis-tcard-eyebrow">Last run</span>
               <Show when={metrics().lastRun}>
                 {(r) => (
-                  <span class="axis-tcard-note" classList={{ 'text-red': r().status === 'error' }}>
+                  <span class={["axis-tcard-note", { 'text-red': r().status === 'error' }]}>
                     {r().status}
                   </span>
                 )}
@@ -470,11 +465,10 @@ export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element
                             height={30}
                           />
                           <span
-                            class="axis-trun-pnl"
-                            classList={{
+                            class={["axis-trun-pnl", {
                               'text-accent-2': s().stats.totalPnl >= 0,
                               'text-red': s().stats.totalPnl < 0,
-                            }}
+                            }]}
                           >
                             {formatMoney(s().stats.totalPnl)}
                           </span>

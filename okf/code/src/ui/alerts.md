@@ -7,7 +7,7 @@ tags: [alerts, code, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-13T07:39:07Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/ui/alerts"
@@ -27,7 +27,7 @@ okf_lock: generated
 
 # Packages
 
-`solid-js`
+`@solidjs/web`, `solid-js`
 
 # Depends on
 

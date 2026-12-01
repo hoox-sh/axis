@@ -30,15 +30,7 @@
  * @module ui/CommandPalette
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, onCleanup, createTrackedEffect } from 'solid-js';
 import { setPaletteCommands, clearPaletteCommands } from '../mcp/commands';
 import { noteLibraryCommand } from './library/commands';
 import { installFocusTrap } from './focus-trap';
@@ -453,7 +445,7 @@ export const CommandPalette: Component<CommandPaletteProps> = (props): JSX.Eleme
     });
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     setPaletteCommands(commands());
   });
   onCleanup(() => clearPaletteCommands());
@@ -477,14 +469,14 @@ export const CommandPalette: Component<CommandPaletteProps> = (props): JSX.Eleme
   });
 
   // Keep highlight in range when filter shrinks
-  createEffect(() => {
+  createTrackedEffect(() => {
     const n = results().length;
     if (active() >= n) setActive(n > 0 ? n - 1 : 0);
   });
 
   // Reset search state whenever the palette opens (Hub may open it directly).
   // `openBuiltinPicker()` sets intent=builtins before open.
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (isPaletteOpen()) {
       const intent = getPaletteIntent();
       setQuery('');
@@ -541,7 +533,7 @@ export const CommandPalette: Component<CommandPaletteProps> = (props): JSX.Eleme
   // Keyboard dispatch moved to the shortcut Hub (Mod-K / Esc) and the
   // palette input's own onKeyDown (arrows / Enter / Esc while focused).
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (isPaletteOpen()) {
       queueMicrotask(() => inputEl?.focus());
     }
@@ -671,7 +663,7 @@ export const CommandPalette: Component<CommandPaletteProps> = (props): JSX.Eleme
                           <button
                             type="button"
                             role="option"
-                            aria-selected={i() === active()}
+                            aria-selected={(i() === active()) ? 'true' : 'false'}
                             data-cmd-id={cmd.id}
                             data-cmd-index={i()}
                             data-testid={`axis-cmd-${cmd.id}`}

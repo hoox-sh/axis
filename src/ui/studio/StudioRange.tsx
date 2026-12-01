@@ -10,8 +10,10 @@
  * @module ui/studio/StudioRange
  */
 
-import type { JSX } from 'solid-js';
-import { Show, createEffect, createSignal } from 'solid-js';
+import { createTrackedEffect, Show, createSignal } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
+
 
 /**
  * Range slider with a CSS-variable fill and a live value chip.
@@ -41,7 +43,9 @@ export function StudioRange(props: {
   onChange?: (value: number) => void;
 }): JSX.Element {
   const [live, setLive] = createSignal(props.value);
-  createEffect(() => setLive(props.value));
+  createTrackedEffect(() => {
+    setLive(props.value);
+  });
 
   const min = () => props.min ?? 0;
   const max = () => props.max ?? 100;
@@ -55,8 +59,7 @@ export function StudioRange(props: {
 
   return (
     <div
-      class={`ax-range-shell${props.class ? ` ${props.class}` : ''}`}
-      classList={{ 'is-disabled': !!props.disabled }}
+      class={[`ax-range-shell${props.class ? ` ${props.class}` : ''}`, { 'is-disabled': !!props.disabled }]}
       style={{ '--ax-range-fill': `${pct()}%` } as JSX.CSSProperties}
     >
       <input

@@ -108,6 +108,8 @@ Product path is **SolidJS + Vite + Tailwind 4**, entry `src/index.tsx` / `app.ts
 - Legacy files retained for smoke/static tests only (`LEGACY.md`).
 - Icons via `lucide-solid`.
 - Deploy artifact is Vite `dist/`, not repo-root static tree.
+- Solid 2.0 runtime: JSX types come from the split `@solidjs/web` renderer, and store/reactive primitives from `solid-js` (there is no `solid-js/store` entry point).
+- Two temporary bridges keep 1.x call sites working while they migrate: `src/store/legacy-setter.ts` (synchronous path setter; new code uses the draft setter) and `src/store/legacy-resource.ts` (`.state` / `.loading` / `.error`; new async work uses async memos under `<Loading>`). Delete both when no call sites remain.
 
 ---
 

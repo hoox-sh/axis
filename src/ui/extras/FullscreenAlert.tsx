@@ -25,12 +25,13 @@
  * @module ui/extras/FullscreenAlert
  */
 
-import { type Component, Show, createEffect, createSignal, onCleanup, onMount } from 'solid-js';
-import { Portal } from 'solid-js/web';
+import { type Component, Show, createSignal, onCleanup, createTrackedEffect, onSettled } from 'solid-js';
+import { Portal } from '@solidjs/web';
 import { store } from '../../store';
 import { subscribeFiredAlerts, type Alert, type FiredAlertEvent } from '../../alerts';
 import { installFocusTrap } from '../focus-trap';
 import { formatExtraPrice } from './format';
+import { cleanupCollector } from '../../store/cleanup-collector';
 
 /** Flash direction for a fired alert: `up` for above/bullish, `down` for below/bearish. */
 export type AlertDirection = 'up' | 'down';
@@ -69,7 +70,8 @@ export const FullscreenAlert: Component = (): JSX.Element => {
   const [event, setEvent] = createSignal<FiredAlertEvent | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const unsub = subscribeFiredAlerts((e) => {
       if (!store.extras.alertOverlay.enabled) return;
       const latest = e.alerts[e.alerts.length - 1];
@@ -82,16 +84,17 @@ export const FullscreenAlert: Component = (): JSX.Element => {
       if (e.key === 'Escape') setEvent(null);
     };
     document.addEventListener('keydown', onKey);
-    onCleanup(() => {
+    cleanups.add(() => {
       unsub();
       document.removeEventListener('keydown', onKey);
       if (timer) clearTimeout(timer);
     });
+    return () => cleanups.dispose();
   });
 
   // Never resurrect a dismissed/hidden alert: enabling the toggle must not
   // re-show a stale event after the overlay was hidden or timed out.
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!store.extras.alertOverlay.enabled) {
       if (timer) {
         clearTimeout(timer);

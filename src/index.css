@@ -4935,7 +4935,7 @@ body.axis-ticker-dragging {
  * to ~header height (~78px) so CodeMirror lines were invisible / uneditable.
  * display:contents makes the shell a direct flex child of the dock column.
  */
-.axis-dock-col > * {
+.axis-dock-col > *:not(.axis-panel-shell) {
   display: contents;
 }
 
@@ -4995,7 +4995,7 @@ body.axis-ticker-dragging {
   min-height: 0;
   overflow: visible;
 }
-.axis-chart-overlay-host > * {
+.axis-chart-overlay-host > *:not(.axis-panel-shell) {
   display: contents;
 }
 .axis-chart-overlay-host .axis-panel-shell {

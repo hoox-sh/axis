@@ -31,17 +31,7 @@
  * copy individually or as TSV.
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  onMount,
-  untrack,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, untrack, createTrackedEffect, onSettled } from 'solid-js';
 import { store, isPanelOpen } from '../store';
 import { barPlane } from '../stores/bars';
 import {
@@ -61,6 +51,7 @@ import { FloatableShell } from './panels/FloatableShell';
 import { Icons } from './icons';
 import { copyToClipboard } from './clipboard';
 import { bindSlashToSearch } from './focus-search';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 type GroupId = 'bar' | 'ohlcv' | 'plots' | 'drawings' | 'onchain';
 
@@ -111,13 +102,15 @@ export const DataViewPanel: Component = () : JSX.Element => {
     statusTimer = window.setTimeout(() => setStatus(''), 2200);
   };
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     // `/` focuses the value search while the panel is mounted.
-    onCleanup(bindSlashToSearch(() => searchInput));
-    onCleanup(() => {
+    cleanups.add(bindSlashToSearch(() => searchInput));
+    cleanups.add(() => {
       if (statusTimer) window.clearTimeout(statusTimer);
       if (copyTimer) window.clearTimeout(copyTimer);
     });
+    return () => cleanups.dispose();
   });
 
   /** Crosshair bar index (explicit index wins over time). */
@@ -136,7 +129,7 @@ export const DataViewPanel: Component = () : JSX.Element => {
     return null;
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const idx = crosshairIndex();
     if (idx != null) setLastSeenIndex(idx);
   });
@@ -152,7 +145,7 @@ export const DataViewPanel: Component = () : JSX.Element => {
   const isPinned = () => pinnedIndex() != null;
 
   // A pinned index belongs to the old symbol / series — drop it on reload.
-  createEffect(() => {
+  createTrackedEffect(() => {
     void store.symbol;
     void store.interval;
     void store.chartDataGen;
@@ -160,7 +153,7 @@ export const DataViewPanel: Component = () : JSX.Element => {
     setLastSeenIndex(null);
   });
   // Bars can shrink (reload / window reset); clamp a stale pin away.
-  createEffect(() => {
+  createTrackedEffect(() => {
     const len = barPlane.length;
     const pin = pinnedIndex();
     if (pin != null && pin >= len) setPinnedIndex(null);
@@ -384,11 +377,10 @@ export const DataViewPanel: Component = () : JSX.Element => {
               </button>
               <button
                 type="button"
-                class="ax-dataview-icon"
-                classList={{ 'is-on': isPinned() }}
+                class={["ax-dataview-icon", { 'is-on': isPinned() }]}
                 title={isPinned() ? 'Unpin — follow the crosshair' : 'Pin this bar'}
                 aria-label={isPinned() ? 'Unpin bar' : 'Pin bar'}
-                aria-pressed={isPinned()}
+                aria-pressed={(isPinned()) ? 'true' : 'false'}
                 data-testid="axis-dataview-pin"
                 onClick={togglePin}
               >
@@ -509,7 +501,7 @@ export const DataViewPanel: Component = () : JSX.Element => {
                           <button
                             type="button"
                             class="ax-dataview-section-head"
-                            aria-expanded={!isCollapsed(g.id)}
+                            aria-expanded={(!isCollapsed(g.id)) ? 'true' : 'false'}
                             title={isCollapsed(g.id) ? `Expand ${g.label}` : `Collapse ${g.label}`}
                             onClick={() => toggleGroup(g.id)}
                           >
@@ -593,20 +585,18 @@ const DvRow: Component<{
       <span class="ax-dataview-label-text">{props.row.label}</span>
     </span>
     <span
-      class="ax-dataview-value"
-      classList={{
+      class={["ax-dataview-value", {
         'is-up': props.row.tone === 'up',
         'is-down': props.row.tone === 'down',
         'is-flat': props.row.tone === 'flat',
-      }}
+      }]}
       title={props.row.value}
     >
       {props.row.value}
     </span>
     <button
       type="button"
-      class="ax-dataview-copy"
-      classList={{ 'is-copied': props.copied }}
+      class={["ax-dataview-copy", { 'is-copied': props.copied }]}
       title={`Copy ${props.row.label}`}
       aria-label={`Copy ${props.row.label}`}
       onClick={props.onCopy}

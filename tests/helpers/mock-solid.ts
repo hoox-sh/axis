@@ -4,39 +4,37 @@
  */
 
 /**
- * Bun test preload — give Bun's JSX transform a real runtime to import.
+ * Bun test preload — give Bun's JSX transform a real DOM runtime to import.
  *
- * The app compiles JSX through `vite-plugin-solid` (babel), which emits
- * `_$createComponent` calls and never touches the automatic runtime. Bun, with
- * no babel step, falls back to the automatic runtime and imports `jsxDEV` from
- * `solid-js/jsx-dev-runtime` — an export map that resolves to `dist/solid.js`,
- * which has no `jsxDEV`. Every test whose import graph reached a `.tsx` failed
- * with:
+ * Bun has no babel step, so JSX falls back to the automatic runtime and imports
+ * `@solidjs/web/jsx-dev-runtime`. In Solid 2.x that specifier maps to the DOM
+ * build, which is compiler-only and has no `jsxDEV`; the hyperscript package
+ * ships a real automatic runtime. Register that alias before any other module
+ * loads, because Bun caches the DOM build on first import.
  *
- *   SyntaxError: Export named 'jsxDEV' not found in
- *     node_modules/solid-js/dist/solid.js
- *
- * `solid-js/h/jsx-dev-runtime` is the hyperscript runtime that actually
- * implements `jsxDEV` (Fragment, jsx, jsxDEV, jsxs), so alias the two automatic
- * runtime specifiers onto it before any module loads.
- *
- * Hyperscript's `insert` comes from `solid-js/web`. Bun resolves that specifier
- * to the server build, whose `insert` throws "Client-only API". Alias the
- * client build first so a test can mount JSX. `solid-js` itself stays on the
- * server build (inert effects) so the rest of the suite does not start
- * subscribing.
+ * The bare `@solidjs/web` specifier resolves through Bun's `node` condition to
+ * the server build, whose `render` throws "Client-only API". Alias the client
+ * dev build so a test can mount JSX. `solid-js` itself stays on the server
+ * build (inert effects) so the rest of the suite does not start subscribing;
+ * tests that need a live graph opt in through `mock-solid-client`.
  */
 
 import { mock } from 'bun:test';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const web = await import('solid-js/web/dist/dev.js');
-mock.module('solid-js/web', () => web);
+const require = createRequire(import.meta.url);
+const pkgRoot = dirname(require.resolve('@solidjs/web/package.json'));
+const webDevPath = join(pkgRoot, 'dist/web.dev.js');
 
-const h = await import('solid-js/h/jsx-dev-runtime').catch(() => null);
-
-if (h) {
-  const exports = h as unknown as Record<string, unknown>;
-  for (const specifier of ['solid-js/jsx-dev-runtime', 'solid-js/jsx-runtime']) {
-    mock.module(specifier, () => exports);
-  }
+// Register the JSX runtime alias first — importing the DOM build below would
+// otherwise cache it and make the mock a no-op.
+const h = await import('@solidjs/h/jsx-dev-runtime');
+const hExports = h as unknown as Record<string, unknown>;
+for (const specifier of ['@solidjs/web/jsx-dev-runtime', '@solidjs/web/jsx-runtime']) {
+  mock.module(specifier, () => hExports);
 }
+
+const web = await import(pathToFileURL(webDevPath).href);
+mock.module('@solidjs/web', () => web);

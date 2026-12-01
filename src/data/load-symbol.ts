@@ -50,7 +50,7 @@ import {
   setTelemetryPlane,
   setTelemetryState,
 } from '../store';
-import { batch } from 'solid-js';
+
 import { getManager, setDataToChart } from '../chart/manager-access';
 import {
   _resetChartReadinessForTests,
@@ -355,14 +355,14 @@ async function tryLoadViaFeed(args: {
       }
       const view = sliceToChartWindow(snapshotBars);
       resetCommitStore();
-      batch(() => {
+      (() => {
         setStore('bars', view);
         setBarPlaneSnapshot(view, { symbol: sym, interval: iv, exchange });
         setStore('symbol', sym);
         setStore('interval', iv);
         setStore('exchange', exchange);
         setStore('chartDataGen', (g) => (typeof g === 'number' ? g + 1 : 1));
-      });
+      })();
       persist();
       setTelemetryState('source', 'open', {
         latencyMs: Math.round(performance.now() - t0),

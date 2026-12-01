@@ -27,7 +27,7 @@
  * `translateX(-50%)`, so one period is exactly one half. Spacing lives on the
  * set (not a flex `gap`) — a gap would make the half a gap-width short and the
  * band would visibly skip every cycle. The clone half is `aria-hidden` and
- * `tabIndex={-1}` so assistive tech does not hear every symbol twice and
+ * `tabindex={-1}` so assistive tech does not hear every symbol twice and
  * keyboard users do not tab through invisible duplicates.
  *
  * Also: pause/play toggle, click-to-pin items (pin = keep the symbol at full
@@ -39,15 +39,7 @@
  * @module ui/extras/PriceTicker
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, onCleanup, createTrackedEffect } from 'solid-js';
 import { persist, setStore, store, TICKER_OFFSET_Y_MAX } from '../../store';
 import {
   startWatchlistQuotes,
@@ -70,18 +62,17 @@ const TickerItem: Component<{
 }> = (props) => (
   <button
     type="button"
-    class="axis-extra-tick"
-    classList={{
+    class={["axis-extra-tick", {
       'is-up': props.row.up,
       'is-down': !props.row.up,
       'is-pending': !props.row.hasPrice,
       'is-pinned': props.pinned,
-    }}
+    }]}
     onClick={() => props.onPin(props.row.symbol)}
     // The clone half is `aria-hidden`; without this, keyboard users tab
     // through N buttons the screen reader never announced.
-    tabIndex={props.clone ? -1 : undefined}
-    aria-pressed={props.pinned}
+    tabindex={props.clone ? -1 : undefined}
+    aria-pressed={(props.pinned) ? 'true' : 'false'}
     title={props.pinned ? `Unpin ${props.row.symbol}` : `Pin ${props.row.symbol}`}
   >
     <span class="axis-extra-tick-sym">{props.row.symbol}</span>
@@ -169,7 +160,7 @@ export const PriceTicker: Component = (): JSX.Element => {
 
   // Single effect owns the lifecycle (runs on mount too) — a separate
   // onMount start would open a second mux on every mount.
-  createEffect(() => {
+  createTrackedEffect(() => {
     // Restart when symbols / source change (runs once on mount too).
     void store.extras.ticker.symbols.join(',');
     void store.source;
@@ -262,8 +253,7 @@ export const PriceTicker: Component = (): JSX.Element => {
   return (
     <div
       ref={bandEl}
-      class="axis-extra-ticker"
-      classList={{ 'is-paused': paused(), 'is-dragging': dragging() }}
+      class={["axis-extra-ticker", { 'is-paused': paused(), 'is-dragging': dragging() }]}
       data-testid="axis-extra-ticker"
       data-ticker-dir={store.extras.ticker.direction}
       style={cssVars()}
@@ -277,7 +267,7 @@ export const PriceTicker: Component = (): JSX.Element => {
         onClick={() => setPaused((p) => !p)}
         title={paused() ? 'Resume marquee' : 'Pause marquee'}
         aria-label={paused() ? 'Resume marquee' : 'Pause marquee'}
-        aria-pressed={paused()}
+        aria-pressed={(paused()) ? 'true' : 'false'}
       >
         {paused() ? '▶' : '⏸'}
       </button>

@@ -7,7 +7,7 @@ tags: [code, onchain]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-02T12:33:01Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/onchain"
@@ -38,7 +38,7 @@ okf_lock: generated
 
 # Packages
 
-`solid-js/store`
+`solid-js`
 
 # Depends on
 

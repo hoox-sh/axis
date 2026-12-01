@@ -11,7 +11,7 @@
 
 import './setup';
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import { reconcile } from 'solid-js/store';
+import { reconcile } from 'solid-js';
 import { registry } from '../src/plugins/registry';
 import { ensureBuiltins, _resetBootstrapFlag } from '../src/plugins/bootstrap';
 import { _resetStorageRegistrationFlag } from '../src/storage/catalog';

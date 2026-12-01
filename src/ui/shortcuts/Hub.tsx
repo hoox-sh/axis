@@ -27,10 +27,11 @@
  * effect.
  */
 
-import { type Component, createMemo, onCleanup, onMount } from 'solid-js';
+import { type Component, createMemo, onSettled } from 'solid-js';
 import { buildDispatchTable, dispatchShortcut } from './runtime';
 import { ShortcutsModal } from './ShortcutsModal';
 import './actions';
+import { cleanupCollector } from '../../store/cleanup-collector';
 
 export {
   registerShortcut,
@@ -48,12 +49,14 @@ export {
 export const ShortcutHub: Component<{ children?: JSX.Element }> = (props): JSX.Element => {
   const table = createMemo(buildDispatchTable);
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const onKey = (e: KeyboardEvent) => {
       dispatchShortcut(table(), e);
     };
     window.addEventListener('keydown', onKey, true);
-    onCleanup(() => window.removeEventListener('keydown', onKey, true));
+    cleanups.add(() => window.removeEventListener('keydown', onKey, true));
+    return () => cleanups.dispose();
   });
 
   return (

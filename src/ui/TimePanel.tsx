@@ -94,11 +94,10 @@ export const TimePanel: Component = () : JSX.Element => {
             <span class="ax-time-pct">{pct()}%</span>
           </div>
           <div
-            class="ax-time-progress"
-            classList={{
+            class={["ax-time-progress", {
               'is-soon': countdownTone() === 'is-soon',
               'is-imminent': countdownTone() === 'is-imminent',
-            }}
+            }]}
             role="progressbar"
             aria-label="Candle progress"
             aria-valuenow={pct()}

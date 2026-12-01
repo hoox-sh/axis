@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "src/stories"
-description: "Button designs showcase — three candidate app-button languages plus non-rectangular forms (pill / orb / cut / tab) and segmented groups."
+description: "Empty store state — scanline capsules render dashes/offline until a session seeds symbols, engine status, and connection health."
 resource: "src/stories"
 tags: [code, stories]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-16T00:56:11Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/stories"
@@ -23,12 +23,13 @@ okf_lock: generated
 * `ButtonDesigns.stories.tsx` — InContext, Matrix, Shapes, Showcase, SpecSheet
 * `ContextMenu.stories.tsx` — ChartMenu
 * `DrawTools.stories.tsx` — RailButtons, States
-* `ErrorFallback.stories.tsx` — Inline, Page
+* `ErrorFallback.stories.tsx` — Desk, Inline, Narrow, Page
 * `Icons.stories.tsx` — Gallery, Sizes
-* `Microfeedback.stories.tsx` — Concept, Contract, Playground
+* `McpChip.stories.tsx` — Connect, Connecting, ErrorState, Open
+* `Microfeedback.stories.tsx` — Concept, Contract, Playground, SharedMotion
 * `PluginBadges.stories.tsx` — BuiltIn, Compact
 * `ResizeHandle.stories.tsx` — GrowDown, GrowRight
-* `StatusBar.stories.tsx` — EmptyState
+* `StatusBar.stories.tsx` — EmptyState, TelemetryExpanded
 * `StudioButton.stories.tsx` — Danger, Disabled, Ghost, Primary
 * `StudioDisplay.stories.tsx` — Card, Chips, Empty, Stats, Statuses
 * `StudioField.stories.tsx` — Color, Hint, Input, Invalid, Select, SwitchGrid, Toggle

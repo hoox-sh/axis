@@ -7,7 +7,7 @@ tags: [chart, code, drawings, toolbar]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-02T12:29:54Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/chart/drawings/toolbar"
@@ -26,9 +26,13 @@ okf_lock: generated
 * `tool-flyout.tsx` — ToolFlyout
 * `use-toolbar-drag.ts` — ToolbarDragCallbacks, createToolbarDrag, nudgeDelta
 
+# Other files
+
+* `density.css`
+
 # Packages
 
-`solid-js`
+`@solidjs/web`, `solid-js`
 
 # Depends on
 

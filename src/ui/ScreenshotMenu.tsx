@@ -93,7 +93,7 @@ export const ScreenshotMenu: Component = (): JSX.Element => {
         title="Screenshot — capture chart panes"
         aria-label="Screenshot"
         aria-haspopup="dialog"
-        aria-expanded={open()}
+        aria-expanded={(open()) ? 'true' : 'false'}
         data-testid="axis-btn-screenshot"
         disabled={busy()}
         onClick={() => {

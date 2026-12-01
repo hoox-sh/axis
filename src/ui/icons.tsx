@@ -26,7 +26,9 @@
  * @module ui/icons
  */
 
-import type { Component, JSX } from 'solid-js';
+import { type Component } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 import {
   Activity,
   AlertCircle,

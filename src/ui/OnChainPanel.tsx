@@ -30,15 +30,7 @@
  * beyond calling existing load + attach helpers.
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, onCleanup, createTrackedEffect } from 'solid-js';
 import {
   isPanelOpen,
   persist,
@@ -205,7 +197,7 @@ export const OnChainPanel: Component = (): JSX.Element => {
   const [mode, setMode] = createSignal<PanelMode>('tvl');
 
   // Probe Worker on-chain proxy when the panel opens (non-blocking HUD plane).
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (isPanelOpen('onchain')) {
       void store.endpoint;
       kickOnchainHealthProbe();
@@ -472,9 +464,8 @@ export const OnChainPanel: Component = (): JSX.Element => {
     <button
       type="button"
       role="tab"
-      aria-selected={mode() === id}
-      class="ax-oc-tab"
-      classList={{ 'is-active': mode() === id }}
+      aria-selected={(mode() === id) ? 'true' : 'false'}
+      class={["ax-oc-tab", { 'is-active': mode() === id }]}
       onClick={() => setMode(id)}
       data-testid={`axis-onchain-mode-${id}`}
     >
@@ -498,8 +489,7 @@ export const OnChainPanel: Component = (): JSX.Element => {
               </span>
               <span class="ax-oc-spacer" />
               <span
-                class="ax-oc-path-chip"
-                classList={{ 'is-worker': llamaPath().via === 'worker' }}
+                class={["ax-oc-path-chip", { 'is-worker': llamaPath().via === 'worker' }]}
                 title={llamaPath().base}
               >
                 {llamaPath().via === 'worker' ? 'worker' : 'direct'}
@@ -748,8 +738,7 @@ export const OnChainPanel: Component = (): JSX.Element => {
                             .join(' · ')}
                         >
                           <label
-                            class="ax-oc-eye"
-                            classList={{ 'is-on': s.visible }}
+                            class={["ax-oc-eye", { 'is-on': s.visible }]}
                             title={s.visible ? 'Hide series' : 'Show series'}
                           >
                             <input
@@ -1207,8 +1196,7 @@ export const OnChainPanel: Component = (): JSX.Element => {
                             (ev.payload['pctChange'] as number) < 0);
                         return (
                           <div
-                            class="ax-oc-event"
-                            classList={{ 'is-drop': isDrop() }}
+                            class={["ax-oc-event", { 'is-drop': isDrop() }]}
                             data-testid={`axis-onchain-event-${ev.time}-${ev.type}`}
                           >
                             <div class="flex items-center justify-between gap-2">

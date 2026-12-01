@@ -28,15 +28,7 @@
  * @module indicators/IndicatorCard
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, createTrackedEffect } from 'solid-js';
 import type { Indicator } from '../store/types';
 import {
   setIndicatorColor,
@@ -103,7 +95,7 @@ const MetaBadge: Component<{
   testId?: string;
   class?: string;
   onClick?: () => void;
-  children: import('solid-js').JSX.Element;
+  children: import('@solidjs/web').JSX.Element;
 }> = (props) => {
   const cls = () =>
     `${badgeShell} ${props.class || 'text-text-dim'} ${
@@ -175,7 +167,7 @@ const DisplayTargetToggle: Component<{
 }> = (props) => (
   <button
     type="button"
-    aria-pressed={props.active}
+    aria-pressed={(props.active) ? 'true' : 'false'}
     class={`ax-scripts-hit flex w-full items-center gap-2 px-2 py-1 text-left text-[12px] ${
       props.active ? 'text-text' : 'text-text-faint'
     }`}
@@ -417,7 +409,7 @@ export const IndicatorCard: Component<Props> = (props): JSX.Element => {
   };
 
   // Color popover — dismiss on outside click (registered while open).
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (editingColor() == null) return;
     const dispose = dismissOnOutside({
       inside: () => [
@@ -428,7 +420,7 @@ export const IndicatorCard: Component<Props> = (props): JSX.Element => {
       ],
       onDismiss: () => setEditingColor(null),
     });
-    onCleanup(dispose);
+    return dispose;
   });
 
   // Line-type / display popovers — one at a time across all cards.
@@ -440,29 +432,28 @@ export const IndicatorCard: Component<Props> = (props): JSX.Element => {
     const cur = plotDisplayPopover();
     return cur != null && cur.id === props.indicator.id;
   };
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!styleOpen()) return;
     const dispose = dismissOnOutside({
       inside: () => [stylePopoverRef[0](), styleTriggerEl],
       onDismiss: () => setPlotStylePopover(null),
     });
-    onCleanup(dispose);
+    return dispose;
   });
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!displayOpen()) return;
     const dispose = dismissOnOutside({
       inside: () => [displayPopoverRef[0](), displayTriggerEl],
       onDismiss: () => setPlotDisplayPopover(null),
     });
-    onCleanup(dispose);
+    return dispose;
   });
 
   return (
     <div
-      class="ax-scripts-card"
-      classList={{ 'is-hidden': !props.indicator.visible }}
+      class={["ax-scripts-card", { 'is-hidden': !props.indicator.visible }]}
       data-testid="axis-indicator-card"
-      data-hidden={!props.indicator.visible || undefined}
+      data-hidden={!props.indicator.visible ? 'true' : undefined}
       data-script-kind={kind()}
     >
       <span class="ax-scripts-card-rail" aria-hidden="true" />
@@ -481,8 +472,7 @@ export const IndicatorCard: Component<Props> = (props): JSX.Element => {
         <div class="ax-scripts-card-actions">
           <button
             type="button"
-            class={iconBtn}
-            classList={{ 'is-off': !props.indicator.visible }}
+            class={[iconBtn, { 'is-off': !props.indicator.visible }]}
             onClick={toggle}
             title={
               props.indicator.visible
@@ -517,12 +507,11 @@ export const IndicatorCard: Component<Props> = (props): JSX.Element => {
           </button>
           <button
             type="button"
-            class={iconBtn}
-            classList={{ 'is-on': moreOpen() }}
+            class={[iconBtn, { 'is-on': moreOpen() }]}
             onClick={() => setMoreOpen((v) => !v)}
             title="More script actions"
             aria-label="More script actions"
-            aria-expanded={moreOpen()}
+            aria-expanded={(moreOpen()) ? 'true' : 'false'}
             data-testid="axis-indicator-more"
           >
             <Icons.menu size={12} />
@@ -635,7 +624,7 @@ export const IndicatorCard: Component<Props> = (props): JSX.Element => {
           <button
             type="button"
             class="ax-scripts-plots-head"
-            aria-expanded={plotsOpen()}
+            aria-expanded={(plotsOpen()) ? 'true' : 'false'}
             title={plotsOpen() ? 'Collapse plot controls' : 'Expand plot controls'}
             onClick={togglePlotsOpen}
             data-testid="axis-plots-toggle"

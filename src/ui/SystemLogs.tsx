@@ -27,15 +27,7 @@
  * @module ui/SystemLogs
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, onCleanup, createTrackedEffect } from 'solid-js';
 import { store, setStore, persist, clearLogs, isPanelOpen } from '../store';
 import type { LogEntry } from '../store/types';
 import { downloadAxisDebugLog, isAxisDebug, onAxisDebugChange } from '../debug';
@@ -105,7 +97,7 @@ export const SystemLogs: Component = (): JSX.Element => {
 
   const filtered = () => sourceFilter() !== 'all' || levelFilter() !== 'all';
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     void visible().length;
     if (isPanelOpen('logs') && expanded() && listRef) {
       listRef.scrollTop = listRef.scrollHeight;
@@ -172,7 +164,7 @@ export const SystemLogs: Component = (): JSX.Element => {
             class="sc-btn sc-btn-ghost px-1.5 py-0.5 text-[10px] inline-flex items-center gap-1"
             onClick={toggleExpand}
             title={expanded() ? 'Collapse system logs' : 'Expand system logs'}
-            aria-expanded={expanded()}
+            aria-expanded={(expanded()) ? 'true' : 'false'}
             data-testid="axis-systemlogs-expand"
           >
             <Icons.scrollText size={13} />

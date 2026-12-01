@@ -30,16 +30,7 @@
  * fields keep a local string draft so mid-edit re-renders do not reset focus.
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  untrack,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, onCleanup, untrack, createTrackedEffect } from 'solid-js';
 import {
   store,
   closeScriptSettings,
@@ -244,7 +235,7 @@ export const ScriptSettingsModal: Component = () : JSX.Element => {
   };
 
   // Seed only on open / target change (not on every store tick)
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!open()) {
       seededKey = '';
       return;
@@ -501,7 +492,7 @@ export const ScriptSettingsModal: Component = () : JSX.Element => {
               <button
                 type="button"
                 role="tab"
-                aria-selected={tab() === 'inputs'}
+                aria-selected={(tab() === 'inputs') ? 'true' : 'false'}
                 class={`sc-chip ${tab() === 'inputs' ? 'is-active' : ''}`}
                 onClick={() => setTab('inputs')}
                 data-testid="axis-script-settings-tab-inputs"
@@ -511,7 +502,7 @@ export const ScriptSettingsModal: Component = () : JSX.Element => {
               <button
                 type="button"
                 role="tab"
-                aria-selected={tab() === 'strategy'}
+                aria-selected={(tab() === 'strategy') ? 'true' : 'false'}
                 class={`sc-chip ${tab() === 'strategy' ? 'is-active' : ''}`}
                 onClick={() => setTab('strategy')}
                 data-testid="axis-script-settings-tab-strategy"
@@ -642,13 +633,13 @@ const GroupSection: Component<{
     <section
       class="ss-group"
       data-input-group={props.group}
-      data-collapsed={props.collapsed}
-      data-modified={changed() > 0}
+      data-collapsed={props.collapsed ? 'true' : undefined}
+      data-modified={changed() > 0 ? 'true' : undefined}
     >
       <button
         type="button"
         class="ss-group-head"
-        aria-expanded={!props.collapsed}
+        aria-expanded={(!props.collapsed) ? 'true' : 'false'}
         onClick={() => props.onToggle()}
         data-testid={`axis-script-settings-group-${props.group}`}
       >
@@ -770,7 +761,7 @@ const InputField: Component<{
   const [textFocused, setTextFocused] = createSignal(false);
 
   // When not focused, sync display from parent (reset / external update)
-  createEffect(() => {
+  createTrackedEffect(() => {
     void props.field.value;
     void props.field.default;
     if (!numFocused()) setNumDraft(null);
@@ -795,8 +786,8 @@ const InputField: Component<{
     <div
       class={`sc-field ${props.compact ? 'sc-field-inline' : ''} ${enabled() ? '' : 'is-disabled'}`}
       data-input-id={props.field.id}
-      data-inline={props.field.inline || undefined}
-      aria-disabled={!enabled() || undefined}
+      data-inline={props.field.inline ? 'true' : undefined}
+      aria-disabled={(!enabled() || undefined) ? 'true' : 'false'}
     >
       <Show when={showTitle() || tip()}>
         <div class="ss-field-row">
@@ -1007,7 +998,7 @@ const StrategyField: Component<{
   const [numFocused, setNumFocused] = createSignal(false);
   const [textFocused, setTextFocused] = createSignal(false);
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     void props.field.value;
     void props.field.default;
     if (!numFocused()) setNumDraft(null);

@@ -20,13 +20,13 @@
  */
 
 import './setup';
+import { flush } from 'solid-js';
 import { describe, expect, it, mock } from 'bun:test';
 import type { WorkersInventory, WorkersInventoryOptions } from '../src/ui/workers/inventory';
 import type { WorkerId, WorkerProbeResult } from '../src/workers';
 import type { StudioPageId } from '../src/ui/studio/types';
 
-const solid = await import('solid-js/dist/dev.js');
-mock.module('solid-js', () => solid);
+import './helpers/mock-solid-client';
 
 const { createRoot } = await import('solid-js');
 const { createWorkersInventory, visibleWorkers } = await import('../src/ui/workers/inventory');
@@ -110,6 +110,7 @@ describe('optional worker filter', () => {
       visibleWorkers(listWorkerCatalog(), false).map((w) => w.id),
     );
     inv.setShowOptional(true);
+    flush();
     expect(inv.visible().map((w) => w.id)).toEqual(listWorkerCatalog().map((w) => w.id));
     dispose();
   });
@@ -144,8 +145,10 @@ describe('mount and refresh probe one worker only', () => {
 
     await inv.start();
     inv.select('axis-worker');
+    flush();
     await inv.refresh();
     inv.select('pyodide');
+    flush();
     await inv.refresh();
 
     expect(calls).toEqual(['pyne-pro', 'axis-worker', 'pyodide']);
@@ -166,6 +169,7 @@ describe('mount and refresh probe one worker only', () => {
 
     await inv.start();
     inv.select('axis-worker');
+    flush();
     await inv.refreshOne('pyodide');
 
     expect(calls).toEqual(['pyne-pro', 'pyodide']);
@@ -213,10 +217,13 @@ describe('selection stays inside the visible list', () => {
 
     expect(inv.visible().map((w) => w.id)).not.toContain('pyne-agent');
     inv.setShowOptional(true);
+    flush();
     inv.select('pyne-agent');
+    flush();
     expect(inv.selected()?.id).toBe('pyne-agent');
 
     inv.setShowOptional(false);
+    flush();
     expect(inv.selectedId()).toBe(inv.visible()[0]?.id);
     expect(inv.visible().map((w) => w.id)).not.toContain('pyne-agent');
     dispose();
@@ -263,9 +270,12 @@ describe('read-only across every interaction', () => {
     await inv.refresh();
     for (const w of inv.visible()) inv.select(w.id);
     inv.setShowOptional(true);
+    flush();
     inv.select('pyne-agent');
+    flush();
     await inv.refresh();
     inv.setShowOptional(false);
+    flush();
     await inv.refreshOne('pyodide');
     inv.openPlugins();
 

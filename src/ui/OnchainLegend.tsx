@@ -71,11 +71,10 @@ export const OnchainLegend: Component = (): JSX.Element => {
               />
               <span class="min-w-0 truncate">{row.label}</span>
               <span
-                class="ml-auto shrink-0 pl-2 tabular-nums"
-                classList={{
+                class={["ml-auto shrink-0 pl-2 tabular-nums", {
                   'text-[var(--color-up)]': (row.value ?? 0) > 0,
                   'text-[var(--color-down)]': (row.value ?? 0) < 0,
-                }}
+                }]}
               >
                 {formatLegendUsd(row.value)}
               </span>

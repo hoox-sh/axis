@@ -25,7 +25,9 @@
  * `d` string. Unknown ids use a diamond. Does not select tools or paint.
  */
 
-import type { JSX } from 'solid-js';
+
+import type { JSX } from '@solidjs/web';
+
 
 const FALLBACK = 'M8 2.4 L13.4 8 L8 13.6 L2.6 8 Z';
 

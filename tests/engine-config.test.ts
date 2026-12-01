@@ -11,7 +11,7 @@
 import './setup';
 import { describe, expect, it, beforeEach } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { reconcile } from 'solid-js/store';
+import { reconcile } from 'solid-js';
 import { setStore, setActivePlugin, store } from '../src/store';
 import { pluginKey } from '../src/plugins/types';
 import {

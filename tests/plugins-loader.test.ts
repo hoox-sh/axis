@@ -30,7 +30,7 @@ import {
   restoreInstalledPlugins,
 } from '../src/plugins/loader';
 import { setStore, store } from '../src/store';
-import { reconcile } from 'solid-js/store';
+import { reconcile } from 'solid-js';
 
 /** Replace (not merge) the pluginsConfig bag — plain setStore merges. */
 function resetPluginsConfig(): void {

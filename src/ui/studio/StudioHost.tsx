@@ -8,7 +8,7 @@
  * @module ui/studio/StudioHost
  */
 
-import { Show, createEffect, createSignal } from 'solid-js';
+import { Show, createSignal, createTrackedEffect } from 'solid-js';
 import { AppPage } from './AppPage';
 import type { SettingsTabId, StudioPageId } from './types';
 import { RuntimePage } from '../runtime/RuntimePage';
@@ -39,7 +39,7 @@ export function StudioHost(props: {
   onApplied?: (planName: string) => void;
 }): JSX.Element {
   const [overrideTitle, setOverrideTitle] = createSignal<string | undefined>();
-  createEffect(() => {
+  createTrackedEffect(() => {
     void props.page;
     setOverrideTitle(undefined);
   });

@@ -33,7 +33,8 @@
  * @module data/data-source-manager
  */
 
-import { createStore, produce } from 'solid-js/store';
+import { createStore } from 'solid-js';
+import { legacyStoreSetter } from '../store/legacy-setter';
 import type { Bar } from '../store/types';
 import { chartWindowLimit, HISTORY_BARS_MAX, loadBars, store } from '../store';
 import { pluginKey } from '../plugins/types';
@@ -160,7 +161,8 @@ interface ManagerState {
   jobs: DataSourceJob[];
 }
 
-const [managerState, setManagerState] = createStore<ManagerState>({ jobs: [] });
+const [managerState, setManagerStateRaw] = createStore<ManagerState>({ jobs: [] });
+const setManagerState = legacyStoreSetter(setManagerStateRaw);
 
 /** Reactive job list for UI. */
 export function getDataSourceJobs(): DataSourceJob[] {
@@ -351,11 +353,11 @@ function syncJob(j: InternalJob): void {
   const pub = publicJob(j);
   setManagerState(
     'jobs',
-    produce((list) => {
+    (list) => {
       const i = list.findIndex((x) => x.id === j.id);
       if (i >= 0) list[i] = pub;
       else if (internals.has(j.id)) list.unshift(pub);
-    }),
+    },
   );
   if (isTerminalStatus(j.status)) pruneJobList();
 }
@@ -621,10 +623,10 @@ export function dismissJob(jobId: string): void {
   internals.delete(jobId);
   setManagerState(
     'jobs',
-    produce((list) => {
+    (list) => {
       const i = list.findIndex((x) => x.id === jobId);
       if (i >= 0) list.splice(i, 1);
-    }),
+    },
   );
 }
 

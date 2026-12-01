@@ -7,7 +7,7 @@ tags: [code]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-16T21:28:50Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src"
@@ -32,7 +32,7 @@ okf_lock: generated
 
 # Packages
 
-`solid-js`, `solid-js/web`
+`@solidjs/web`, `solid-js`
 
 # Depends on
 

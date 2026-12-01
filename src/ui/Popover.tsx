@@ -1,8 +1,10 @@
 // Copyright (c) 2026 HOOX · AXIS · hoox-sh (jango_blockchained)
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { type JSX, Show, createEffect, createSignal, onCleanup } from 'solid-js';
-import { Portal } from 'solid-js/web';
+import { Show, createSignal, createTrackedEffect } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
+import { Portal } from '@solidjs/web';
 import { dismissOnOutside } from './dismiss-on-outside';
 
 /**
@@ -118,7 +120,7 @@ function PopoverShell(props: PopoverProps) {
   // Place once mounted (the panel must exist to measure its height) and
   // re-place whenever the viewport moves. A rAF pass catches side=top after
   // the first layout so the panel sits fully above the status bar.
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!props.open) return;
     place();
     const raf = requestAnimationFrame(place);
@@ -129,12 +131,12 @@ function PopoverShell(props: PopoverProps) {
       inside: () => [props.anchor, panelEl],
       onDismiss: props.onClose,
     });
-    onCleanup(() => {
+    return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onReposition);
       window.removeEventListener('scroll', onReposition, true);
       disposeDismiss();
-    });
+    };
   });
 
   return (
@@ -146,7 +148,7 @@ function PopoverShell(props: PopoverProps) {
         style={{ top: `${pos().top}px`, left: `${pos().left}px` }}
         role={props.role ?? 'dialog'}
         aria-label={props.label}
-        aria-modal={props.role === 'menu' ? undefined : true}
+        aria-modal={props.role === 'menu' ? undefined : 'true'}
         data-testid={props.testId}
       >
         {props.children}

@@ -11,15 +11,7 @@
  * @module ui/studio/StudioJson
  */
 
-import {
-  For,
-  Show,
-  createContext,
-  createMemo,
-  createSignal,
-  useContext,
-  type Accessor,
-} from 'solid-js';
+import { For, Show, createContext, createMemo, createSignal, useContext, type Accessor } from 'solid-js';
 import { Icons } from '../icons';
 import { copyToClipboard } from '../clipboard';
 import { StudioInput } from './StudioField';
@@ -102,7 +94,7 @@ function JsonNode(props: { keyName: string | null; value: unknown; path: string 
             <button
               type="button"
               class={`ax-json-twist${open() ? ' is-open' : ''}`}
-              aria-expanded={open()}
+              aria-expanded={(open()) ? 'true' : 'false'}
               aria-label={open() ? 'Collapse' : 'Expand'}
               onClick={() => ctx.toggle(props.path)}
             >
@@ -220,7 +212,7 @@ export function StudioJson(props: { value: unknown; testId?: string }): JSX.Elem
           <button
             type="button"
             class="ax-chip"
-            aria-pressed={mode() === 'tree'}
+            aria-pressed={(mode() === 'tree') ? 'true' : 'false'}
             data-testid="axis-results-raw-tree"
             onClick={() => setMode('tree')}
           >
@@ -229,7 +221,7 @@ export function StudioJson(props: { value: unknown; testId?: string }): JSX.Elem
           <button
             type="button"
             class="ax-chip"
-            aria-pressed={mode() === 'source'}
+            aria-pressed={(mode() === 'source') ? 'true' : 'false'}
             data-testid="axis-results-raw-source"
             onClick={() => setMode('source')}
           >
@@ -283,7 +275,7 @@ export function StudioJson(props: { value: unknown; testId?: string }): JSX.Elem
           </pre>
         }
       >
-        <Ctx.Provider value={ctx}>
+        <Ctx value={ctx}>
           <div class="ax-json-tree" data-testid="axis-results-raw-view">
             <Show
               when={isContainer(props.value)}
@@ -294,7 +286,7 @@ export function StudioJson(props: { value: unknown; testId?: string }): JSX.Elem
               </For>
             </Show>
           </div>
-        </Ctx.Provider>
+        </Ctx>
       </Show>
     </div>
   );

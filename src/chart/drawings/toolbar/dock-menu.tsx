@@ -23,7 +23,7 @@
  * @module chart/drawings/toolbar/dock-menu
  */
 
-import type { Component } from 'solid-js';
+import { type Component } from 'solid-js';
 import type { ToolbarDock } from './chrome';
 
 /**
@@ -45,8 +45,8 @@ export const DockMenu: Component<{
     <button
       type="button"
       role="menuitemradio"
-      aria-checked={props.dock === 'left'}
-      classList={{ 'is-active': props.dock === 'left' }}
+      aria-checked={(props.dock === 'left') ? 'true' : 'false'}
+      class={{ 'is-active': props.dock === 'left' }}
       onClick={() => props.onDock('left')}
     >
       Dock left
@@ -54,8 +54,8 @@ export const DockMenu: Component<{
     <button
       type="button"
       role="menuitemradio"
-      aria-checked={props.dock === 'top'}
-      classList={{ 'is-active': props.dock === 'top' }}
+      aria-checked={(props.dock === 'top') ? 'true' : 'false'}
+      class={{ 'is-active': props.dock === 'top' }}
       onClick={() => props.onDock('top')}
     >
       Dock top
@@ -63,13 +63,13 @@ export const DockMenu: Component<{
     <button
       type="button"
       role="menuitemradio"
-      aria-checked={props.dock === 'float'}
-      classList={{ 'is-active': props.dock === 'float' }}
+      aria-checked={(props.dock === 'float') ? 'true' : 'false'}
+      class={{ 'is-active': props.dock === 'float' }}
       onClick={props.onFree}
     >
       Free position
     </button>
-    <label class="axis-draw-menu-check" classList={{ 'is-disabled': !!props.slideDisabled }}>
+    <label class={["axis-draw-menu-check", { 'is-disabled': !!props.slideDisabled }]}>
       <input
         type="checkbox"
         checked={props.slideChecked}

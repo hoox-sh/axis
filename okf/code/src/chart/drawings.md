@@ -7,7 +7,7 @@ tags: [chart, code, drawings]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-13T07:39:07Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/chart/drawings"
@@ -36,7 +36,7 @@ okf_lock: generated
 
 # Packages
 
-`lightweight-charts`, `solid-js`
+`@solidjs/web`, `lightweight-charts`
 
 # Depends on
 

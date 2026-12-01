@@ -46,9 +46,9 @@ describe('label preferences', () => {
     // This is what makes Settings → Chart labels apply live. Losing it would
     // re-introduce the "Save looks like a no-op" symptom.
     const src = read('src/chart/ChartScaleControls.tsx');
-    expect(src).toMatch(/createEffect\(\(\) => \{\s*const want = store\.priceScaleLabelsVisible/);
-    expect(src).toMatch(/createEffect\(\(\) => \{\s*const want = store\.lastValueLabelsVisible/);
-    expect(src).toMatch(/createEffect\(\(\) => \{\s*const want = store\.lastValueNamesVisible/);
+    expect(src).toMatch(/createTrackedEffect\(\(\) => \{\s*const want = store\.priceScaleLabelsVisible/);
+    expect(src).toMatch(/createTrackedEffect\(\(\) => \{\s*const want = store\.lastValueLabelsVisible/);
+    expect(src).toMatch(/createTrackedEffect\(\(\) => \{\s*const want = store\.lastValueNamesVisible/);
   });
 });
 

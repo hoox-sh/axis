@@ -90,10 +90,9 @@ export const DataSourceManagerPanel: Component = () : JSX.Element => {
               <span class="ax-dsm-spacer" />
               <button
                 type="button"
-                class="ax-dsm-new"
-                classList={{ 'is-on': formOpen() }}
+                class={["ax-dsm-new", { 'is-on': formOpen() }]}
                 title={formOpen() ? 'Close the new-job form' : 'Start a new backfill job'}
-                aria-expanded={formOpen()}
+                aria-expanded={(formOpen()) ? 'true' : 'false'}
                 data-testid="axis-datasource-new"
                 onClick={() => {
                   if (!formOpen()) setFormMsg('');

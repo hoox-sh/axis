@@ -14,8 +14,9 @@
  * @module ui/effects/manager
  */
 
-import { createSignal } from 'solid-js';
-import { createStore, produce, reconcile } from 'solid-js/store';
+import { createSignal, createStore, reconcile } from 'solid-js';
+
+import { legacyStoreSetter } from '../../store/legacy-setter';
 import { BUILTIN_EFFECTS } from './registry';
 import {
   clampEffectParam,
@@ -34,7 +35,8 @@ export const UI_EFFECTS_STORAGE_KEY = 'pynescript.axis.ui-effects.v1';
 const registry = new Map<string, EffectDef>();
 for (const def of BUILTIN_EFFECTS) registry.set(def.id, def);
 
-const [tunes, setTunes] = createStore<Record<string, EffectTune>>({});
+const [tunes, setTunesRaw] = createStore<Record<string, EffectTune>>({});
+const setTunes = legacyStoreSetter(setTunesRaw);
 const [reducedMotion, setReducedMotion] = createSignal(false);
 
 let installed = false;
@@ -128,12 +130,12 @@ export function setEffectEnabled(id: string, enabled: boolean): void {
   const def = registry.get(id);
   if (!def) return;
   setTunes(
-    produce((draft) => {
+    (draft) => {
       if (!draft[id]) draft[id] = {};
       if (enabled === def.enabled) delete draft[id].enabled;
       else draft[id].enabled = enabled;
       if (draft[id].enabled === undefined && !draft[id].params) delete draft[id];
-    }),
+    },
   );
   commit();
 }
@@ -153,7 +155,7 @@ export function setEffectParam(id: string, paramId: string, raw: number): void {
   if (!def || !spec || !Number.isFinite(raw)) return;
   const value = clampEffectParam(spec, raw);
   setTunes(
-    produce((draft) => {
+    (draft) => {
       const row = draft[id] ?? {};
       const params = { ...(row.params ?? {}) };
       if (value === spec.default) delete params[paramId];
@@ -163,7 +165,7 @@ export function setEffectParam(id: string, paramId: string, raw: number): void {
       else delete next.params;
       if (next.enabled === undefined && !next.params) delete draft[id];
       else draft[id] = next;
-    }),
+    },
   );
   commit();
 }
@@ -176,9 +178,9 @@ export function setEffectParam(id: string, paramId: string, raw: number): void {
 export function resetEffect(id: string): void {
   if (!registry.has(id)) return;
   setTunes(
-    produce((draft) => {
+    (draft) => {
       delete draft[id];
-    }),
+    },
   );
   commit();
 }

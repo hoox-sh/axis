@@ -36,8 +36,10 @@
  * @module engine/live-wire
  */
 
-import { unwrap } from 'solid-js/store';
+
 import type { RunResult } from '../plugins/types';
+import { snapshot } from 'solid-js';
+
 import { store } from '../store';
 import type { Bar } from '../store/types';
 import { intervalToSec } from '../data/bars-gaps';
@@ -352,7 +354,7 @@ function plainWireRecord(
   value: Record<string, unknown> | undefined,
 ): Record<string, unknown> | undefined {
   if (value == null) return undefined;
-  return unwrap(value) as Record<string, unknown>;
+  return snapshot(value) as Record<string, unknown>;
 }
 
 function toBars(raw: unknown): Bar[] {

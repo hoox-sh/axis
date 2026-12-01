@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "src/indicators"
-description: "src/indicators contains IndicatorCard.tsx, IndicatorPanel.tsx, apply-context.ts, and 17 more files."
+description: "src/indicators contains IndicatorCard.tsx, IndicatorPanel.tsx, apply-context.ts, and 18 more files."
 resource: "src/indicators"
 tags: [code, indicators]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-16T21:28:50Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/indicators"
@@ -20,7 +20,7 @@ okf_lock: generated
 
 * `IndicatorCard.tsx` — IndicatorCard
 * `IndicatorPanel.tsx` — IndicatorPanel
-* `apply-context.ts` — AlignedApplySeries, ResolvedRunContext, _resetNoEngineAxisWarnForTests, alignApplySeries, resolveRunContext
+* `apply-context.ts` — AlignedApplySeries, ResolvedRunContext, _resetNoEngineAxisWarnForTests, alignApplySeries, resolveRunContext, runHoleTimes
 * `apply-drawings.ts` — DrawingsApplyContext, appliedScriptStillOnChart, applyDrawings
 * `apply-live.ts` — ApplyLiveDeps, ApplyLiveOpts, LiveDataViewTipCache, LiveTipLastCells, MergeLivePlotSeriesInput, _clearLiveTipCachesForTests, applyPrecomputedChart, getLiveTipCacheGeneration, getLiveTipSeriesSnapshot, liveTipLastCells, mergeLivePlotSeriesForDataView
 * `apply-mutations.ts` — ChartMutationContext, PlotsAndMarkersInput, applyChartMutations, applyPlotsAndMarkers, applyShapeMarkers, buildShapeMarkers
@@ -29,11 +29,12 @@ okf_lock: generated
 * `apply-store.ts` — StoreUpdateContext, updateIndicatorStore
 * `apply-strategy.ts` — StrategyApplyContext, StrategyMarkerPlan, applyStrategyMarkers, buildStrategyMarkerPlan
 * `detach.ts` — detachIndicatorFromChart
-* `engine-hole-guard.ts` — ENGINE_HOLE_HOLD_MAX, ENGINE_HOLE_HOLD_MS, ENGINE_HOLE_WARN_MS, _resetEngineHoleGuardForTests, engineHoleTimes, holdForEngineHole, isEngineHoleHolding, noteEngineHole, warnEngineHole
+* `engine-hole-guard.ts` — ENGINE_HOLE_HOLD_MAX, ENGINE_HOLE_HOLD_MS, ENGINE_HOLE_WARN_MS, EngineHoleHoldContext, _resetEngineHoleGuardForTests, engineHoleIdentity, engineHoleIdentityFor, engineHoleTimes, holdForEngineHole, isEngineHoleHolding, markEngineHolePainted, noteEngineHole
+* `engine-hole-state.ts` — ENGINE_HOLE_HOLD_MAX, ENGINE_HOLE_HOLD_MS, ENGINE_HOLE_WARN_MS, EngineHoleIdentityInput, _resetEngineHoleGuardForTests, engineHoleIdentity, engineHoleOwner, engineHolePaintedIdentity, engineHoleTimes, isEngineHoleHolding, markEngineHolePainted, noteEngineHole
 * `plot-prefs.ts` — PANEL_DISPLAY_MASK, PLOT_LINE_STYLES, PLOT_LINE_STYLE_LABELS, PlotLineStyle, PlotPrefs, effectivePlotDisplay, effectivePlotLineStyle, effectivePlotWidth, formatPlotDisplay, formatPlotDisplayCompact, hasDisplayOverride, normalizePlotLineStyle
 * `reapply.ts` — REAPPLY_MAX_CONCURRENT, ReapplyChartScriptsOpts, _resetBatchRouteMemoForTests, _resetReapplyGuardForTests, listReapplicableScripts, reapplyChartScripts
 * `run-cache.ts` — buildRunCacheKey, fingerprintValue, getRunCache, hashString, resetRunCache, runCacheEnabled, setRunCache, setRunCacheOptions
-* `run-helpers.ts` — NormalizedRunResult, _resetRunEpochForTests, beginRunEpoch, claimRunStatus, coercePlotSample, coerceSeriesSample, currentRunEpoch, formatRunError, getRunStatusEpoch, isInteractiveRunInFlight, isRunEpochCurrent, lineDataHasSample
+* `run-helpers.ts` — NormalizedRunResult, _resetRunEpochForTests, beginRunEpoch, claimRunStatus, coercePlotSample, coerceSeriesSample, currentRunEpoch, extractEngineResultTimes, extractShippedEngineTimes, formatRunError, getRunStatusEpoch, isInteractiveRunInFlight
 * `run-target.ts` — EditorRunMode, countChartScriptsForEditor, editorHasChartInstance, extractScriptTitle, findChartScriptForEditor, normalizeScriptSource, pickPreferredScript, resolveScriptDisplayName, runFromEditor
 * `runner.ts` — NormalizedRunResult, RunOptions, RunResult, StrategyPropsPrecedenceOpts, _resetOhlcvTimesCacheForTests, _resetRunCacheForTests, _resetRunEpochForTests, alignSeriesMapToTimes, alignSeriesToTimes, applyRollingWindow, beginRunEpoch, claimRunStatus
 * `script-meta.ts` — EngineFamily, LastRunStatus, LiveRerunOn, ScriptKind, activeChartContext, cycleLiveRerunOn, detectDeclaredOverlay, detectPineVersion, detectScriptKind, engineFamily, engineFamilyLabel, formatScriptUpdatedAt
@@ -45,7 +46,7 @@ okf_lock: generated
 
 # Packages
 
-`solid-js`
+`@solidjs/web`, `solid-js`
 
 # Depends on
 
@@ -86,6 +87,7 @@ okf_lock: generated
 * [src/ui/mobile](/code/src/ui/mobile.md)
 * [src/ui/results](/code/src/ui/results.md)
 * [src/ui/runtime](/code/src/ui/runtime.md)
+* [src/ui/status](/code/src/ui/status.md)
 * [tests](/code/tests.md)
 * [tests/chart](/code/tests/chart.md)
 * [tests/engine](/code/tests/engine.md)

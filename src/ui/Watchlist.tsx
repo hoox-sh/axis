@@ -56,20 +56,10 @@
  * Independent of chart kline streams — see `src/data/watchlist-live.ts`.
  */
 
-import {
-  type Component,
-  For,
-  createSignal,
-  createEffect,
-  createMemo,
-  onCleanup,
-  onMount,
-  Show,
-  untrack,
-} from 'solid-js';
+import { type Component, For, createSignal, createMemo, Show, untrack, createTrackedEffect, onSettled } from 'solid-js';
 import { effectEnabled, effectMs, prefersReducedMotion, setEffectEnabled } from './effects';
 import { noteSparkPrice, seedSpark, sparkPath } from './watchlist-spark';
-import { Portal } from 'solid-js/web';
+import { Portal } from '@solidjs/web';
 import {
   store,
   setStore,
@@ -113,6 +103,7 @@ import { bigPriceSizeClass, formatCompactVolume, rangePercent } from './watchlis
 import { FloatableShell } from './panels/FloatableShell';
 import { announce } from './sr-announce';
 import { confirmDestructive } from './confirm-destructive';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 /** Dockable multi-symbol quote list with WS/REST lifecycle (see module docs). */
 type PriceAlertKind = Extract<AlertKind, 'price_cross' | 'price_above' | 'price_below'>;
@@ -205,22 +196,24 @@ const WatchlistRow: Component<{
   const [flash, setFlash] = createSignal<'up' | 'down' | ''>('');
   const [spark, setSpark] = createSignal<number[]>([]);
   let lastPrice: number | undefined;
-  createEffect(() => {
+  createTrackedEffect(() => {
     const p = props.tick?.price;
     const ms = effectMs('watchlist.tick');
     if (p == null || !Number.isFinite(p)) return;
     seedSpark(props.sym, prevPrice(), p);
     const next = noteSparkPrice(props.sym, p);
     setSpark((prev) => (sameSpark(prev, next) ? prev : next));
+    let timer: number | undefined;
     if (lastPrice != null && p !== lastPrice && ms > 0) {
       setFlash(p > lastPrice ? 'up' : 'down');
-      const id = window.setTimeout(() => setFlash(''), ms);
-      onCleanup(() => {
-        window.clearTimeout(id);
-        setFlash('');
-      });
+      timer = window.setTimeout(() => setFlash(''), ms);
     }
     lastPrice = p;
+    return () => {
+      if (timer == null) return;
+      window.clearTimeout(timer);
+      setFlash('');
+    };
   });
   /** Reference price: previous daily close when known, else the 24h open. */
   const prevPrice = () => {
@@ -281,7 +274,7 @@ const WatchlistRow: Component<{
             props.expanded ? `Compact view for ${props.sym}` : `Big price view for ${props.sym}`
           }
           aria-label={`Big price view for ${props.sym}`}
-          aria-pressed={props.expanded}
+          aria-pressed={(props.expanded) ? 'true' : 'false'}
           data-testid={`axis-watchlist-expand-${props.sym}`}
           onClick={(e) => {
             e.stopPropagation();
@@ -299,7 +292,7 @@ const WatchlistRow: Component<{
           }`}
           title={`Actions for ${props.sym}`}
           aria-label={`Actions for ${props.sym}`}
-          aria-expanded={!!props.moreOpen}
+          aria-expanded={(!!props.moreOpen) ? 'true' : 'false'}
           data-testid={`axis-watchlist-more-${props.sym}`}
           onClick={(e) => {
             e.stopPropagation();
@@ -336,11 +329,10 @@ const WatchlistRow: Component<{
     const change = ch();
     return (
       <svg
-        class="axis-wl-spark"
-        classList={{
+        class={["axis-wl-spark", {
           'is-up': change != null && change >= 0,
           'is-down': change != null && change < 0,
-        }}
+        }]}
         viewBox={`0 0 ${width} ${height}`}
         width={width}
         height={height}
@@ -354,16 +346,16 @@ const WatchlistRow: Component<{
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: row contains nested buttons; wrapping in <button> would be invalid HTML
+    // biome-ignore lint/a11y/useFocusableInteractive: Solid 2 spells the native attribute `tabindex`
     <div
-      class={`axis-wl-row group ${props.cols} cursor-pointer text-[12px] border-b border-border relative`}
-      classList={{
+      class={[`axis-wl-row group ${props.cols} cursor-pointer text-[12px] border-b border-border relative`, {
         'is-active': props.active,
         'is-expanded': props.expanded,
         'is-flash-up': flash() === 'up',
         'is-flash-down': flash() === 'down',
-      }}
+      }]}
       role="button"
-      tabIndex={0}
+      tabindex={0}
       onClick={() => props.onSelect(props.sym)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -581,7 +573,8 @@ export const Watchlist: Component = (): JSX.Element => {
     }
   };
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     // Day rollover, source switch, or late symbol additions. Cheap: two compares.
     const iv = window.setInterval(() => {
       if (!panelOpen()) return;
@@ -594,17 +587,18 @@ export const Watchlist: Component = (): JSX.Element => {
       if (panelOpen() && dailyCloseDayKey() !== dailyDay()) void loadDailyCloses();
     };
     window.addEventListener('focus', onFocus);
-    onCleanup(() => {
+    cleanups.add(() => {
       dailyDisposed = true;
       clearInterval(iv);
       window.removeEventListener('focus', onFocus);
     });
+    return () => cleanups.dispose();
   });
 
   // Seed on open, and re-seed when the list or source changes while open.
   // `untrack` keeps the day/source signals the loader *reads* from becoming
   // effect dependencies — otherwise a rollover would re-run and fetch twice.
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!panelOpen()) return;
     void store.watchlist.symbols.length;
     void dailyCloseSourceKey(store.source);
@@ -696,9 +690,11 @@ export const Watchlist: Component = (): JSX.Element => {
     return listAlerts().filter((a) => a.enabled && a.symbol.toUpperCase() === key).length;
   });
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const unsub = subscribeAlerts(() => setAlertsTick((n) => n + 1));
-    onCleanup(unsub);
+    cleanups.add(unsub);
+    return () => cleanups.dispose();
   });
 
   type QuotePartial = {
@@ -749,7 +745,7 @@ export const Watchlist: Component = (): JSX.Element => {
   };
 
   // Live quotes only while panel is open — WS-first, REST seed + fallback
-  createEffect(() => {
+  createTrackedEffect(() => {
     const open = panelOpen();
     const symbols = store.watchlist.symbols.slice();
     const source = store.source;
@@ -873,7 +869,7 @@ export const Watchlist: Component = (): JSX.Element => {
       stopMux = handle.stop;
     });
 
-    onCleanup(() => {
+    return () => {
       cancelled = true;
       pendingQuotes.clear();
       if (quoteRaf && typeof cancelAnimationFrame === 'function') {
@@ -883,7 +879,7 @@ export const Watchlist: Component = (): JSX.Element => {
       stopMux?.();
       clearRest();
       setQuoteMode('off');
-    });
+    };
   });
 
   /** Select symbol as chart focus and load its history for the active source. */
@@ -1103,18 +1099,18 @@ export const Watchlist: Component = (): JSX.Element => {
     if (!wasOpen) emitWatchlistAlert(true);
   };
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const open = panelOpen();
     if (!open) closeAlert();
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const sym = alertSym();
     if (!sym) return;
     if (!store.watchlist.symbols.includes(sym)) closeAlert();
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!alertSym()) return;
     const onReposition = () => placeAlertPop();
     const disposeDismiss = dismissOnOutside({
@@ -1123,11 +1119,11 @@ export const Watchlist: Component = (): JSX.Element => {
     });
     window.addEventListener('resize', onReposition);
     window.addEventListener('scroll', onReposition, true);
-    onCleanup(() => {
+    return () => {
       disposeDismiss();
       window.removeEventListener('resize', onReposition);
       window.removeEventListener('scroll', onReposition, true);
-    });
+    };
   });
 
   const commitAlert = () => {
@@ -1191,8 +1187,7 @@ export const Watchlist: Component = (): JSX.Element => {
     const menuKey = `list:${list.id}`;
     return (
       <div
-        class="axis-wl-list"
-        classList={{ 'is-on': isActive() }}
+        class={["axis-wl-list", { 'is-on': isActive() }]}
         data-testid={`axis-watchlist-list-row-${list.id}`}
       >
         <Show when={!isRenaming('list', list.id)} fallback={managerRenameInput('list')}>
@@ -1209,11 +1204,10 @@ export const Watchlist: Component = (): JSX.Element => {
         </Show>
         <button
           type="button"
-          class="axis-wl-icon-btn"
-          classList={{ 'is-on': managerMenu() === menuKey }}
+          class={["axis-wl-icon-btn", { 'is-on': managerMenu() === menuKey }]}
           title={`Actions for ${list.name}`}
           aria-label={`Actions for ${list.name}`}
-          aria-expanded={managerMenu() === menuKey}
+          aria-expanded={(managerMenu() === menuKey) ? 'true' : 'false'}
           onClick={() => toggleManagerMenu(menuKey)}
         >
           <Icons.menu size={11} />
@@ -1360,10 +1354,9 @@ export const Watchlist: Component = (): JSX.Element => {
           >
             <button
               type="button"
-              class="axis-wl-current"
-              classList={{ 'is-open': managerOpen() }}
+              class={["axis-wl-current", { 'is-open': managerOpen() }]}
               title="Manage watchlists"
-              aria-expanded={managerOpen()}
+              aria-expanded={(managerOpen()) ? 'true' : 'false'}
               aria-haspopup="true"
               data-testid="axis-watchlist-list"
               onClick={() => setManagerOpen((v) => !v)}
@@ -1395,12 +1388,11 @@ export const Watchlist: Component = (): JSX.Element => {
           </button>
           <button
             type="button"
-            class="sc-btn sc-btn-ghost px-1"
-            classList={{
+            class={["sc-btn sc-btn-ghost px-1", {
               'text-accent': effectEnabled('watchlist.tick'),
               'text-text-faint': !effectEnabled('watchlist.tick'),
-            }}
-            aria-pressed={effectEnabled('watchlist.tick')}
+            }]}
+            aria-pressed={(effectEnabled('watchlist.tick')) ? 'true' : 'false'}
             title={
               prefersReducedMotion()
                 ? 'Tick flash stays off while reduced motion is on'
@@ -1496,7 +1488,7 @@ export const Watchlist: Component = (): JSX.Element => {
                   const menuKey = `folder:${folder.id}`;
                   return (
                     <div class="axis-wl-folder" data-testid={`axis-watchlist-folder-${folder.id}`}>
-                      <div class="axis-wl-folder-row" classList={{ 'is-open': !folder.collapsed }}>
+                      <div class={["axis-wl-folder-row", { 'is-open': !folder.collapsed }]}>
                         <button
                           type="button"
                           class="axis-wl-folder-toggle"
@@ -1504,7 +1496,7 @@ export const Watchlist: Component = (): JSX.Element => {
                           aria-label={
                             folder.collapsed ? `Expand ${folder.name}` : `Collapse ${folder.name}`
                           }
-                          aria-expanded={!folder.collapsed}
+                          aria-expanded={(!folder.collapsed) ? 'true' : 'false'}
                           onClick={() => setWatchlistFolderCollapsed(folder.id, !folder.collapsed)}
                         >
                           <Icons.chevronDown
@@ -1531,11 +1523,10 @@ export const Watchlist: Component = (): JSX.Element => {
                         </button>
                         <button
                           type="button"
-                          class="axis-wl-icon-btn"
-                          classList={{ 'is-on': managerMenu() === menuKey }}
+                          class={["axis-wl-icon-btn", { 'is-on': managerMenu() === menuKey }]}
                           title={`Actions for ${folder.name}`}
                           aria-label={`Actions for ${folder.name}`}
-                          aria-expanded={managerMenu() === menuKey}
+                          aria-expanded={(managerMenu() === menuKey) ? 'true' : 'false'}
                           onClick={() => toggleManagerMenu(menuKey)}
                         >
                           <Icons.menu size={11} />
@@ -1817,7 +1808,7 @@ export const Watchlist: Component = (): JSX.Element => {
                       class={`sc-btn sc-btn-ghost text-[10px] px-1.5 h-6 min-h-6 ${
                         alertKind() === opt.id ? 'is-active' : ''
                       }`}
-                      aria-pressed={alertKind() === opt.id}
+                      aria-pressed={(alertKind() === opt.id) ? 'true' : 'false'}
                       title={
                         opt.id === 'price_cross'
                           ? 'Fires when price crosses the level in either direction'
@@ -1849,7 +1840,7 @@ export const Watchlist: Component = (): JSX.Element => {
               </div>
               <input
                 class="sc-input w-full h-7 min-h-7 text-[11px] font-mono mb-1"
-                inputMode="decimal"
+                inputmode="decimal"
                 placeholder={
                   alertLastPrice() != null ? `Price (last ${fmtPrice(alertLastPrice())})` : 'Price'
                 }

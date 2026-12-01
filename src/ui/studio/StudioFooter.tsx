@@ -8,8 +8,10 @@
  * @module ui/studio/StudioFooter
  */
 
-import type { JSX } from 'solid-js';
 import { Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
+
 
 /**
  * Sticky page footer with status copy on the left and actions on the right.

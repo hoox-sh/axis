@@ -14,7 +14,7 @@
  * @module ui/debug/DebugPage
  */
 
-import { For, Show, createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
+import { For, Show, createMemo, createSignal, onCleanup, createTrackedEffect } from 'solid-js';
 import {
   axisDebugLogStats,
   axisDebugSource,
@@ -163,11 +163,11 @@ export function DebugPage(_props: { onClose?: () => void }): JSX.Element {
 
   // Poll the ring while the page is open. Pause freezes the view without
   // stopping the writer (chart/engine keep appending).
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (paused()) return;
     refresh();
     const id = setInterval(refresh, REFRESH_MS);
-    onCleanup(() => clearInterval(id));
+    return () => clearInterval(id);
   });
 
   const unsub = onAxisDebugChange((on, next) => {
@@ -204,7 +204,7 @@ export function DebugPage(_props: { onClose?: () => void }): JSX.Element {
   });
 
   // Follow the tail unless the user is reading history.
-  createEffect(() => {
+  createTrackedEffect(() => {
     const count = shownRows().length;
     if (!follow() || !listRef) return;
     void count;

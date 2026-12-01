@@ -32,18 +32,11 @@
  * {@link installPanelWindowBridge} listens for companion-window reattach messages.
  */
 
-import {
-  type Component,
-  For,
-  type JSX,
-  Show,
-  createEffect,
-  createSignal,
-  onCleanup,
-  onMount,
-} from 'solid-js';
-import type { Accessor } from 'solid-js';
-import { Portal } from 'solid-js/web';
+import { type Component, For, Show, createEffect, createSignal, createTrackedEffect, type Accessor, onSettled } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
+
+import { Portal } from '@solidjs/web';
 import { clampMenuPosition } from '../context-menu';
 import {
   store,
@@ -99,6 +92,7 @@ import { prefersReducedMotion } from '../effects';
 import { isPhoneViewport } from '../responsive';
 import { activeMobileSheet, closeMobileSheet, openMobileSheet } from './mobile-sheet';
 import { openCompanionWindow } from './companion-window';
+import { cleanupCollector } from '../../store/cleanup-collector';
 
 /** Props for a dockable panel wrapper (title falls back to PANEL_META). */
 export interface FloatableShellProps {
@@ -305,22 +299,27 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
 
   // Re-arm the 3s hide when the dock menu or a drag ends (timer may have
   // already fired while those blocked collapse).
-  createEffect((prev?: { menu: boolean; drag: boolean }) => {
-    const menu = menuOpen();
-    const drag = dragging();
-    if (
-      prev &&
-      hoverSlideOn() &&
-      hoverExpanded() &&
-      ((prev.menu && !menu) || (prev.drag && !drag))
-    ) {
-      armHoverSlideHide();
-    }
-    return { menu, drag };
-  });
+  createEffect(
+    () => ({
+      menu: menuOpen(),
+      drag: dragging(),
+      slide: hoverSlideOn(),
+      expanded: hoverExpanded(),
+    }),
+    (next, prev) => {
+      if (
+        prev &&
+        next.slide &&
+        next.expanded &&
+        ((prev.menu && !next.menu) || (prev.drag && !next.drag))
+      ) {
+        armHoverSlideHide();
+      }
+    },
+  );
 
   // Reset expanded state when preference / dock changes
-  createEffect(() => {
+  createTrackedEffect(() => {
     const on = hoverSlideOn();
     if (!on) {
       clearHoverLeaveTimer();
@@ -337,7 +336,7 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
   // Only on open *transitions* — already-open panels must not steal the
   // viewport at boot; phones start chart-first.
   let prevMobileOpen = chrome().open;
-  createEffect(() => {
+  createTrackedEffect(() => {
     const open = chrome().open;
     if (isPhoneViewport() && open && !prevMobileOpen) openMobileSheet(props.id);
     prevMobileOpen = open;
@@ -352,7 +351,8 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
     setMountEl((prev) => (prev === next ? prev : next));
   };
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     resolveMount();
     // Dock columns may paint one frame later on first boot
     requestAnimationFrame(resolveMount);
@@ -364,11 +364,12 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
       }
     };
     window.addEventListener('blur', onVis);
-    onCleanup(() => window.removeEventListener('blur', onVis));
+    cleanups.add(() => window.removeEventListener('blur', onVis));
+    return () => cleanups.dispose();
   });
 
   // Re-portal when dock side or chart-overlay changes (same instance keeps children)
-  createEffect(() => {
+  createTrackedEffect(() => {
     void dock();
     void chrome().chartOverlay;
     queueMicrotask(resolveMount);
@@ -708,7 +709,7 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
   };
 
   // Right-click position can sit past the viewport edge — pull it back once measured.
-  createEffect(() => {
+  createTrackedEffect(() => {
     const at = menuCursor();
     const open = menuOpen();
     if (!open || !at) return;
@@ -735,7 +736,8 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
   });
 
   // Close dock menu on outside click / Escape
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const onDocPointerDown = (e: PointerEvent) => {
       if (!menuOpen()) return;
       const t = e.target as Node;
@@ -766,7 +768,7 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
     if (props.id === 'watchlist') {
       window.addEventListener('axis-watchlist-alert', onWatchlistAlert);
     }
-    onCleanup(() => {
+    cleanups.add(() => {
       document.removeEventListener('pointerdown', onDocPointerDown, true);
       document.removeEventListener('keydown', onDocKey);
       window.removeEventListener('axis-escape', onAxisEscape);
@@ -776,6 +778,7 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
       if (holdTimer != null) clearTimeout(holdTimer);
       clearHoverLeaveTimer();
     });
+    return () => cleanups.dispose();
   });
 
   /**
@@ -1110,14 +1113,13 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
       <Portal mount={mountEl()!}>
         <div
           ref={rootEl}
-          class={`axis-panel-shell flex flex-col min-h-0 overflow-hidden rounded-md ${dockClass()} ${props.class || ''}`}
-          classList={{
+          class={[`axis-panel-shell flex flex-col min-h-0 overflow-hidden rounded-md ${dockClass()} ${props.class || ''}`, {
             'is-dragging': dragging(),
             'axis-panel-hover-slide': hoverSlideOn(),
             'is-hover-collapsed': hoverCollapsed(),
             'is-hover-expanded': hoverSlideOn() && hoverExpanded(),
             'is-chart-overlay': isEdgeOverlay(),
-          }}
+          }]}
           style={shellStyle()}
           data-panel-id={props.id}
           data-panel-dock={dock()}
@@ -1183,7 +1185,7 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
                 class={`sc-btn sc-btn-ghost px-1 axis-panel-menu-btn ${menuOpen() ? 'is-open text-accent' : ''}`}
                 title="Click: dock options · Hold: drag panel"
                 aria-label="Panel menu"
-                aria-expanded={menuOpen()}
+                aria-expanded={(menuOpen()) ? 'true' : 'false'}
                 aria-haspopup="menu"
                 data-testid={`axis-panel-header-icon-${props.id}`}
                 onPointerDown={onPanelIconPointerDown}
@@ -1195,8 +1197,7 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
               <Show when={menuOpen()}>
                 <div
                   ref={menuPopEl}
-                  class="axis-panel-menu-pop"
-                  classList={{ 'is-cursor': !!menuCursor() }}
+                  class={["axis-panel-menu-pop", { 'is-cursor': !!menuCursor() }]}
                   role="menu"
                   aria-label="Panel menu"
                   style={cursorMenuStyle()}
@@ -1359,14 +1360,13 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
           </div>
 
           <div
-            class={`flex-1 min-h-0 axis-panel-body ${
+            class={[`flex-1 min-h-0 axis-panel-body ${
               props.id === 'agent' ? 'overflow-hidden flex flex-col' : 'overflow-auto'
-            }`}
-            classList={{
+            }`, {
               'is-hover-hidden': hoverCollapsed(),
               'p-3': props.id !== 'editor' && props.id !== 'watchlist' && props.id !== 'agent',
-            }}
-            aria-hidden={hoverCollapsed() || undefined}
+            }]}
+            aria-hidden={(hoverCollapsed() || undefined) ? 'true' : 'false'}
           >
             {props.children}
           </div>
@@ -1408,43 +1408,47 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
           {/* Free float: borders. Editor keeps full viewport height — width-only resize. */}
           <Show when={isFloat() && !isPhoneViewport()}>
             {/* biome-ignore lint/a11y/useSemanticElements: pointer-drag resize handle; <hr> cannot carry the pointer-capture drag styling */}
+            {/* biome-ignore lint/a11y/useFocusableInteractive: Solid 2 spells the native attribute `tabindex` */}
             <div
               class="sc-resize-handle axis-resize-grip absolute right-0 top-0 bottom-0"
               role="separator"
               aria-orientation="vertical"
               aria-valuenow={getPanelChrome(props.id).w}
-              tabIndex={0}
+              tabindex={0}
               title="Drag to resize width"
               onPointerDown={onFloatResizePointerDown('e')}
             />
             {/* biome-ignore lint/a11y/useSemanticElements: pointer-drag resize handle; <hr> cannot carry the pointer-capture drag styling */}
+            {/* biome-ignore lint/a11y/useFocusableInteractive: Solid 2 spells the native attribute `tabindex` */}
             <div
               class="sc-resize-handle axis-resize-grip absolute left-0 top-0 bottom-0"
               role="separator"
               aria-orientation="vertical"
               aria-valuenow={getPanelChrome(props.id).w}
-              tabIndex={0}
+              tabindex={0}
               title="Drag to resize width"
               onPointerDown={onFloatResizePointerDown('w')}
             />
             <Show when={props.id !== 'editor'}>
               {/* biome-ignore lint/a11y/useSemanticElements: pointer-drag resize handle; <hr> cannot carry the pointer-capture drag styling */}
+              {/* biome-ignore lint/a11y/useFocusableInteractive: Solid 2 spells the native attribute `tabindex` */}
               <div
                 class="sc-pane-resize-handle axis-resize-grip absolute left-0 right-3 bottom-0"
                 role="separator"
                 aria-orientation="horizontal"
                 aria-valuenow={getPanelChrome(props.id).h}
-                tabIndex={0}
+                tabindex={0}
                 title="Drag to resize"
                 onPointerDown={onFloatResizePointerDown('s')}
               />
               {/* biome-ignore lint/a11y/useSemanticElements: pointer-drag resize handle; <hr> cannot carry the pointer-capture drag styling */}
+              {/* biome-ignore lint/a11y/useFocusableInteractive: Solid 2 spells the native attribute `tabindex` */}
               <div
                 class="sc-pane-resize-handle axis-resize-grip absolute left-0 right-0 top-0"
                 role="separator"
                 aria-orientation="horizontal"
                 aria-valuenow={getPanelChrome(props.id).h}
-                tabIndex={0}
+                tabindex={0}
                 title="Drag to resize"
                 onPointerDown={onFloatResizePointerDown('n')}
               />

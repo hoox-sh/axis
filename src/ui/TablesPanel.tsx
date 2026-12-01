@@ -260,7 +260,7 @@ export const TablesPanel: Component = (): JSX.Element => {
                     <button
                       type="button"
                       role="tab"
-                      aria-selected={active()?.ownerId === g.ownerId}
+                      aria-selected={(active()?.ownerId === g.ownerId) ? 'true' : 'false'}
                       class={`ax-tables-tab rounded px-2 py-1 text-[12px] font-mono ${active()?.ownerId === g.ownerId ? 'bg-bg-hover text-text' : 'text-text-dim hover:bg-bg-hover/60'}`}
                       onClick={() => setActiveOwner(g.ownerId)}
                       data-testid={`axis-tables-tab-${g.ownerId}`}

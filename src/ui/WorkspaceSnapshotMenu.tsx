@@ -25,8 +25,8 @@
  * parse never mutates the store.
  */
 
-import { type Component, createSignal, Show } from 'solid-js';
-import { reconcile } from 'solid-js/store';
+import { type Component, createSignal, Show, reconcile } from 'solid-js';
+
 import {
   store,
   setStore,

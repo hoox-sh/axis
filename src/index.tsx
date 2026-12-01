@@ -32,12 +32,12 @@
  *
  * Global styles: `./index.css` (Tailwind + void theme tokens).
  *
- * Hardening: root {@link ErrorBoundary} + window unhandled error handlers so a
+ * Hardening: root {@link Errored} + window unhandled error handlers so a
  * render/boot throw does not leave a blank `#app` white screen.
  */
 
-import { ErrorBoundary } from 'solid-js';
-import { render } from 'solid-js/web';
+import { Errored } from 'solid-js';
+import { render } from '@solidjs/web';
 import { isEditorView } from './editor/editor-bridge';
 import { isDevBuild, isTauriShell, registerAxisServiceWorker } from './pwa/register-sw';
 import { listenForPwaInstallPrompt } from './pwa/install-prompt';
@@ -116,9 +116,9 @@ if (root) {
         const { MaintenancePage } = await import('./ui/MaintenancePage');
         render(
           () => (
-            <ErrorBoundary fallback={fallback}>
+            <Errored fallback={fallback}>
               <MaintenancePage />
-            </ErrorBoundary>
+            </Errored>
           ),
           root,
         );
@@ -128,9 +128,9 @@ if (root) {
         const { EditorApp } = await import('./editor/EditorApp');
         render(
           () => (
-            <ErrorBoundary fallback={fallback}>
+            <Errored fallback={fallback}>
               <EditorApp />
-            </ErrorBoundary>
+            </Errored>
           ),
           root,
         );
@@ -138,9 +138,9 @@ if (root) {
         const { App } = await import('./app');
         render(
           () => (
-            <ErrorBoundary fallback={fallback}>
+            <Errored fallback={fallback}>
               <App />
-            </ErrorBoundary>
+            </Errored>
           ),
           root,
         );
@@ -155,7 +155,7 @@ if (root) {
             : 'App shell import failed',
         status: true,
       });
-      // Import failed before ErrorBoundary could mount — show the same page fallback.
+      // Import failed before Errored could mount — show the same page fallback.
       render(() => fallback(err, () => location.reload()), root);
     }
   })();

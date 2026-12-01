@@ -100,8 +100,7 @@ export const FirstRunHint: Component = () => {
     <Show when={visible()}>
       <div
         ref={rootEl}
-        class="axis-first-run axis-motion-rise"
-        classList={{ 'axis-motion-exit': leaving() }}
+        class={["axis-first-run axis-motion-rise", { 'axis-motion-exit': leaving() }]}
         data-testid="axis-first-run"
         role="status"
       >

@@ -7,7 +7,7 @@
  * @module ui/library/CloudForm
  */
 
-import type { Component } from 'solid-js';
+import { type Component } from 'solid-js';
 import { BETA_COPY } from '../../engines/request-headers';
 import { ScField } from '../Field';
 

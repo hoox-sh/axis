@@ -9,7 +9,7 @@
  * @module ui/runtime/RuntimePage
  */
 
-import { For, Show, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
+import { For, Show, createMemo, createSignal, onSettled } from 'solid-js';
 import { appendLog, store } from '../../store';
 import { requestChartReload } from '../../chart/reload';
 import {
@@ -69,6 +69,7 @@ import {
   type SaveEngineConfigInput,
 } from './engine-config';
 import { getEngineApiKey } from '../../storage/vault';
+import { cleanupCollector } from '../../store/cleanup-collector';
 
 /**
  * Runtime studio page: the live engine, its endpoint, and its cached health.
@@ -93,9 +94,11 @@ export function RuntimePage(props: {
   const [prewarming, setPrewarming] = createSignal(false);
   const [healthTick, setHealthTick] = createSignal(0);
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const unsubscribe = subscribeEngineHealthCache(() => setHealthTick((n) => n + 1));
-    onCleanup(unsubscribe);
+    cleanups.add(unsubscribe);
+    return () => cleanups.dispose();
   });
 
   const engineId = () => store.engine || 'server';

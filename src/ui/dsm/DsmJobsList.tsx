@@ -12,7 +12,7 @@
  * @module ui/dsm/DsmJobsList
  */
 
-import { type Component, For, Show, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, onSettled } from 'solid-js';
 import {
   dataSourceManagerState,
   cancelBackfill,
@@ -35,6 +35,7 @@ import {
   type JobFilter,
 } from './jobs';
 import { bindSlashToSearch } from '../focus-search';
+import { cleanupCollector } from '../../store/cleanup-collector';
 
 /** Options for embedding the jobs list: test-id prefix, batch actions, message sink. */
 export interface DsmJobsListProps {
@@ -68,8 +69,10 @@ export const DsmJobsList: Component<DsmJobsListProps> = (props): JSX.Element => 
   let searchInput: HTMLInputElement | undefined;
 
   // `/` focuses the job search while this list is mounted.
-  onMount(() => {
-    onCleanup(bindSlashToSearch(() => searchInput));
+  onSettled(() => {
+    const cleanups = cleanupCollector();
+    cleanups.add(bindSlashToSearch(() => searchInput));
+    return () => cleanups.dispose();
   });
 
   const filterCounts = createMemo(() => countJobsByFilter(dataSourceManagerState.jobs));
@@ -312,9 +315,8 @@ export const DsmJobsList: Component<DsmJobsListProps> = (props): JSX.Element => 
               {(f) => (
                 <button
                   type="button"
-                  class="ax-dsm-chip"
-                  classList={{ 'is-active': jobFilter() === f.id }}
-                  aria-pressed={jobFilter() === f.id}
+                  class={["ax-dsm-chip", { 'is-active': jobFilter() === f.id }]}
+                  aria-pressed={(jobFilter() === f.id) ? 'true' : 'false'}
                   onClick={() => setJobFilter(f.id)}
                   data-testid={tid(`jobs-filter-${f.id}`)}
                 >

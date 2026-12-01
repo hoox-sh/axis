@@ -15,10 +15,7 @@ installMiniDom();
 
 // Client solid so createUniqueId / For work. The preloaded web runtime stays
 // on the server build; this alias only affects modules imported below.
-const solid = await import('solid-js/dist/dev.js');
-mock.module('solid-js', () => solid);
-
-const { render } = await import('solid-js/web');
+const { render } = await import('@solidjs/web');
 const { ThemePanel } = await import('../src/ui/ThemePanel');
 const { resetChartTheme, setChartThemeToken } = await import('../src/store');
 

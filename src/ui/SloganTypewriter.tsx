@@ -44,7 +44,8 @@
  * @module ui/SloganTypewriter
  */
 
-import { type Component, Show, createSignal, onCleanup, onMount } from 'solid-js';
+import { type Component, Show, createSignal, onSettled } from 'solid-js';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 /** ms per char while typing (landing parity). */
 const TYPE_MS = 65;
@@ -60,7 +61,7 @@ export type SloganTypewriterProps = {
   class?: string;
 };
 
-/** Animated, aria-hidden slogan line (see module doc for the contract). */
+/** Animated, aria-hidden="true" slogan line (see module doc for the contract). */
 export const SloganTypewriter: Component<SloganTypewriterProps> = (props): JSX.Element => {
   const first = props.phrases[0] ?? '';
   const [text, setText] = createSignal(first);
@@ -133,7 +134,8 @@ export const SloganTypewriter: Component<SloganTypewriterProps> = (props): JSX.E
     stop();
   };
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
       const on = mq.matches;
@@ -150,10 +152,11 @@ export const SloganTypewriter: Component<SloganTypewriterProps> = (props): JSX.E
     };
     sync();
     mq.addEventListener('change', sync);
-    onCleanup(() => {
+    cleanups.add(() => {
       mq.removeEventListener('change', sync);
       stop();
     });
+    return () => cleanups.dispose();
   });
 
   return (
@@ -166,7 +169,7 @@ export const SloganTypewriter: Component<SloganTypewriterProps> = (props): JSX.E
         <span class="pointer-events-none invisible whitespace-nowrap">{probe()}</span>
         <span class="absolute inset-0 whitespace-nowrap text-left">
           {text()}
-          <span class="axis-motion-caret" classList={{ 'is-paused': paused() || reduced() }}>
+          <span class={["axis-motion-caret", { 'is-paused': paused() || reduced() }]}>
             █
           </span>
         </span>

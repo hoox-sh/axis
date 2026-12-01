@@ -27,7 +27,7 @@
  * @module ui/architecture/apply
  */
 
-import { batch } from 'solid-js';
+
 import {
   persist,
   setActivePlugin,
@@ -61,7 +61,7 @@ export function applyArchitecture(config: AxisConfig, baseId: string): ApplyArch
   const prevStream = store.live?.streamId || store.activePlugins?.stream || '';
   const nextSource = config.source || prevSource;
 
-  batch(() => {
+  (() => {
     if (config.source) setActivePlugin('source', config.source);
     if (config.engine) setActivePlugin('engine', config.engine);
     if (config.storage) setActivePlugin('storage', config.storage);
@@ -78,7 +78,7 @@ export function applyArchitecture(config: AxisConfig, baseId: string): ApplyArch
     }
 
     setStore('activePlugins', 'dataset', config.dataset || '');
-  });
+  })();
 
   persist();
 

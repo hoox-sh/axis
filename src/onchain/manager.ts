@@ -32,7 +32,8 @@
  * @module onchain/manager
  */
 
-import { createStore, produce } from 'solid-js/store';
+import { createStore } from 'solid-js';
+import { legacyStoreSetter } from '../store/legacy-setter';
 import { datasetToScalarPoints, normalizeProtocolSlug } from './adapters';
 import { putCachedDataset } from './cache';
 import {
@@ -124,7 +125,7 @@ export interface OnchainManagerState {
   eventsVisible: boolean;
 }
 
-const [state, setState] = createStore<OnchainManagerState>({
+const [state, setStateRaw] = createStore<OnchainManagerState>({
   attachments: [],
   series: [],
   protocolQuery: '',
@@ -140,6 +141,7 @@ const [state, setState] = createStore<OnchainManagerState>({
   eventSourceLabel: null,
   eventsVisible: true,
 });
+const setState = legacyStoreSetter(setStateRaw);
 
 /** Reactive Solid store for on-chain manager UI / chart consumers. */
 export { state as onchainManagerState };
@@ -173,13 +175,13 @@ function setSeriesRows(rows: OnchainSeriesRow[]): void {
 
 function patchSeriesRow(id: string, patch: Partial<OnchainSeriesRow>): void {
   setState(
-    produce((s) => {
+    (s) => {
       const idx = s.attachments.findIndex((a) => a.id === id);
       if (idx < 0) return;
       const next = { ...s.attachments[idx]!, ...patch } as OnchainSeriesRow;
       s.attachments[idx] = next;
       s.series[idx] = next;
-    }),
+    },
   );
 }
 
@@ -358,7 +360,7 @@ export async function attachDefiLlamaTvl(
     );
 
     setState(
-      produce((s) => {
+      (s) => {
         const idx = s.attachments.findIndex((a) => a.id === pendingId);
         if (idx >= 0) {
           s.attachments[idx] = attachment;
@@ -368,7 +370,7 @@ export async function attachDefiLlamaTvl(
         // it. The fresh dataset is still returned (and cached) for the caller.
         s.lastError = null;
         s.error = null;
-      }),
+      },
     );
 
     return attachment;
@@ -390,10 +392,10 @@ export async function attachDefiLlamaTvl(
 export function detachOnchainSeries(id: string): void {
   const sid = String(id || '');
   setState(
-    produce((s) => {
+    (s) => {
       s.attachments = s.attachments.filter((a) => a.id !== sid);
       s.series = s.series.filter((a) => a.id !== sid);
-    }),
+    },
   );
 }
 
@@ -437,12 +439,12 @@ export function setOnchainEvents(
 ): void {
   const normalized = normalizeEventPoints(events);
   setState(
-    produce((s) => {
+    (s) => {
       s.events = normalized;
       s.eventsLoading = false;
       s.eventsError = null;
       s.eventSourceLabel = label != null && String(label).trim() ? String(label).trim() : null;
-    }),
+    },
   );
   notifyOnchainEventsLoaded(normalized, {
     protocolId: opts?.protocolId,
@@ -452,12 +454,12 @@ export function setOnchainEvents(
 /** Clear on-chain events plane state. */
 export function clearOnchainEvents(): void {
   setState(
-    produce((s) => {
+    (s) => {
       s.events = [];
       s.eventsLoading = false;
       s.eventsError = null;
       s.eventSourceLabel = null;
-    }),
+    },
   );
 }
 
@@ -484,10 +486,10 @@ export async function loadTvlSpikeEventsFromAttachment(
   const row = state.attachments.find((a) => a.id === id);
 
   setState(
-    produce((s) => {
+    (s) => {
       s.eventsLoading = true;
       s.eventsError = null;
-    }),
+    },
   );
 
   // Yield so Solid consumers can paint loading; pure compute stays sync.
@@ -514,12 +516,12 @@ export async function loadTvlSpikeEventsFromAttachment(
     );
 
     setState(
-      produce((s) => {
+      (s) => {
         s.events = events;
         s.eventsLoading = false;
         s.eventsError = null;
         s.eventSourceLabel = sourceLabel;
-      }),
+      },
     );
 
     // Fire on-chain TVL spike alerts against the derived events.
@@ -529,12 +531,12 @@ export async function loadTvlSpikeEventsFromAttachment(
   } catch (err) {
     const msg = errMessage(err);
     setState(
-      produce((s) => {
+      (s) => {
         s.events = [];
         s.eventsLoading = false;
         s.eventsError = msg;
         s.eventSourceLabel = null;
-      }),
+      },
     );
     throw err instanceof Error ? err : new Error(msg);
   }

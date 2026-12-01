@@ -30,17 +30,9 @@
  * FloatableShell id `alerts`. Engine lives in `src/alerts` (no Solid).
  */
 
-import {
-  type Component,
-  type JSX,
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  onMount,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, onCleanup, createTrackedEffect, onSettled } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 import { store, isPanelOpen } from '../store';
 import {
   listAlerts,
@@ -63,6 +55,7 @@ import { FloatableShell } from './panels/FloatableShell';
 import { announce } from './sr-announce';
 import { copyToClipboard } from './clipboard';
 import { bindSlashToSearch } from './focus-search';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 type FilterId = 'all' | 'price' | 'drawing' | 'indicator' | 'onchain';
 
@@ -94,18 +87,20 @@ export const AlertsPanel: Component = () : JSX.Element => {
   const [now, setNow] = createSignal(Date.now());
   let searchInput: HTMLInputElement | undefined;
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const unsub = subscribeAlerts(refresh);
-    onCleanup(unsub);
+    cleanups.add(unsub);
     const tick = window.setInterval(() => setNow(Date.now()), 30_000);
-    onCleanup(() => window.clearInterval(tick));
+    cleanups.add(() => window.clearInterval(tick));
 
     // `/` focuses the alert search while the panel is mounted.
-    onCleanup(bindSlashToSearch(() => searchInput));
+    cleanups.add(bindSlashToSearch(() => searchInput));
+    return () => cleanups.dispose();
   });
 
   // Keep the chip in sync when Settings → Notifications grants/denies permission.
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (isPanelOpen('alerts') || store.alertsPanel.open) {
       setNotifPerm(notificationPermission());
     }
@@ -298,11 +293,10 @@ export const AlertsPanel: Component = () : JSX.Element => {
               </div>
               <button
                 type="button"
-                class="ax-alerts-bell"
-                classList={{
+                class={["ax-alerts-bell", {
                   'is-granted': notifPerm() === 'granted',
                   'is-denied': notifPerm() === 'denied',
-                }}
+                }]}
                 title={`Browser notifications: ${notifPerm()} — click to request permission`}
                 aria-label={`Browser notifications: ${notifPerm()}`}
                 data-testid="axis-alerts-notif"
@@ -312,8 +306,7 @@ export const AlertsPanel: Component = () : JSX.Element => {
               </button>
               <button
                 type="button"
-                class="ax-alerts-new"
-                classList={{ 'is-on': composerOpen() && !editingRequest() }}
+                class={["ax-alerts-new", { 'is-on': composerOpen() && !editingRequest() }]}
                 title="Create an alert"
                 data-testid="axis-alerts-new"
                 onClick={() => (composerOpen() && !editingRequest() ? closeComposer() : openComposer())}
@@ -372,11 +365,10 @@ export const AlertsPanel: Component = () : JSX.Element => {
               <span class="ax-alerts-spacer" />
               <button
                 type="button"
-                class="ax-alerts-icon"
-                classList={{ 'is-on': bulkOpen() }}
+                class={["ax-alerts-icon", { 'is-on': bulkOpen() }]}
                 title="Bulk alert actions"
                 aria-label="Bulk alert actions"
-                aria-expanded={bulkOpen()}
+                aria-expanded={(bulkOpen()) ? 'true' : 'false'}
                 data-testid="axis-alerts-bulk-toggle"
                 onClick={() => setBulkOpen((v) => !v)}
               >
@@ -404,9 +396,8 @@ export const AlertsPanel: Component = () : JSX.Element => {
                   <button
                     type="button"
                     role="tab"
-                    aria-selected={filter() === f.id}
-                    class="ax-alerts-chip"
-                    classList={{ 'is-active': filter() === f.id }}
+                    aria-selected={(filter() === f.id) ? 'true' : 'false'}
+                    class={["ax-alerts-chip", { 'is-active': filter() === f.id }]}
                     data-testid={`axis-alerts-filter-${f.id}`}
                     onClick={() => setFilter(f.id)}
                   >

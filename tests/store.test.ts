@@ -10,7 +10,7 @@
 
 import './setup';
 import { describe, expect, it, beforeEach } from 'bun:test';
-import { reconcile } from 'solid-js/store';
+import { reconcile } from 'solid-js';
 import {
   store,
   setStore,

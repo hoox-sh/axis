@@ -26,7 +26,7 @@
  * @module store/live-frame
  */
 
-import { batch } from 'solid-js';
+
 
 type Kick = () => void;
 
@@ -64,6 +64,6 @@ export function scheduleLiveFrame(flush: () => void): void {
     scheduled = false;
     const fn = pending;
     pending = null;
-    if (fn) batch(fn);
+    if (fn) (fn)();
   });
 }

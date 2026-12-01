@@ -33,16 +33,7 @@
  * @module ui/ChartSettingsPanel
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createEffect,
-  createSignal,
-  createUniqueId,
-  onCleanup,
-  onMount,
-} from 'solid-js';
+import { type Component, For, Show, createSignal, createUniqueId, createTrackedEffect, onSettled } from 'solid-js';
 import { Icons } from './icons';
 import { store, setStore, setChartType, persist } from '../store';
 import { CHART_TYPES } from '../chart/chart-type';
@@ -50,6 +41,7 @@ import { loadSymbolData } from '../data/load-symbol';
 import { WATCHLIST_INTERVALS } from '../data/watchlist-tickers';
 import { getManager } from '../chart/manager-access';
 import { CHART_SCALE_EVENT } from '../chart/context-actions';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 type Corner = 'tl' | 'tr' | 'br' | 'bl';
 
@@ -142,7 +134,8 @@ export const ChartSettingsPanel: Component<ChartSettingsPanelProps> = (props): J
   const [entered, setEntered] = createSignal(false);
   let root: HTMLDivElement | undefined;
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const el = root;
     if (el) {
       const update = () => {
@@ -153,9 +146,10 @@ export const ChartSettingsPanel: Component<ChartSettingsPanelProps> = (props): J
       update();
       const ro = new ResizeObserver(update);
       ro.observe(el);
-      onCleanup(() => ro.disconnect());
+      cleanups.add(() => ro.disconnect());
     }
     requestAnimationFrame(() => setEntered(true));
+    return () => cleanups.dispose();
   });
 
   const frame = () => buildFramePath(dims().w, dims().h, chamfer(), corners());
@@ -173,22 +167,24 @@ export const ChartSettingsPanel: Component<ChartSettingsPanelProps> = (props): J
 
   // Re-sync after data reloads and scale changes made elsewhere (scale cluster,
   // chart context menu) so the checkboxes never show stale state.
-  createEffect(() => {
+  createTrackedEffect(() => {
     void store.chartDataGen;
     syncScaleState();
   });
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const onScale = () => syncScaleState();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented) props.onClose?.();
     };
     window.addEventListener(CHART_SCALE_EVENT, onScale);
     window.addEventListener('keydown', onKey);
-    onCleanup(() => {
+    cleanups.add(() => {
       window.removeEventListener(CHART_SCALE_EVENT, onScale);
       window.removeEventListener('keydown', onKey);
     });
+    return () => cleanups.dispose();
   });
 
   // Other surfaces (scale cluster, context menu) listen for this to resync.

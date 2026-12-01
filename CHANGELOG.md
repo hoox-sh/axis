@@ -15,6 +15,22 @@ _Generated/updated: 2026-11-23 · 1119 commits · describe-tag: `v2.30.0`_
 
 ## [Unreleased]
 
+### Changed
+
+- **SolidJS 2.0.** The app now runs on `solid-js@2.0.4` with the split renderer package `@solidjs/web@2.0.4`, `vite-plugin-solid@3.0.0-next.27`, and Vite 8 (the 3.x plugin requires it). The migration follows the 2.0 model rather than renaming calls: JSX types come from `@solidjs/web`, store APIs come from `solid-js`, single-callback effects moved to the deprecated `createTrackedEffect` 1.x bridge pending intent-by-intent splitting, `onMount` became `onSettled`, `Suspense`/`ErrorBoundary` became `Loading`/`Errored`, `splitProps`/`mergeProps` became `omit`/`merge`, `classList` is the `class` object/array form, context providers are the context itself, and native attributes/events use the 2.0 lowercase/camelCase spelling (`tabindex`, `inputmode`, `maxlength`, `onClick`). `aria-*` pseudo-booleans and `data-*` flags that tests or CSS compare as `"true"` now render string tokens.
+
+- **Store writes commit synchronously for 1.x call sites.** Solid 2.0 batches store writes on a microtask, so a loop that patched one row and immediately re-read the store (`patchDrawing` over `store.drawings`, bulk hide/show) saw stale data and undid earlier patches. `src/store/legacy-setter.ts` keeps the 1.x path-setter surface (nested paths, updaters, deletes, one-level merges, array indices, filter/range segments) and flushes after each write, matching 1.x timing. It is a migration bridge: new code should use the native draft setter.
+
+### Added
+
+- **1.x resource bridge.** `src/store/legacy-resource.ts` keeps the three remaining `createResource` consumers (engine capabilities, gateway exchanges, saved runs) working with the 1.x `.state` / `.loading` / `.error` surface while new async work uses async memos under `<Loading>`.
+
+### Fixed
+
+- **Docked panels keep their box.** Solid 2.0's `Portal` mounts panel shells directly into the dock column (1.x inserted a wrapper), so the `.axis-dock-col > * { display: contents }` rule collapsed every docked panel to 0×0. The rule and its chart-overlay twin now exclude `.axis-panel-shell`; this was the root cause of the Layers, Scripts, and Script Settings e2e failures.
+
+- **Context menus keep their state classes.** The shared `ContextMenu` passed `classList` through a spread object, which 2.0 treats as a plain attribute; it now uses the `class` array form so `is-active` / `is-danger` still paint.
+
 ### Added
 
 - **Expandable telemetry deck under the chart.** The status chevron now opens a drawer above the scanline (same grammar as System Logs: fixed header, scrolling body, viewport-clamped) with four measured cards. **Signal path** is an inline SVG flow — `SOURCE → STREAM → ENGINE → CHART`, orthogonal track, per-hop state colour and masked labels (`WS`, engine latency, paint p95) — so a slow or broken hop is visible at a glance. **Latency** plots the rolling run and tick→frame windows as sparklines with last/p50/p95/worst and a p95-vs-16.7ms frame-budget bar. **Data depth** splits the dataset into visible window vs backfill and shows tick/bar freshness. **Last run** reports script, duration, series/events/errors/bars and, for strategies, an equity sparkline with trades, win rate, max DD and profit factor. A copy button emits a stable plain-text snapshot for bug reports; Escape closes the deck after any open inspector. New pure model in `src/ui/status/status-metrics.ts` (pinned by `tests/status-deck.test.ts`), components in `src/ui/status/`, and a `Toggle Telemetry Deck` command-palette entry. The deck opens from `store.statusPanel.open` (height persisted, open state always boots closed).

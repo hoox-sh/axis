@@ -166,7 +166,7 @@ export const RunSplitButton: Component<{
         } ${isRunning() ? 'is-active' : ''} ${runBlocked() ? 'opacity-50 cursor-not-allowed' : ''}`}
         onClick={() => void gateAndRun('auto')}
         data-testid={ids().main}
-        aria-busy={isRunning()}
+        aria-busy={(isRunning()) ? 'true' : 'false'}
         disabled={disabled()}
         title={title()}
       >
@@ -191,7 +191,7 @@ export const RunSplitButton: Component<{
             props.compact ? 'axis-editor-tool-btn' : ''
           } ${menuOpen() ? 'is-active' : ''}`}
           aria-haspopup="menu"
-          aria-expanded={menuOpen()}
+          aria-expanded={(menuOpen()) ? 'true' : 'false'}
           aria-label="Add instance or built-in"
           title="Add a built-in script, or another instance of this one"
           data-testid={ids().caret}

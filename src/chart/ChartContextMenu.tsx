@@ -27,7 +27,7 @@
  * @module chart/ChartContextMenu
  */
 
-import { type Component, Show, createEffect, createSignal, onCleanup } from 'solid-js';
+import { type Component, Show, createSignal, createTrackedEffect } from 'solid-js';
 import { createAlert } from '../alerts';
 import { openScriptSourceInEditor } from '../editor/open-script-source';
 import {
@@ -135,7 +135,7 @@ export const ChartContextMenu: Component<{
     env: ChartMenuEnv;
   } | null>(null);
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const host = props.host;
     if (!host || typeof host.addEventListener !== 'function') return;
 
@@ -486,7 +486,7 @@ export const ChartContextMenu: Component<{
     };
 
     host.addEventListener('contextmenu', onCtx, true);
-    onCleanup(() => host.removeEventListener('contextmenu', onCtx, true));
+    return () => host.removeEventListener('contextmenu', onCtx, true);
   });
 
   return (

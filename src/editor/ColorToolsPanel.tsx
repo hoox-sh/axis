@@ -24,15 +24,7 @@
  * @module editor/ColorToolsPanel
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, untrack, createTrackedEffect } from 'solid-js';
 import { copyToClipboard } from '../ui/clipboard';
 import {
   alphaToTransp,
@@ -133,7 +125,7 @@ export const ColorToolsPanel: Component<ColorToolsPanelProps> = (props): JSX.Ele
   };
 
   // Keep selection attached to a live chip; seed draft when the key changes.
-  createEffect(() => {
+  createTrackedEffect(() => {
     const list = chips();
     if (!list.length) {
       untrack(() => {
@@ -302,7 +294,7 @@ export const ColorToolsPanel: Component<ColorToolsPanelProps> = (props): JSX.Ele
                     type="button"
                     role="option"
                     data-chip-index={index()}
-                    aria-selected={active()}
+                    aria-selected={(active()) ? 'true' : 'false'}
                     title={`${chip.label} ×${chip.count} · L${chip.first.line} — double-click to jump`}
                     class={`inline-flex items-center gap-1.5 max-w-[11rem] px-1.5 py-0.5 rounded border text-left transition-colors ${
                       active()
@@ -360,7 +352,7 @@ export const ColorToolsPanel: Component<ColorToolsPanelProps> = (props): JSX.Ele
                   value={textDraft()}
                   spellcheck={false}
                   placeholder="#9141AC · color.new(#f00, 50)"
-                  aria-invalid={Boolean(textDraft().trim() && !textParsed())}
+                  aria-invalid={(Boolean(textDraft().trim() && !textParsed())) ? 'true' : 'false'}
                   aria-label="Color value"
                   data-testid="axis-editor-color-input"
                   onInput={(e) => {
@@ -425,8 +417,8 @@ export const ColorToolsPanel: Component<ColorToolsPanelProps> = (props): JSX.Ele
                         class={`sc-chip ${outStyle() === opt.id ? 'is-active' : ''} ${
                           namedOff() ? 'opacity-40 cursor-not-allowed' : ''
                         }`}
-                        aria-pressed={outStyle() === opt.id}
-                        aria-disabled={namedOff()}
+                        aria-pressed={(outStyle() === opt.id) ? 'true' : 'false'}
+                        aria-disabled={(namedOff()) ? 'true' : 'false'}
                         title={namedOff() ? 'No exact Pine named color for this RGB' : opt.hint}
                         disabled={namedOff()}
                         onClick={() => setOutStyle(opt.id)}

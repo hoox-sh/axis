@@ -83,13 +83,12 @@ export function StudioTabs<T extends string>(props: {
                       type="button"
                       role="tab"
                       id={`${props.idPrefix}-tab-${t.id}`}
-                      aria-selected={selected()}
+                      aria-selected={(selected()) ? 'true' : 'false'}
                       aria-controls={`${props.idPrefix}-panel-${t.id}`}
-                      tabIndex={selected() ? 0 : -1}
+                      tabindex={selected() ? 0 : -1}
                       data-testid={`${props.idPrefix}-tab-${t.id}`}
                       data-state={selected() ? 'active' : 'inactive'}
-                      class="ax-tab"
-                      classList={{ 'is-active': selected() }}
+                      class={["ax-tab", { 'is-active': selected() }]}
                       title={t.hint}
                       onClick={() => {
                         if (!selected()) props.onChange(t.id);

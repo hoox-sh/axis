@@ -17,7 +17,7 @@ import {
   transportLabel,
   connDotClass,
 } from '../src/ui/telemetry';
-import { reconcile } from 'solid-js/store';
+import { reconcile } from 'solid-js';
 import { setStore } from '../src/store';
 
 describe('classifyTransport', () => {

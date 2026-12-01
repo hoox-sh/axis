@@ -127,7 +127,7 @@ export const SymbolEmojiManager: Component<SymbolEmojiManagerProps> = (props): J
           <button
             type="button"
             role="tab"
-            aria-selected={category() === 'all'}
+            aria-selected={(category() === 'all') ? 'true' : 'false'}
             class={`sc-btn sc-btn-ghost text-[10px] px-1.5 py-0.5 ${
               category() === 'all' ? 'is-active' : ''
             }`}
@@ -140,7 +140,7 @@ export const SymbolEmojiManager: Component<SymbolEmojiManagerProps> = (props): J
               <button
                 type="button"
                 role="tab"
-                aria-selected={category() === c.id}
+                aria-selected={(category() === c.id) ? 'true' : 'false'}
                 title={c.hint}
                 class={`sc-btn sc-btn-ghost text-[10px] px-1.5 py-0.5 ${
                   category() === c.id ? 'is-active' : ''

@@ -31,16 +31,8 @@
  * @module chart/ChartScaleControls
  */
 
-import {
-  type Component,
-  Show,
-  createEffect,
-  createSignal,
-  createMemo,
-  onMount,
-  onCleanup,
-} from 'solid-js';
-import { Portal } from 'solid-js/web';
+import { type Component, Show, createSignal, createMemo, createTrackedEffect, onSettled } from 'solid-js';
+import { Portal } from '@solidjs/web';
 import { store, setStore, persist, setPriceScaleDecimals } from '../store';
 import { applyPriceScaleDecimals, getManager } from './manager-access';
 import { applyLabelPrefsToChart } from './label-prefs';
@@ -56,6 +48,7 @@ import {
   priceScaleDecimalsLabel,
   resolvePriceDecimals,
 } from './price-precision';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 /** Fallback time-axis height when LWC `timeScale().height()` is unavailable. */
 const TIME_SCALE_FALLBACK_PX = 26;
@@ -157,7 +150,8 @@ export const ChartScaleControls: Component = (): JSX.Element => {
     });
   };
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     // Apply persisted label prefs as soon as manager exists
     applyLabelPrefsToChart();
     syncFromManager();
@@ -184,7 +178,7 @@ export const ChartScaleControls: Component = (): JSX.Element => {
       if (host) ro.observe(host);
     }
 
-    onCleanup(() => {
+    cleanups.add(() => {
       clearTimeout(t0);
       clearTimeout(t1);
       clearTimeout(t2);
@@ -192,17 +186,18 @@ export const ChartScaleControls: Component = (): JSX.Element => {
       window.removeEventListener(CHART_SCALE_EVENT, onScaleEvent);
       ro?.disconnect();
     });
+    return () => cleanups.dispose();
   });
 
   // Symbol/history reloads re-enable auto-scale via afterDataReload
-  createEffect(() => {
+  createTrackedEffect(() => {
     void store.chartDataGen;
     syncFromManager();
     measure();
   });
 
   // Labels on/off changes the right gutter — re-inset the cluster
-  createEffect(() => {
+  createTrackedEffect(() => {
     const want = store.priceScaleLabelsVisible !== false;
     const m = getManager();
     if (m && m.isPriceScaleLabelsVisible() !== want) {
@@ -212,7 +207,7 @@ export const ChartScaleControls: Component = (): JSX.Element => {
     measure();
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const want = store.lastValueLabelsVisible !== false;
     const m = getManager();
     if (m && m.isLastValueLabelsVisible() !== want) {
@@ -221,7 +216,7 @@ export const ChartScaleControls: Component = (): JSX.Element => {
     setNamesOn(want);
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const want = store.lastValueNamesVisible !== false;
     const m = getManager();
     if (m && m.isLastValueNamesVisible() !== want) {
@@ -231,7 +226,7 @@ export const ChartScaleControls: Component = (): JSX.Element => {
   });
 
   // Multi-pane layout / volume height can move the price pane
-  createEffect(() => {
+  createTrackedEffect(() => {
     void store.panes;
     void store.chartLayout?.mode;
     measure();
@@ -294,7 +289,7 @@ export const ChartScaleControls: Component = (): JSX.Element => {
   };
 
   // Re-apply when symbol / history / mode changes (auto re-detect)
-  createEffect(() => {
+  createTrackedEffect(() => {
     void store.priceScaleDecimals;
     void store.symbol;
     void store.chartDataGen;
@@ -335,7 +330,7 @@ export const ChartScaleControls: Component = (): JSX.Element => {
         class={btnClass(autoOn())}
         title="Auto scale"
         data-tip="Auto scale"
-        aria-pressed={autoOn()}
+        aria-pressed={(autoOn()) ? 'true' : 'false'}
         aria-label="Auto scale"
         data-testid="axis-chart-scale-auto"
         onClick={onAuto}
@@ -347,7 +342,7 @@ export const ChartScaleControls: Component = (): JSX.Element => {
         class={btnClass(logOn())}
         title="Log scale"
         data-tip="Log scale"
-        aria-pressed={logOn()}
+        aria-pressed={(logOn()) ? 'true' : 'false'}
         aria-label="Log scale"
         data-testid="axis-chart-scale-log"
         onClick={onLog}
@@ -359,7 +354,7 @@ export const ChartScaleControls: Component = (): JSX.Element => {
         class={btnClass(labelsOn())}
         title="Price labels"
         data-tip="Price labels"
-        aria-pressed={labelsOn()}
+        aria-pressed={(labelsOn()) ? 'true' : 'false'}
         aria-label="Price labels"
         data-testid="axis-chart-scale-labels"
         onClick={onLabels}
@@ -371,7 +366,7 @@ export const ChartScaleControls: Component = (): JSX.Element => {
         class={btnClass(namesOn())}
         title="Last value"
         data-tip="Last value"
-        aria-pressed={namesOn()}
+        aria-pressed={(namesOn()) ? 'true' : 'false'}
         aria-label="Last value"
         data-testid="axis-chart-scale-names"
         onClick={onNames}
@@ -383,7 +378,7 @@ export const ChartScaleControls: Component = (): JSX.Element => {
         class={btnClass(titlesOn())}
         title="Plot names"
         data-tip="Plot names"
-        aria-pressed={titlesOn()}
+        aria-pressed={(titlesOn()) ? 'true' : 'false'}
         aria-label="Plot names"
         data-testid="axis-chart-scale-titles"
         onClick={onTitles}
@@ -404,7 +399,7 @@ export const ChartScaleControls: Component = (): JSX.Element => {
             : `Decimals, fixed ${decimalsMode()}`
         }
         aria-label="Price decimals"
-        aria-pressed={decimalsMode() === 'auto'}
+        aria-pressed={(decimalsMode() === 'auto') ? 'true' : 'false'}
         data-testid="axis-chart-scale-decimals"
         onClick={onDecimals}
       >
@@ -416,8 +411,8 @@ export const ChartScaleControls: Component = (): JSX.Element => {
         title="Chart settings"
         data-tip="Chart settings"
         aria-label="Chart settings"
-        aria-pressed={chartSettingsOpen()}
-        aria-expanded={chartSettingsOpen()}
+        aria-pressed={(chartSettingsOpen()) ? 'true' : 'false'}
+        aria-expanded={(chartSettingsOpen()) ? 'true' : 'false'}
         data-testid="axis-chart-scale-settings"
         onClick={() => toggleChartSettings()}
       >

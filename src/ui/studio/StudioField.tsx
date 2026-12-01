@@ -13,16 +13,10 @@
  * @module ui/studio/StudioField
  */
 
-import type { JSX } from 'solid-js';
-import {
-  Show,
-  createContext,
-  createEffect,
-  createSignal,
-  createUniqueId,
-  onCleanup,
-  useContext,
-} from 'solid-js';
+import { createTrackedEffect, Show, createContext, createSignal, createUniqueId, onCleanup, useContext } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
+
 import { Icons } from '../icons';
 import { stepNativeInput } from './step-input';
 
@@ -33,7 +27,7 @@ export type StudioFieldContextValue = {
 };
 
 /** Context published by {@link StudioField}; controls read it instead of receiving ids as props. */
-export const StudioFieldContext = createContext<StudioFieldContextValue | undefined>(undefined);
+export const StudioFieldContext = createContext<StudioFieldContextValue | null>(null);
 
 async function writeClipboard(text: string): Promise<boolean> {
   try {
@@ -108,8 +102,7 @@ export function StudioField(props: {
 
   return (
     <div
-      class={`ax-field${props.class ? ` ${props.class}` : ''}`}
-      classList={{ 'is-invalid': !!props.error }}
+      class={[`ax-field${props.class ? ` ${props.class}` : ''}`, { 'is-invalid': !!props.error }]}
       data-testid={props.testId}
       data-invalid={props.error ? 'true' : undefined}
     >
@@ -136,9 +129,9 @@ export function StudioField(props: {
           </span>
         </div>
       </Show>
-      <StudioFieldContext.Provider value={{ hintId: hintId(), errorId: errorId() }}>
+      <StudioFieldContext value={{ hintId: hintId(), errorId: errorId() }}>
         {props.children}
-      </StudioFieldContext.Provider>
+      </StudioFieldContext>
       <Show when={props.hint}>
         <p class="ax-hint" id={hintId()}>
           {props.hint}
@@ -238,7 +231,7 @@ export function StudioInput(props: {
   let inputEl: HTMLInputElement | undefined;
   let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     setLive(props.value === undefined || props.value === null ? '' : String(props.value));
   });
 
@@ -296,8 +289,7 @@ export function StudioInput(props: {
 
   return (
     <div
-      class={`ax-input-shell${props.class ? ` ${props.class}` : ''}`}
-      classList={{
+      class={[`ax-input-shell${props.class ? ` ${props.class}` : ''}`, {
         'ax-input-shell--mono': !!props.mono,
         'ax-input-shell--number': props.type === 'number',
         'ax-shell--compact': !!props.compact,
@@ -307,7 +299,7 @@ export function StudioInput(props: {
         'is-readonly': !!props.readonly,
         'is-loading': !!props.loading,
         'has-value': live().length > 0,
-      }}
+      }]}
     >
       <Show when={props.icon}>
         <span class="ax-input-adorn ax-input-adorn--lead" aria-hidden="true">
@@ -321,14 +313,13 @@ export function StudioInput(props: {
         ref={inputEl}
         id={props.id}
         type={type()}
-        class="ax-input ax-input--bare"
-        classList={{ 'ax-input--mono': !!props.mono }}
+        class={["ax-input ax-input--bare", { 'ax-input--mono': !!props.mono }]}
         value={props.value ?? ''}
         placeholder={props.placeholder}
         disabled={props.disabled}
         readonly={props.readonly}
-        aria-invalid={props.invalid ? true : undefined}
-        aria-busy={props.loading ? true : undefined}
+        aria-invalid={props.invalid  ? 'true' : undefined}
+        aria-busy={props.loading  ? 'true' : undefined}
         aria-describedby={describedBy()}
         aria-label={props.ariaLabel}
         title={props.title}
@@ -339,7 +330,7 @@ export function StudioInput(props: {
         max={props.max}
         step={props.step}
         inputmode={props.inputmode}
-        maxLength={props.maxLength}
+        maxlength={props.maxLength}
         onInput={(e) => emitInput(e.currentTarget.value)}
         onChange={(e) => {
           setLive(e.currentTarget.value);
@@ -364,11 +355,10 @@ export function StudioInput(props: {
       </Show>
       <Show when={props.showCount && props.maxLength}>
         <span
-          class="ax-input-count"
-          classList={{
+          class={["ax-input-count", {
             'is-near': nearLimit(),
             'is-over': live().length > (props.maxLength ?? 0),
-          }}
+          }]}
           aria-hidden="true"
         >
           {live().length}/{props.maxLength}
@@ -391,8 +381,7 @@ export function StudioInput(props: {
         <Show when={showCopy()}>
           <button
             type="button"
-            class="ax-input-action"
-            classList={{ 'is-success': copied() }}
+            class={["ax-input-action", { 'is-success': copied() }]}
             title={copied() ? 'Copied' : 'Copy'}
             aria-label={copied() ? 'Copied' : 'Copy value'}
             onClick={() => void copy()}
@@ -408,7 +397,7 @@ export function StudioInput(props: {
             class="ax-input-action"
             title={revealed() ? 'Hide value' : 'Show value'}
             aria-label={revealed() ? 'Hide value' : 'Show value'}
-            aria-pressed={revealed()}
+            aria-pressed={(revealed()) ? 'true' : 'false'}
             onClick={() => setRevealed((v) => !v)}
           >
             <Show when={revealed()} fallback={<Icons.eye />}>
@@ -480,13 +469,12 @@ export function StudioSelect(props: {
 
   return (
     <div
-      class={`ax-select-shell${props.class ? ` ${props.class}` : ''}`}
-      classList={{
+      class={[`ax-select-shell${props.class ? ` ${props.class}` : ''}`, {
         'is-invalid': !!props.invalid,
         'is-disabled': !!props.disabled,
         'has-icon': !!props.icon,
         'ax-shell--compact': !!props.compact,
-      }}
+      }]}
     >
       <Show when={props.icon}>
         <span class="ax-input-adorn ax-input-adorn--lead" aria-hidden="true">
@@ -498,7 +486,7 @@ export function StudioSelect(props: {
         class="ax-input ax-select ax-select--bare"
         value={props.value}
         disabled={props.disabled}
-        aria-invalid={props.invalid ? true : undefined}
+        aria-invalid={props.invalid  ? 'true' : undefined}
         aria-describedby={describedBy()}
         aria-label={props.ariaLabel}
         title={props.title}
@@ -539,11 +527,10 @@ export function StudioToggle(props: {
 
   return (
     <label
-      class={`ax-toggle ax-toggle--${props.size || 'md'}${props.class ? ` ${props.class}` : ''}`}
-      classList={{
+      class={[`ax-toggle ax-toggle--${props.size || 'md'}${props.class ? ` ${props.class}` : ''}`, {
         'is-checked': props.checked,
         'is-disabled': !!props.disabled,
-      }}
+      }]}
       for={inputId()}
     >
       <input
@@ -552,7 +539,7 @@ export function StudioToggle(props: {
         role="switch"
         checked={props.checked}
         disabled={props.disabled}
-        aria-checked={props.checked}
+        aria-checked={(props.checked) ? 'true' : 'false'}
         aria-describedby={props.hint ? hintId() : undefined}
         data-testid={props.testId}
         onChange={(e) => props.onChange(e.currentTarget.checked)}

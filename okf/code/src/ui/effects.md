@@ -7,7 +7,7 @@ tags: [code, effects, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-01T18:07:47Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/ui/effects"
@@ -27,10 +27,11 @@ okf_lock: generated
 
 # Packages
 
-`solid-js`, `solid-js/store`
+`solid-js`
 
 # Depends on
 
+* [src/store](/code/src/store.md)
 * [src/ui/studio](/code/src/ui/studio.md)
 * [src/utils](/code/src/utils.md)
 

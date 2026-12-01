@@ -9,7 +9,7 @@
  * @module ui/studio/StudioTextarea
  */
 
-import { Show, createEffect, createSignal, useContext } from 'solid-js';
+import { Show, createSignal, useContext, createTrackedEffect } from 'solid-js';
 import { StudioFieldContext } from './StudioField';
 
 /**
@@ -45,7 +45,9 @@ export function StudioTextarea(props: {
   const [live, setLive] = createSignal(props.value ?? '');
   let areaEl: HTMLTextAreaElement | undefined;
 
-  createEffect(() => setLive(props.value ?? ''));
+  createTrackedEffect(() => {
+    setLive(props.value ?? '');
+  });
 
   const resize = () => {
     const el = areaEl;
@@ -54,7 +56,7 @@ export function StudioTextarea(props: {
     el.style.height = `${el.scrollHeight}px`;
   };
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     // Track programmatic value updates; typing resizes in onInput.
     props.value;
     resize();
@@ -68,28 +70,26 @@ export function StudioTextarea(props: {
 
   return (
     <div
-      class={`ax-textarea-shell${props.class ? ` ${props.class}` : ''}`}
-      classList={{
+      class={[`ax-textarea-shell${props.class ? ` ${props.class}` : ''}`, {
         'is-invalid': !!props.invalid,
         'is-disabled': !!props.disabled,
         'is-autosize': !!props.autosize,
         'ax-textarea-shell--mono': !!props.mono,
-      }}
+      }]}
     >
       <textarea
         ref={areaEl}
         id={props.id}
-        class="ax-input ax-textarea"
-        classList={{ 'ax-input--mono': !!props.mono }}
+        class={["ax-input ax-textarea", { 'ax-input--mono': !!props.mono }]}
         value={props.value ?? ''}
         placeholder={props.placeholder}
         rows={props.autosize ? 1 : (props.rows ?? 3)}
         disabled={props.disabled}
         readonly={props.readonly}
-        aria-invalid={props.invalid ? true : undefined}
+        aria-invalid={props.invalid  ? 'true' : undefined}
         aria-describedby={describedBy()}
         aria-label={props.ariaLabel}
-        maxLength={props.maxLength}
+        maxlength={props.maxLength}
         data-testid={props.testId}
         onInput={(e) => {
           setLive(e.currentTarget.value);
@@ -104,11 +104,10 @@ export function StudioTextarea(props: {
       />
       <Show when={props.showCount && props.maxLength}>
         <span
-          class="ax-input-count"
-          classList={{
+          class={["ax-input-count", {
             'is-near': nearLimit(),
             'is-over': live().length > (props.maxLength ?? 0),
-          }}
+          }]}
           aria-hidden="true"
         >
           {live().length}/{props.maxLength}

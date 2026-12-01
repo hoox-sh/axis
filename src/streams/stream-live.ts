@@ -34,8 +34,10 @@
  * @module streams/stream-live
  */
 
-import { unwrap } from 'solid-js/store';
+
 import { getManager, setDataToChart } from '../chart/manager-access';
+import { snapshot } from 'solid-js';
+
 import { FALLBACK_MAJORS } from '../data/symbol-catalog';
 import { intervalToSec } from '../data/bars-gaps';
 import { browserBlocksDirectCexRest } from '../data/worker-origin';
@@ -816,7 +818,7 @@ export async function streamEvalScript(ind: Indicator): Promise<void> {
     // `ind.inputValues` is a Solid store Proxy — postMessage cannot clone it
     // ("Proxy object could not be cloned"). Unwrap before it hits the wire.
     const plainInputs = ind.inputValues
-      ? (unwrap(ind.inputValues) as Record<string, unknown>)
+      ? (snapshot(ind.inputValues) as Record<string, unknown>)
       : undefined;
     await w.evalScript({
       subId: ind.id,

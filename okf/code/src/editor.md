@@ -7,7 +7,7 @@ tags: [code, editor]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-09T05:20:23Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/editor"
@@ -64,7 +64,7 @@ okf_lock: generated
 
 # Packages
 
-`@codemirror/autocomplete`, `@codemirror/commands`, `@codemirror/language`, `@codemirror/search`, `@codemirror/state`, `@codemirror/view`, `@lezer/highlight`, `solid-js`
+`@codemirror/autocomplete`, `@codemirror/commands`, `@codemirror/language`, `@codemirror/search`, `@codemirror/state`, `@codemirror/view`, `@lezer/highlight`, `@solidjs/web`, `solid-js`
 
 # Depends on
 

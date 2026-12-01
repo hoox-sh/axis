@@ -26,7 +26,9 @@
  * Sizes: xs / m / l presets or raw px via `HooxLogoSize`.
  */
 
-import { type Component, type JSX, onCleanup, onMount, splitProps } from 'solid-js';
+import { type Component, onCleanup, omit, onSettled } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 
 /** Preset or raw pixel size for the brand mark. */
 export type HooxLogoSize = 'xs' | 'm' | 'l' | number;
@@ -180,24 +182,16 @@ function runHoverFlicker(svg: SVGSVGElement, timers: number[]): Promise<void> {
 
 /** HOOX geometric SVG mark with optional continuous or hover flicker. */
 export const HooxLogo: Component<HooxLogoProps> = (props): JSX.Element => {
-  const [local, rest] = splitProps(props, [
-    'size',
-    'animate',
-    'introFlicker',
-    'hoverFlicker',
-    'class',
-    'title',
-    'data-testid',
-  ]);
+  const rest = omit(props, 'size', 'animate', 'introFlicker', 'hoverFlicker', 'class', 'title', 'data-testid');
   let svgEl: SVGSVGElement | undefined;
   let flickering = false;
   let hoverTimers: number[] = [];
 
-  const px = () => resolveLogoSize(local.size ?? 'm');
-  const hoverOn = () => local.hoverFlicker ?? !local.animate;
+  const px = () => resolveLogoSize(props.size ?? 'm');
+  const hoverOn = () => props.hoverFlicker ?? !props.animate;
 
   const flicker = (): Promise<void> => {
-    if (!svgEl || flickering || local.animate) return Promise.resolve();
+    if (!svgEl || flickering || props.animate) return Promise.resolve();
     flickering = true;
     hoverTimers = [];
     return runHoverFlicker(svgEl, hoverTimers).finally(() => {
@@ -210,10 +204,10 @@ export const HooxLogo: Component<HooxLogoProps> = (props): JSX.Element => {
     void flicker();
   };
 
-  onMount(() => {
+  onSettled(() => {
     // Intro: flicker once when the mark appears (then hover-only), unless the
     // continuous loader animation owns the mark.
-    if (local.introFlicker) void flicker();
+    if (props.introFlicker) void flicker();
   });
   onCleanup(() => {
     flickering = false;
@@ -230,15 +224,15 @@ export const HooxLogo: Component<HooxLogoProps> = (props): JSX.Element => {
       viewBox="0 0 1505.3611 1330.7858"
       width={px()}
       height={px()}
-      class={`hoox-logo block shrink-0 ${local.animate ? 'hoox-logo--loader' : ''} ${local.class || ''}`}
+      class={`hoox-logo block shrink-0 ${props.animate ? 'hoox-logo--loader' : ''} ${props.class || ''}`}
       role="img"
-      aria-label={local.title || 'HOOX'}
-      data-testid={local['data-testid'] || 'hoox-logo'}
-      data-size={typeof local.size === 'string' ? local.size : undefined}
+      aria-label={props.title || 'HOOX'}
+      data-testid={props['data-testid'] || 'hoox-logo'}
+      data-size={typeof props.size === 'string' ? props.size : undefined}
       onMouseEnter={onEnter}
       {...rest}
     >
-      <title>{local.title || 'HOOX'}</title>
+      <title>{props.title || 'HOOX'}</title>
       <HooxLogoPaths />
     </svg>
   );

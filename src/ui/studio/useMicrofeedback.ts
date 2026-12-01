@@ -18,8 +18,8 @@
  * @module ui/studio/useMicrofeedback
  */
 
-import { createSignal, onCleanup } from 'solid-js';
-import type { Accessor } from 'solid-js';
+import { createSignal, onCleanup, type Accessor } from 'solid-js';
+
 import type { FeedbackState } from './AppButton';
 
 /**

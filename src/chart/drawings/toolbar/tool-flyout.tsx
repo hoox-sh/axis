@@ -26,7 +26,7 @@
  * @module chart/drawings/toolbar/tool-flyout
  */
 
-import { type Component, For, onMount } from 'solid-js';
+import { type Component, For, onSettled } from 'solid-js';
 import { store } from '../../../store';
 import type { DrawingToolId } from '../../drawing-types';
 import { toolLabel } from '../../drawing-types';
@@ -51,7 +51,7 @@ export const ToolFlyout: Component<{
 }> = (props): JSX.Element => {
   let listRef: HTMLDivElement | undefined;
 
-  onMount(() => {
+  onSettled(() => {
     listRef?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
   });
 
@@ -98,9 +98,8 @@ export const ToolFlyout: Component<{
           <button
             type="button"
             role="menuitemradio"
-            aria-checked={props.activeId === tid}
-            class="axis-draw-flyout-item"
-            classList={{ 'is-active': props.activeId === tid }}
+            aria-checked={(props.activeId === tid) ? 'true' : 'false'}
+            class={["axis-draw-flyout-item", { 'is-active': props.activeId === tid }]}
             title={titleWithShortcut(toolLabel(tid), toolChord(tid, store.shortcuts.overrides))}
             onClick={() => props.onSelect(tid)}
           >

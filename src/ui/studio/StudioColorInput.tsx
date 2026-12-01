@@ -12,7 +12,7 @@
  * @module ui/studio/StudioColorInput
  */
 
-import { For, Show, createEffect, createMemo, createSignal, useContext } from 'solid-js';
+import { For, Show, createMemo, createSignal, useContext, createTrackedEffect } from 'solid-js';
 import {
   PINE_NAMED_COLORS,
   parseColorInput,
@@ -62,7 +62,7 @@ export function StudioColorInput(props: {
   const [draft, setDraft] = createSignal(props.value);
   const [focused, setFocused] = createSignal(false);
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     setDraft(props.value);
   });
 
@@ -95,12 +95,11 @@ export function StudioColorInput(props: {
 
   return (
     <div
-      class="ax-color-input"
-      classList={{
+      class={["ax-color-input", {
         'is-invalid': invalid(),
         'is-focused': focused(),
         'is-disabled': !!props.disabled,
-      }}
+      }]}
       data-testid={props.testId}
     >
       <span class="ax-color-input-swatch" title="Pick a color">
@@ -123,7 +122,7 @@ export function StudioColorInput(props: {
         spellcheck={false}
         autocomplete="off"
         disabled={props.disabled}
-        aria-invalid={invalid() ? true : undefined}
+        aria-invalid={invalid() ? 'true' : undefined}
         aria-describedby={describedBy()}
         title={
           invalid()

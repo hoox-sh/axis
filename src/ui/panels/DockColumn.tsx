@@ -93,12 +93,11 @@ export const DockColumn: Component<{ side: Side }> = (props) : JSX.Element => {
   return (
     <div
       id={HOST[props.side]}
-      class={`axis-dock-col axis-dock-col-${props.side}`}
-      classList={{
+      class={[`axis-dock-col axis-dock-col-${props.side}`, {
         'is-empty': empty(),
         'is-mobile-collapsed': collapsed() && !empty(),
         'is-tablet-overlay': overlay() && !empty(),
-      }}
+      }]}
       data-dock={props.side}
       data-dock-count={ids().length}
       data-dock-overlay={overlay() && !empty() ? 'tablet' : undefined}

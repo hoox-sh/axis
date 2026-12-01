@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "src/ui"
-description: "src/ui contains AboutModal.tsx, AgentPanel.tsx, AlertsPanel.tsx, and 92 more files."
+description: "src/ui contains AboutModal.tsx, AgentPanel.tsx, AlertsPanel.tsx, and 93 more files."
 resource: "src/ui"
 tags: [code, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-23T19:28:52Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/ui"
@@ -43,6 +43,7 @@ okf_lock: generated
 * `HooxLogo.tsx` — HooxLogo, HooxLogoPaths, HooxLogoProps, HooxLogoSize, resolveLogoSize
 * `LayerPanel.tsx` — LayerPanel
 * `MaintenancePage.tsx` — MaintenancePage
+* `McpChip.tsx` — McpChip, McpChipProps
 * `McpConnectCta.tsx` — McpConnectCta, mcpNeedsConnect
 * `McpHud.tsx` — MCP_ACTIVITY_WINDOW_MS, McpHud
 * `Modal.tsx` — Modal, ModalProps
@@ -114,9 +115,15 @@ okf_lock: generated
 * `watchlist-row.ts` — bigPriceSizeClass, formatCompactVolume, rangePercent
 * `watchlist-spark.ts` — SPARK_LIMIT, SPARK_MIN_INTERVAL_MS, noteSparkPrice, resetWatchlistSparks, seedSpark, sparkPath, sparkSeries
 
+# Other files
+
+* `motion.css`
+* `research-chrome.css`
+* `shell-chrome.css`
+
 # Packages
 
-`${item.name}`, `${name}`, `lucide-solid`, `solid-js`, `solid-js/store`, `solid-js/web`
+`${item.name}`, `${name}`, `@solidjs/web`, `lucide-solid`, `solid-js`
 
 # Depends on
 
@@ -153,6 +160,7 @@ okf_lock: generated
 * [src/ui/runtime](/code/src/ui/runtime.md)
 * [src/ui/script-settings](/code/src/ui/script-settings.md)
 * [src/ui/shortcuts](/code/src/ui/shortcuts.md)
+* [src/ui/status](/code/src/ui/status.md)
 * [src/ui/studio](/code/src/ui/studio.md)
 * [src/ui/theme-panel](/code/src/ui/theme-panel.md)
 * [src/update](/code/src/update.md)
@@ -183,6 +191,7 @@ okf_lock: generated
 * [src/ui/runtime](/code/src/ui/runtime.md)
 * [src/ui/settings](/code/src/ui/settings.md)
 * [src/ui/shortcuts](/code/src/ui/shortcuts.md)
+* [src/ui/status](/code/src/ui/status.md)
 * [src/ui/studio](/code/src/ui/studio.md)
 * [src/ui/theme-panel](/code/src/ui/theme-panel.md)
 * [src/ui/wire](/code/src/ui/wire.md)
@@ -208,6 +217,7 @@ okf_lock: generated
 * [src/ui/script-settings](/code/src/ui/script-settings.md)
 * [src/ui/settings](/code/src/ui/settings.md)
 * [src/ui/shortcuts](/code/src/ui/shortcuts.md)
+* [src/ui/status](/code/src/ui/status.md)
 * [src/ui/studio](/code/src/ui/studio.md)
 * [src/ui/theme-panel](/code/src/ui/theme-panel.md)
 * [src/ui/wire](/code/src/ui/wire.md)

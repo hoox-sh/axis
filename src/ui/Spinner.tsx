@@ -27,7 +27,7 @@
  * @module ui/Spinner
  */
 
-import type { Component } from 'solid-js';
+import { type Component } from 'solid-js';
 import { Icons } from './icons';
 
 /** Props for the shared spinner: pixel size, extra classes, and a11y label. */

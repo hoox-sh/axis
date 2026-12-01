@@ -7,7 +7,7 @@ tags: [code, data]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-16T21:28:50Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/data"
@@ -52,7 +52,7 @@ okf_lock: generated
 
 # Packages
 
-`empty dataset`, `solid-js`, `solid-js/store`, `unreadable`
+`empty dataset`, `solid-js`, `unreadable`
 
 # Depends on
 
@@ -92,6 +92,7 @@ okf_lock: generated
 * [src/ui/extras](/code/src/ui/extras.md)
 * [src/ui/mobile](/code/src/ui/mobile.md)
 * [src/ui/settings](/code/src/ui/settings.md)
+* [src/ui/status](/code/src/ui/status.md)
 * [src/workers](/code/src/workers.md)
 * [tests](/code/tests.md)
 * [tests/bench](/code/tests/bench.md)

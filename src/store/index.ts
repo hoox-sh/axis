@@ -39,8 +39,9 @@
  * Types: {@link ./types.ts}. Panel chrome shapes: `ui/panels/types`.
  */
 
-import { batch } from 'solid-js';
-import { createStore, reconcile, unwrap } from 'solid-js/store';
+
+import { createStore, reconcile, snapshot } from 'solid-js';
+import { legacyStoreSetter } from './legacy-setter';
 import { scheduleLiveFrame } from './live-frame';
 import { shouldMarkNeedsRerun } from '../chart/live-guards';
 import { resetAllEngineHoleHolds, resetEngineHoleHold } from '../indicators/engine-hole-state';
@@ -2031,7 +2032,10 @@ function seedStoreState(overlay: Partial<AppState> | null | undefined): AppState
  * Reactive app state + setter. Hydrated once at module load from localStorage.
  * Prefer domain helpers below for multi-field updates that must persist correctly.
  */
-export const [store, setStore] = createStore<AppState>(seedStoreState(loadPersisted()));
+export const [store, setStoreRaw] = createStore<AppState>(seedStoreState(loadPersisted()));
+
+/** Solid 1.x path-setter adapter — see `legacy-setter.ts`. */
+export const setStore = legacyStoreSetter(setStoreRaw);
 
 /** True when market-field changes should fetch OHLCV automatically (default on). */
 export function isAutoloadEnabled(): boolean {
@@ -2128,40 +2132,40 @@ function buildPersistPayload(opts?: { slim?: boolean }): Record<string, unknown>
     datasetPersistence: s.datasetPersistence,
     theme: s.theme,
     chartType: s.chartType,
-    chartTheme: unwrap(s.chartTheme),
-    savedChartThemes: unwrap(s.savedChartThemes ?? []),
-    savedBarThemes: unwrap(s.savedBarThemes ?? []),
+    chartTheme: snapshot(s.chartTheme),
+    savedChartThemes: snapshot(s.savedChartThemes ?? []),
+    savedBarThemes: snapshot(s.savedBarThemes ?? []),
     activeSavedThemeId: s.activeSavedThemeId ?? null,
     activeBarThemeId: s.activeBarThemeId ?? null,
-    strategyUi: unwrap(s.strategyUi),
+    strategyUi: snapshot(s.strategyUi),
     uiScale: s.uiScale,
-    editor: unwrap(s.editor),
-    editorInputValues: unwrap(s.editorInputValues),
-    editorStrategyProps: unwrap(s.editorStrategyProps),
-    scripts: unwrap(s.scripts),
-    pineTablesLocation: unwrap(s.pineTablesLocation ?? {}),
-    panes: unwrap(s.panes),
-    watchlist: unwrap(s.watchlist),
-    extras: unwrap(s.extras),
-    topbar: unwrap(s.topbar),
-    onchain: unwrap(s.onchain),
-    drawingUi: unwrap(s.drawingUi),
-    indicatorPanel: unwrap(s.indicatorPanel),
-    dataViewPanel: unwrap(s.dataViewPanel),
-    layerPanel: unwrap(s.layerPanel),
-    alertsPanel: unwrap(s.alertsPanel),
-    resultsPanel: unwrap(s.resultsPanel),
+    editor: snapshot(s.editor),
+    editorInputValues: snapshot(s.editorInputValues),
+    editorStrategyProps: snapshot(s.editorStrategyProps),
+    scripts: snapshot(s.scripts),
+    pineTablesLocation: snapshot(s.pineTablesLocation ?? {}),
+    panes: snapshot(s.panes),
+    watchlist: snapshot(s.watchlist),
+    extras: snapshot(s.extras),
+    topbar: snapshot(s.topbar),
+    onchain: snapshot(s.onchain),
+    drawingUi: snapshot(s.drawingUi),
+    indicatorPanel: snapshot(s.indicatorPanel),
+    dataViewPanel: snapshot(s.dataViewPanel),
+    layerPanel: snapshot(s.layerPanel),
+    alertsPanel: snapshot(s.alertsPanel),
+    resultsPanel: snapshot(s.resultsPanel),
     resultsAutoOpen: !!s.resultsAutoOpen,
     tier: s.tier,
-    logsPanel: unwrap(s.logsPanel),
-    statusPanel: unwrap(s.statusPanel),
+    logsPanel: snapshot(s.logsPanel),
+    statusPanel: snapshot(s.statusPanel),
     live: {
       streamId: s.live?.streamId,
       preferAfterLoad: s.live?.preferAfterLoad !== false,
       rerunOn: s.live?.rerunOn === 'bar-close' ? 'bar-close' : 'every-tick',
     },
     drawingTool: s.drawingTool,
-    drawingPrefs: unwrap(s.drawingPrefs),
+    drawingPrefs: snapshot(s.drawingPrefs),
     profilerEnabled: s.profilerEnabled,
     inlineDebugEnabled: s.inlineDebugEnabled,
     debugPinsEnabled: s.debugPinsEnabled,
@@ -2170,18 +2174,18 @@ function buildPersistPayload(opts?: { slim?: boolean }): Record<string, unknown>
     editorRightRail: normalizeEditorRightRail(s.editorRightRail),
     editorMinimapEnabled: normalizeEditorRightRail(s.editorRightRail) === 'minimap',
     editorFeatureBarEnabled: s.editorFeatureBarEnabled,
-    shortcuts: unwrap(s.shortcuts ?? { overrides: {} }),
+    shortcuts: snapshot(s.shortcuts ?? { overrides: {} }),
     editorIntel: readEditorIntel(s.editorIntel),
     lastValueLabelsVisible: s.lastValueLabelsVisible,
     lastValueNamesVisible: s.lastValueNamesVisible,
     priceScaleLabelsVisible: s.priceScaleLabelsVisible,
     priceScaleDecimals: normalizePriceScaleDecimalsMode(s.priceScaleDecimals),
-    activePlugins: unwrap(s.activePlugins),
+    activePlugins: snapshot(s.activePlugins),
     provider: persistProviderSession(s.provider || DEFAULT_PROVIDER),
     // Secrets (cloud apiKey, git token, agent key) are vaulted above and
     // stripped here — the durable payload never carries them (D1).
     pluginsConfig: sanitizePluginsConfigForPersist(
-      unwrap(s.pluginsConfig) as Record<string, Record<string, unknown>>,
+      snapshot(s.pluginsConfig) as Record<string, Record<string, unknown>>,
     ),
     compare: {
       enabled: !!compare?.enabled,
@@ -2193,22 +2197,22 @@ function buildPersistPayload(opts?: { slim?: boolean }): Record<string, unknown>
       hud: telemetry?.hud || DEFAULTS.telemetry.hud,
       shareOnError: telemetry?.shareOnError === true,
     },
-    notifications: unwrap(s.notifications) ?? hydrateNotifications(undefined),
+    notifications: snapshot(s.notifications) ?? hydrateNotifications(undefined),
   };
 
   // Optional layout bags (may be undefined on older sessions)
-  if (s.panelChrome != null) base['panelChrome'] = unwrap(s.panelChrome);
+  if (s.panelChrome != null) base['panelChrome'] = snapshot(s.panelChrome);
   const legacy = s as typeof s & { panelWindows?: unknown; dockLayout?: unknown };
-  if (legacy['panelWindows'] != null) base['panelWindows'] = unwrap(legacy['panelWindows']);
-  if (legacy['dockLayout'] != null) base['dockLayout'] = unwrap(legacy['dockLayout']);
-  if (s.chartLayout != null) base['chartLayout'] = unwrap(s.chartLayout);
+  if (legacy['panelWindows'] != null) base['panelWindows'] = snapshot(legacy['panelWindows']);
+  if (legacy['dockLayout'] != null) base['dockLayout'] = snapshot(legacy['dockLayout']);
+  if (s.chartLayout != null) base['chartLayout'] = snapshot(s.chartLayout);
 
   if (opts?.slim) {
     base['drawings'] = [];
     base['savedLayouts'] = [];
   } else {
-    base['drawings'] = unwrap(s.drawings);
-    base['savedLayouts'] = unwrap(s.savedLayouts ?? []);
+    base['drawings'] = snapshot(s.drawings);
+    base['savedLayouts'] = snapshot(s.savedLayouts ?? []);
   }
 
   return base;
@@ -2456,11 +2460,11 @@ function pushToastEntry(level: LogLevel, message: string, source: string) {
     if (dup && now - dup.ts < windowMs) {
       setStore(
         'toasts',
-        (t) => t.id === dup.id,
+        (t: AppState['toasts'][number]) => t.id === dup.id,
         'count',
-        (c) => (typeof c === 'number' ? c + 1 : 2),
+        (c: number) => (typeof c === 'number' ? c + 1 : 2),
       );
-      setStore('toasts', (t) => t.id === dup.id, 'ts', now);
+      setStore('toasts', (t: AppState['toasts'][number]) => t.id === dup.id, 'ts', now);
       return;
     }
   }
@@ -2633,7 +2637,7 @@ function applyLastRunMs(result: unknown) {
  * rewrite the panels in place.
  */
 function copyRunPayload(result: unknown): unknown {
-  const raw = unwrap(result);
+  const raw = snapshot(result);
   if (Array.isArray(raw)) return raw.slice();
   if (raw != null && typeof raw === 'object') return { ...(raw as Record<string, unknown>) };
   return raw;
@@ -3018,7 +3022,7 @@ export function setFeedStatus(
     verified?: AppState['live']['feeds'][string]['verified'];
   },
 ): void {
-  batch(() => {
+  (() => {
     setStore('live', 'feeds', key, {
       key,
       status,
@@ -3028,7 +3032,7 @@ export function setFeedStatus(
       ...(extra?.verified !== undefined ? { verified: extra.verified } : {}),
       updatedAt: Date.now(),
     });
-  });
+  })();
 }
 
 /** Drop a feed subscription entry (symbol switch, unsubscribe, release). */
@@ -3037,9 +3041,9 @@ export function clearFeedStatus(key: string): void {
   const feeds = { ...store.live.feeds };
   delete feeds[key];
   // reconcile replaces keys (plain setStore merges nested objects)
-  batch(() => {
+  (() => {
     setStore('live', 'feeds', reconcile(feeds));
-  });
+  })();
 }
 
 /**
@@ -3052,14 +3056,14 @@ export function setScriptStatus(
   message?: string,
   verified?: AppState['live']['scriptStatus'][string]['verified'],
 ): void {
-  batch(() => {
+  (() => {
     setStore('live', 'scriptStatus', indicatorId, {
       status,
       ...(message !== undefined ? { message } : {}),
       ...(verified !== undefined ? { verified } : {}),
       updatedAt: Date.now(),
     });
-  });
+  })();
 }
 
 /** Drop a per-script runtime status entry. */
@@ -3068,9 +3072,9 @@ export function clearScriptStatus(indicatorId: string): void {
   const scriptStatus = { ...store.live.scriptStatus };
   delete scriptStatus[indicatorId];
   // reconcile replaces keys (plain setStore merges nested objects)
-  batch(() => {
+  (() => {
     setStore('live', 'scriptStatus', reconcile(scriptStatus));
-  });
+  })();
 }
 
 /** True when pre-eval found errors and is not still pending. */
@@ -3167,11 +3171,11 @@ function restoreSlotBarsToActivePlane(slotId: string): void {
   const cached = getSlotBars(slotId);
   if (!cached.length || cached === store.bars) return;
   const epoch = ++slotRefreshEpoch;
-  batch(() => {
+  (() => {
     setStore('bars', cached);
     setBarPlaneFull(cached, { bumpGen: true });
     setStore('chartDataGen', (g) => (typeof g === 'number' ? g + 1 : 1));
-  });
+  })();
   void refreshAfterSlotBarsRestore(store.symbol, store.interval, epoch).catch(() => {
     /* best effort — user can press Load / Run manually */
   });
@@ -3525,11 +3529,11 @@ export function mergeLiveTail(base: readonly Bar[], live: readonly Bar[]): Bar[]
  */
 export function setBarsQuiet(bars: Bar[]): void {
   const view = sliceToChartWindow(bars);
-  batch(() => {
+  (() => {
     setStore('bars', view);
     const slotId = getActiveSlotId() || store.chartLayout?.activeId;
     if (slotId) setSlotBars(slotId, view, false);
-  });
+  })();
 }
 
 /**
@@ -3564,7 +3568,7 @@ export function loadBars(bars: Bar[], symbol: string, interval: string, exchange
     (!!barPlane.symbol && barPlane.symbol !== symbol) ||
     (!!barPlane.interval && barPlane.interval !== interval);
   // One reactive flush for Topbar + ChartHost + StatusBar (not 5 micro-updates)
-  batch(() => {
+  (() => {
     setStore('bars', view);
     perfMark('axis:loadBars:setStore');
     setBarPlaneFull(view, { symbol, interval, exchange, bumpGen: true });
@@ -3596,7 +3600,7 @@ export function loadBars(bars: Bar[], symbol: string, interval: string, exchange
         setStore('chartLayout', 'slots', idx, 'exchange', exchange);
       }
     }
-  });
+  })();
   persist();
   if (marketChanged) {
     queueMicrotask(() => {
@@ -4113,7 +4117,7 @@ export function appendBar(bar: Bar, via?: 'worker' | 'venue'): BarAppendResult {
       // OHLC actually persists. unwrap() returns a deep copy — Object.assign on
       // it never reached store.bars, so live ticks never updated closed candles'
       // OHLC and a subsequent full setData painted stale (collapsed) values.
-      const tipRef = unwrap(tip) as Bar;
+      const tipRef = snapshot(tip) as Bar;
       const payload = normalizeBarPayload(bar, tipRef);
       if (!payload) {
         chartDebug('appendBar', {
@@ -4189,7 +4193,7 @@ export function appendBar(bar: Bar, via?: 'worker' | 'venue'): BarAppendResult {
   // non-finite field. If a price field is non-finite and the tip fallback is
   // also non-finite/missing, the bar is unusable — reject it rather than
   // write a NaN or fabricated 0-priced candle into store.bars.
-  const prevTip = n > 0 ? (unwrap(store.bars[n - 1]!) as Bar) : undefined;
+  const prevTip = n > 0 ? (snapshot(store.bars[n - 1]!) as Bar) : undefined;
   const sanitized = normalizeBarPayload(bar, prevTip);
   if (!sanitized) {
     chartDebug('appendBar', {
@@ -4209,7 +4213,7 @@ export function appendBar(bar: Bar, via?: 'worker' | 'venue'): BarAppendResult {
   // becomes historical at the moment the next bar starts. Mark it closed so
   // indicators/alerts and the chart treat it as immutable history.
   if (n > 0) {
-    const tipRef = unwrap(store.bars[n - 1]!) as Bar;
+    const tipRef = snapshot(store.bars[n - 1]!) as Bar;
     if (tipRef && tipRef.closed !== true) {
       // setStore (not Object.assign on unwrap() copy) so the closed flag
       // actually persists in store.bars for subsequent reads.
@@ -4234,7 +4238,7 @@ export function appendBar(bar: Bar, via?: 'worker' | 'venue'): BarAppendResult {
     // object is wrapped in its own proxy, so slicing the proxy allocates one
     // proxy per bar on every new candle. One copy, not two: the tail is
     // pushed into the sliced array instead of spread into a new one.
-    const raw = unwrap(b) as Bar[];
+    const raw = snapshot(b) as Bar[];
     const next = raw.slice(n - (limit - 1));
     next.push(bar);
     frameTipIndex = next.length - 1;
@@ -4260,13 +4264,13 @@ export function appendBar(bar: Bar, via?: 'worker' | 'venue'): BarAppendResult {
     if (n === barPlane.length) {
       setBarPlaneAppend(bar, n);
     } else {
-      setBarPlaneFull(unwrap(store.bars) as Bar[], { bumpGen: false });
+      setBarPlaneFull(snapshot(store.bars) as Bar[], { bumpGen: false });
     }
   }
   perfMark('axis:appendBar:store');
   // New candle: the previous tip is now history, so the price's previous close
   // moves with it. Same batch as the bar write.
-  commitPriceFromTip(unwrap(store.bars) as Bar[], store.symbol);
+  commitPriceFromTip(snapshot(store.bars) as Bar[], store.symbol);
   if (store.live.lastBarTime !== bar.time) {
     setStore('live', 'lastBarTime', bar.time);
   }
@@ -4440,16 +4444,16 @@ function flushLiveFrame(): void {
   frameTipIndex = null;
   frameTick = null;
   if (tip != null && tip >= 0 && tip < store.bars.length && store.bars[tip]) {
-    const cur = unwrap(store.bars[tip]) as Bar;
+    const cur = snapshot(store.bars[tip]) as Bar;
     // Compare-and-skip: if no field changed since the last flush, spreading
     // the tip again writes nothing new — skip the store write and the plane.
     if (!frameTipSnapshot || !sameBarFields(frameTipSnapshot, cur)) {
       setStore('bars', tip, { ...cur });
-      setBarPlaneTip(unwrap(store.bars[tip]) as Bar);
+      setBarPlaneTip(snapshot(store.bars[tip]) as Bar);
       liveFrameProbe.tipWrites += 1;
       liveFrameProbe.lastTipIndex = tip;
       frameTipSnapshot = { ...cur };
-      commitPriceFromTip(unwrap(store.bars) as Bar[], store.symbol);
+      commitPriceFromTip(snapshot(store.bars) as Bar[], store.symbol);
     }
   }
   if (tick && (tick.symbol == null || tick.symbol === store.symbol)) {
@@ -4486,11 +4490,11 @@ export function toggleTheme(): void {
   setStore('theme', next);
   const presetId = next === 'light' ? 'void-light' : 'void-dark';
   const chartTheme = withPreset(presetId);
-  batch(() => {
+  (() => {
     setStore('chartTheme', chartTheme);
     setStore('activeSavedThemeId', null);
     setStore('activeBarThemeId', null);
-  });
+  })();
   applyThemeToDocument(chartTheme);
   getThemeManager().setState(chartTheme);
   persist();
@@ -4499,12 +4503,12 @@ export function toggleTheme(): void {
 /** Apply a named chart theme preset (void-dark, void-light, classic, …). */
 export function setChartThemePreset(presetId: string): void {
   const chartTheme = withPreset(presetId);
-  batch(() => {
+  (() => {
     setStore('chartTheme', chartTheme);
     setStore('theme', chartTheme.base);
     setStore('activeSavedThemeId', null);
     setStore('activeBarThemeId', null);
-  });
+  })();
   applyThemeToDocument(chartTheme);
   getThemeManager().setState(chartTheme);
   persist();
@@ -4514,12 +4518,12 @@ export function setChartThemePreset(presetId: string): void {
 export function setChartThemeToken(key: string, value: ThemeTokenValue): void {
   const next = withTokenOverride(store.chartTheme || defaultChartThemeState(), key, value);
   const barEdit = getTokenDef(key)?.group === 'bar';
-  batch(() => {
+  (() => {
     setStore('chartTheme', next);
     // keep chrome theme base in sync
     setStore('theme', next.base);
     if (barEdit) setStore('activeBarThemeId', null);
-  });
+  })();
   applyThemeToDocument(next);
   getThemeManager().setState(next);
   persist();
@@ -4581,14 +4585,14 @@ export function saveCustomTheme(name: string): SavedCustomTheme {
     activeBarThemeId: store.activeBarThemeId,
     previousBar: existing?.barTheme ?? null,
   });
-  batch(() => {
+  (() => {
     setStore('savedChartThemes', (list) =>
       upsertByName(list || [], item.name, item.id, item, MAX_SAVED_THEMES),
     );
     setStore('activeSavedThemeId', item.id);
     setStore('chartTheme', 'barThemeId', item.barTheme.refId);
     setStore('activeBarThemeId', item.barTheme.refId);
-  });
+  })();
   persist();
   appendLog('ok', `Theme saved · ${item.name}`, 'theme', { toast: true });
   return item;
@@ -4606,14 +4610,14 @@ export function updateCustomTheme(id: string): boolean {
     activeBarThemeId: store.activeBarThemeId,
     previousBar: prev.barTheme,
   });
-  batch(() => {
+  (() => {
     setStore('savedChartThemes', (list) =>
       (list || []).map((theme) => (theme.id === id ? item : theme)),
     );
     setStore('activeSavedThemeId', item.id);
     setStore('chartTheme', 'barThemeId', item.barTheme.refId);
     setStore('activeBarThemeId', item.barTheme.refId);
-  });
+  })();
   persist();
   appendLog('ok', `Theme updated · ${item.name}`, 'theme', { toast: true });
   return true;
@@ -4661,10 +4665,10 @@ export function renameCustomTheme(id: string, name: string): ThemeLibraryWrite {
  * when it pointed at that entry. The theme's bar coloring is left untouched.
  */
 export function deleteCustomTheme(id: string): void {
-  batch(() => {
+  (() => {
     setStore('savedChartThemes', (list) => (list || []).filter((theme) => theme.id !== id));
     if (store.activeSavedThemeId === id) setStore('activeSavedThemeId', null);
-  });
+  })();
   persist();
 }
 
@@ -4681,7 +4685,7 @@ export function applyCustomTheme(id: string): boolean {
     ? (store.savedBarThemes || []).find((bar) => bar.id === found.barTheme.refId)
     : undefined;
   const linked = lib && barTokensEqual(barTokensFromState(painted), lib.tokens) ? lib.id : null;
-  batch(() => {
+  (() => {
     setStore(
       'chartTheme',
       linked === painted.barThemeId ? painted : { ...painted, barThemeId: linked },
@@ -4689,7 +4693,7 @@ export function applyCustomTheme(id: string): boolean {
     setStore('theme', painted.base);
     setStore('activeSavedThemeId', found.id);
     setStore('activeBarThemeId', linked);
-  });
+  })();
   paintChartTheme(store.chartTheme);
   persist();
   appendLog('ok', `Theme applied · ${found.name}`, 'theme', { toast: true });
@@ -4713,7 +4717,7 @@ export function saveBarColorTheme(name: string): BarColorTheme {
     updatedAt: Date.now(),
   };
   const activeId = store.activeSavedThemeId;
-  batch(() => {
+  (() => {
     setStore('savedBarThemes', (list) =>
       upsertByName(list || [], item.name, item.id, item, MAX_BAR_THEMES),
     );
@@ -4724,7 +4728,7 @@ export function saveBarColorTheme(name: string): BarColorTheme {
     });
     setStore('activeBarThemeId', item.id);
     setStore('chartTheme', 'barThemeId', item.id);
-  });
+  })();
   persist();
   appendLog('ok', `Bar coloring saved · ${item.name}`, 'theme', { toast: true });
   return item;
@@ -4739,12 +4743,12 @@ export function updateBarColorTheme(id: string): boolean {
     tokens: barTokensFromState(store.chartTheme),
     updatedAt: Date.now(),
   };
-  batch(() => {
+  (() => {
     setStore('savedBarThemes', (list) => (list || []).map((bar) => (bar.id === id ? item : bar)));
     setStore('savedChartThemes', (list) => syncBarThemeIntoCharts(list || [], item));
     setStore('activeBarThemeId', item.id);
     setStore('chartTheme', 'barThemeId', item.id);
-  });
+  })();
   persist();
   appendLog('ok', `Bar coloring updated · ${item.name}`, 'theme', { toast: true });
   return true;
@@ -4773,10 +4777,10 @@ export function renameBarColorTheme(id: string, name: string): ThemeLibraryWrite
     tokens: { ...prev.tokens },
     updatedAt: Date.now(),
   };
-  batch(() => {
+  (() => {
     setStore('savedBarThemes', (rows) => (rows || []).map((bar) => (bar.id === id ? item : bar)));
     setStore('savedChartThemes', (rows) => syncBarThemeIntoCharts(rows || [], item));
-  });
+  })();
   persist();
   return 'ok';
 }
@@ -4787,12 +4791,12 @@ export function renameBarColorTheme(id: string, name: string): ThemeLibraryWrite
  * stay on the chart.
  */
 export function deleteBarColorTheme(id: string): void {
-  batch(() => {
+  (() => {
     setStore('savedBarThemes', (list) => (list || []).filter((bar) => bar.id !== id));
     setStore('savedChartThemes', (list) => detachBarThemeRef(list || [], id));
     if (store.activeBarThemeId === id) setStore('activeBarThemeId', null);
     if (store.chartTheme?.barThemeId === id) setStore('chartTheme', 'barThemeId', null);
-  });
+  })();
   persist();
 }
 
@@ -4809,7 +4813,7 @@ export function applyBarColorTheme(id: string): boolean {
     bar.id,
   );
   const activeId = store.activeSavedThemeId;
-  batch(() => {
+  (() => {
     setStore('chartTheme', painted);
     setStore('theme', painted.base);
     setStore('activeBarThemeId', bar.id);
@@ -4818,7 +4822,7 @@ export function applyBarColorTheme(id: string): boolean {
         (list || []).map((theme) => (theme.id === activeId ? attachBarTheme(theme, bar) : theme)),
       );
     }
-  });
+  })();
   paintChartTheme(painted);
   persist();
   return true;

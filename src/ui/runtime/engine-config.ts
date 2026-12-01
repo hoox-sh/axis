@@ -12,7 +12,7 @@
  * @module ui/runtime/engine-config
  */
 
-import { reconcile } from 'solid-js/store';
+import { reconcile } from 'solid-js';
 import { store, setStore, flushPersist, setStatus, setActivePlugin } from '../../store';
 import { getEngine } from '../../engines/catalog';
 import { pluginKey } from '../../plugins/types';

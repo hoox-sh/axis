@@ -29,16 +29,7 @@
  * @module ui/VolumeProfileOverlay
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  onMount,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, createTrackedEffect, onSettled } from 'solid-js';
 import { store } from '../store';
 import { barPlane } from '../stores/bars';
 import { getManager } from '../chart/manager-access';
@@ -52,6 +43,7 @@ import {
 } from '../chart/volume-profile';
 import { measureChartPlotRect } from '../chart/plot-rect';
 import { RIGHT_PRICE_SCALE_WIDTH } from '../chart/series-factory';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 const HIST_WIDTH = 88;
 
@@ -125,7 +117,8 @@ export const VolumeProfileOverlay: Component = (): JSX.Element => {
     });
   };
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     measurePane();
     const ro =
       typeof ResizeObserver !== 'undefined'
@@ -146,14 +139,15 @@ export const VolumeProfileOverlay: Component = (): JSX.Element => {
       measurePane();
       bump();
     }, 400);
-    onCleanup(() => {
+    cleanups.add(() => {
       ro?.disconnect();
       window.removeEventListener('resize', onVis);
       clearInterval(iv);
     });
+    return () => cleanups.dispose();
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     void store.chartDataGen;
     void barPlane.length;
     void volumeProfileEnabled();
@@ -267,7 +261,7 @@ export const VolumeProfileOverlay: Component = (): JSX.Element => {
       }}
       class="absolute inset-0 z-[8] pointer-events-none overflow-hidden"
       data-testid="axis-volume-profile-root"
-      aria-hidden={!volumeProfileEnabled()}
+      aria-hidden={(!volumeProfileEnabled()) ? 'true' : 'false'}
     >
       <Show when={layout()}>
         {(lay) => (

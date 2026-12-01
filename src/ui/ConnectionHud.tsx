@@ -215,7 +215,7 @@ function ChipShell(props: {
         data-hud-chip={props.id}
         data-hud-state={props.state || 'idle'}
         title={props.title}
-        aria-expanded={active()}
+        aria-expanded={(active()) ? 'true' : 'false'}
         aria-haspopup="dialog"
         onClick={(e) => {
           e.stopPropagation();
@@ -565,7 +565,7 @@ function ComposeChip(props: { snap: () => HudSnapshot }) {
         class={`axis-status-capsule ${open() ? 'is-active' : ''}`}
         data-testid="axis-hud-compose"
         title="Source, stream, engine, and storage. Open Data or Studio."
-        aria-expanded={open()}
+        aria-expanded={(open()) ? 'true' : 'false'}
         aria-haspopup="dialog"
         onClick={() => setOpen((v) => !v)}
       >
@@ -658,8 +658,7 @@ export const ConnectionHud: Component = (): JSX.Element => {
 
   return (
     <div
-      class="axis-connection-hud flex items-center gap-1 flex-nowrap min-w-0 flex-shrink-0 overflow-hidden"
-      classList={{ 'is-compact': !rawChips() }}
+      class={["axis-connection-hud flex items-center gap-1 flex-nowrap min-w-0 flex-shrink-0 overflow-hidden", { 'is-compact': !rawChips() }]}
       data-testid="axis-connection-hud"
       data-compact={compact() ? '1' : '0'}
       data-mode={rawChips() ? 'chips' : 'compact'}

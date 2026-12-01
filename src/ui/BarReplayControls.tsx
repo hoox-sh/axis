@@ -24,15 +24,7 @@
  * @module ui/BarReplayControls
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createEffect,
-  createSignal,
-  onCleanup,
-  onMount,
-} from 'solid-js';
+import { type Component, For, Show, createSignal, createTrackedEffect, onSettled } from 'solid-js';
 import { store } from '../store';
 import type { Bar } from '../store/types';
 import { snapChartToRecentBars, setDataToChart } from '../chart/manager-access';
@@ -59,6 +51,7 @@ import {
 import { stopLive } from '../streams/multiplex';
 import { barPlane } from '../stores/bars';
 import { Icons } from './icons';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 function applyVisibleToChart(fit = false) {
   const full = barPlane.bars as Bar[];
@@ -124,7 +117,8 @@ export const BarReplayControls: Component = (): JSX.Element => {
     }, REPLAY_TICK_MS);
   };
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     const unsub = subscribeReplay((st) => {
       setState(st);
       if (st.active) applyVisibleToChart(false);
@@ -143,15 +137,16 @@ export const BarReplayControls: Component = (): JSX.Element => {
       setState(getReplayState());
     };
     document.addEventListener('keydown', onKey);
-    onCleanup(() => {
+    cleanups.add(() => {
       unsub();
       clearTimer();
       document.removeEventListener('keydown', onKey);
     });
+    return () => cleanups.dispose();
   });
 
   // Live streaming wins — exit replay if user (or auto) starts live
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (store.live.active && isReplayActive()) {
       exitBarReplay();
       setState(getReplayState());
@@ -159,7 +154,7 @@ export const BarReplayControls: Component = (): JSX.Element => {
   });
 
   // History reload while replaying: re-clamp length + re-paint prefix
-  createEffect(() => {
+  createTrackedEffect(() => {
     const gen = store.chartDataGen;
     const n = barPlane.length;
     void gen;

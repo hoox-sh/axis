@@ -65,13 +65,12 @@ export const AlertRow: Component<AlertRowProps> = (props): JSX.Element => {
 
   return (
     <li
-      class="ax-alerts-row"
-      classList={{
+      class={["ax-alerts-row", {
         'is-fired': tone() === 'fired',
         'is-armed': tone() === 'armed',
         'is-off': tone() === 'disabled',
         'is-menu-open': props.menuOpen,
-      }}
+      }]}
       data-testid="axis-alerts-row"
       data-alert-id={props.alert.id}
       data-enabled={props.alert.enabled ? '1' : '0'}
@@ -81,7 +80,7 @@ export const AlertRow: Component<AlertRowProps> = (props): JSX.Element => {
         <button
           type="button"
           class="ax-alerts-toggle"
-          aria-pressed={props.alert.enabled}
+          aria-pressed={(props.alert.enabled) ? 'true' : 'false'}
           title={props.alert.enabled ? 'Disable alert' : 'Enable alert'}
           aria-label={
             props.alert.enabled ? `Disable ${props.alert.name}` : `Enable ${props.alert.name}`
@@ -114,8 +113,7 @@ export const AlertRow: Component<AlertRowProps> = (props): JSX.Element => {
           </div>
           <div class="ax-alerts-meta">
             <span
-              class="ax-alerts-fired"
-              classList={{ 'is-recent': tone() === 'fired' }}
+              class={["ax-alerts-fired", { 'is-recent': tone() === 'fired' }]}
               title={`Last fired: ${formatLastFired(props.alert.lastFiredAt)}`}
             >
               {formatLastFiredRelative(props.alert.lastFiredAt, props.now())}
@@ -148,8 +146,7 @@ export const AlertRow: Component<AlertRowProps> = (props): JSX.Element => {
         <div class="ax-alerts-row-actions">
           <button
             type="button"
-            class="ax-alerts-icon"
-            classList={{ 'is-on': props.alert.notifyBrowser !== false }}
+            class={["ax-alerts-icon", { 'is-on': props.alert.notifyBrowser !== false }]}
             title={
               props.alert.notifyBrowser === false
                 ? 'Enable browser notification'
@@ -167,11 +164,10 @@ export const AlertRow: Component<AlertRowProps> = (props): JSX.Element => {
           </button>
           <button
             type="button"
-            class="ax-alerts-icon"
-            classList={{ 'is-on': props.menuOpen }}
+            class={["ax-alerts-icon", { 'is-on': props.menuOpen }]}
             title="Alert actions"
             aria-label={`Actions for ${props.alert.name}`}
-            aria-expanded={props.menuOpen}
+            aria-expanded={(props.menuOpen) ? 'true' : 'false'}
             data-testid="axis-alerts-row-menu"
             onClick={() => props.onMenuOpenChange(props.menuOpen ? null : props.alert)}
           >

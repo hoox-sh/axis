@@ -16,7 +16,7 @@ import { _resetSourceRegistrationFlag } from '../src/sources/catalog';
 import { _resetStreamRegistrationFlag } from '../src/streams/catalog';
 import { _resetEngineRegistrationFlag } from '../src/engines/catalog';
 import { _resetStorageRegistrationFlag } from '../src/storage/catalog';
-import { reconcile } from 'solid-js/store';
+import { reconcile } from 'solid-js';
 import { setStore, setActivePlugin, applyProviderVaultAuth } from '../src/store';
 import { clearCredentials } from '../src/data/credentials';
 import {

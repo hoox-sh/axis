@@ -26,7 +26,8 @@
  * @module onchain/jobs
  */
 
-import { createStore, produce } from 'solid-js/store';
+import { createStore } from 'solid-js';
+import { legacyStoreSetter } from '../store/legacy-setter';
 import { normalizeProtocolSlug } from './adapters';
 import { kickOnchainHealthProbe } from './health';
 import { errMessage } from '../utils/errors';
@@ -82,7 +83,8 @@ const MAX_CONCURRENT = 2;
 /** Cap retained terminal jobs. */
 const MAX_RETAINED_JOBS = 20;
 
-const [jobsState, setJobsState] = createStore<JobsState>({ jobs: [] });
+const [jobsState, setJobsStateRaw] = createStore<JobsState>({ jobs: [] });
+const setJobsState = legacyStoreSetter(setJobsStateRaw);
 
 /** Reactive Solid store for job list UI. */
 export { jobsState as onchainJobsState };
@@ -138,11 +140,11 @@ function syncJob(j: InternalJob): void {
   const pub = publicJob(j);
   setJobsState(
     'jobs',
-    produce((list) => {
+    (list) => {
       const i = list.findIndex((x) => x.id === j.id);
       if (i >= 0) list[i] = pub;
       else list.unshift(pub);
-    }),
+    },
   );
   if (isTerminalStatus(j.status)) pruneJobList();
 }
@@ -387,10 +389,10 @@ export function dismissOnchainJob(id: string): void {
   internals.delete(jid);
   setJobsState(
     'jobs',
-    produce((list) => {
+    (list) => {
       const i = list.findIndex((x) => x.id === jid);
       if (i >= 0) list.splice(i, 1);
-    }),
+    },
   );
 }
 

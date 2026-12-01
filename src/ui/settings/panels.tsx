@@ -14,15 +14,7 @@
  * @module ui/settings/panels
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, onCleanup, createTrackedEffect } from 'solid-js';
 import {
   store,
   setStatus,
@@ -520,7 +512,7 @@ function IntelNum(props: {
   onChange: (v: number) => void;
 }) {
   const [draft, setDraft] = createSignal(String(props.value));
-  createEffect(() => {
+  createTrackedEffect(() => {
     setDraft(String(props.value));
   });
   const commit = (raw: string) => {

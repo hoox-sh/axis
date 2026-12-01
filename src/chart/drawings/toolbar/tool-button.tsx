@@ -29,7 +29,9 @@
  * @module chart/drawings/toolbar/tool-button
  */
 
-import { type Component, type JSX, Show } from 'solid-js';
+import { type Component, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 import './density.css';
 
 /**
@@ -53,14 +55,13 @@ export const ToolRailButton: Component<{
 }> = (props): JSX.Element => (
   <button
     type="button"
-    class={`axis-draw-btn${props.class ? ` ${props.class}` : ''}`}
-    classList={{
+    class={[`axis-draw-btn${props.class ? ` ${props.class}` : ''}`, {
       'is-active': !!props.active,
       'is-pressed': !!props.pressed,
-    }}
+    }]}
     title={props.title}
     aria-label={props.label}
-    aria-pressed={props.pressed ?? props.active ?? false}
+    aria-pressed={(props.pressed ?? props.active ?? false) ? 'true' : 'false'}
     disabled={props.disabled}
     data-testid={props.testId}
     onClick={props.onSelect}
@@ -82,11 +83,10 @@ export const ToolCaret: Component<{
 }> = (props): JSX.Element => (
   <button
     type="button"
-    class="axis-draw-caret"
-    classList={{ 'is-down': !!props.down, 'is-open': props.expanded }}
+    class={["axis-draw-caret", { 'is-down': !!props.down, 'is-open': props.expanded }]}
     aria-label={props.label}
     aria-haspopup="menu"
-    aria-expanded={props.expanded}
+    aria-expanded={(props.expanded) ? 'true' : 'false'}
     title={props.title}
     data-drawing-caret
     onClick={(e) => {

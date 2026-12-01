@@ -26,7 +26,7 @@
  */
 
 import { type Component, For, Show, createMemo, createSignal } from 'solid-js';
-import { produce } from 'solid-js/store';
+
 import { store, setStore, persist, resetShortcuts, setShortcutOverride } from '../../store';
 import {
   AppButton,
@@ -290,9 +290,9 @@ export const KeyboardSettingsPanel: Component = () : JSX.Element => {
                               setStore(
                                 'shortcuts',
                                 'overrides',
-                                produce((bag) => {
+                                (bag) => {
                                   delete bag[def.id];
-                                }),
+                                },
                               );
                               persist();
                             }}

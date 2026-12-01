@@ -16,7 +16,9 @@
  */
 
 import { Show, createSignal, onCleanup } from 'solid-js';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
+
 
 /** Visual language for the button surface: soft glass, signal accent, or terminal. */
 export type ButtonDesign = 'soft' | 'signal' | 'term';
@@ -168,8 +170,8 @@ export function AppButton(props: {
       type={props.type ?? 'button'}
       class={cls()}
       disabled={props.disabled || state() === 'loading'}
-      aria-busy={state() === 'loading'}
-      aria-pressed={props.active ?? undefined}
+      aria-busy={(state() === 'loading') ? 'true' : 'false'}
+      aria-pressed={props.active ? 'true' : undefined}
       aria-live="polite"
       title={props.title}
       data-testid={props.testId}

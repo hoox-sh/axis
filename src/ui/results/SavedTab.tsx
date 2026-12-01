@@ -30,7 +30,9 @@
  * @module ui/results/SavedTab
  */
 
-import { type JSX, For, Show, createEffect, createMemo, createSignal } from 'solid-js';
+import { For, Show, createMemo, createSignal, createTrackedEffect } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 import { appendLog } from '../../store';
 import { formatMoney } from '../../results/strategy';
 import { sortSavedRuns, SAVED_SORTS, type SavedSort } from '../../results/overlay';
@@ -107,7 +109,7 @@ export function SavedTab(props: SavedTabProps): JSX.Element {
   };
 
   /** Drop selections that are no longer in the list (after reload/delete). */
-  createEffect(() => {
+  createTrackedEffect(() => {
     const present = new Set(props.runs().map(runKey));
     setSelectedRuns((prev) => {
       if (!prev.size) return prev;
@@ -221,7 +223,7 @@ export function SavedTab(props: SavedTabProps): JSX.Element {
                 type="checkbox"
                 checked={allVisibleSelected()}
                 ref={(el) => {
-                  createEffect(() => {
+                  createTrackedEffect(() => {
                     el.indeterminate = selectedRuns().size > 0 && !allVisibleSelected();
                   });
                 }}
@@ -297,8 +299,7 @@ export function SavedTab(props: SavedTabProps): JSX.Element {
                 const stats = readSavedStats(run.stats);
                 return (
                   <li
-                    class="ax-row ax-results-saved-row"
-                    classList={{ 'is-selected': isRunSelected(run) }}
+                    class={["ax-row ax-results-saved-row", { 'is-selected': isRunSelected(run) }]}
                     data-testid="axis-results-saved-row"
                   >
                     <label class="ax-results-rowcheck" title="Select this run">
@@ -379,10 +380,9 @@ export function SavedTab(props: SavedTabProps): JSX.Element {
                             <span class="ax-saved-stat" title="Max drawdown">
                               <span class="ax-saved-stat-k">Max DD</span>
                               <span
-                                class="ax-saved-stat-v"
-                                classList={{
+                                class={["ax-saved-stat-v", {
                                   'ax-table-neg': (stats.maxDD ?? 0) > 0.00005,
-                                }}
+                                }]}
                               >
                                 {stats.maxDD != null
                                   ? stats.maxDD > 0.00005

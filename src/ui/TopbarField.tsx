@@ -31,7 +31,9 @@
  * @module ui/TopbarField
  */
 
-import { type Component, type JSX, Show, splitProps } from 'solid-js';
+import { type Component, Show, omit } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 
 /** Field kind rendered by {@link TopbarField}: text input, select, or static value. */
 export type TopbarFieldVariant = 'input' | 'select' | 'static';
@@ -74,55 +76,35 @@ export type TopbarFieldProps = {
  * Focus ring lives on the shell (`.axis-tb-field:focus-within`).
  */
 export const TopbarField: Component<TopbarFieldProps> = (props): JSX.Element => {
-  const [local, rest] = splitProps(props, [
-    'label',
-    'id',
-    'title',
-    'class',
-    'testId',
-    'variant',
-    'mono',
-    'children',
-    'disabled',
-    'value',
-    'placeholder',
-    'onChange',
-    'onInput',
-    'onBlur',
-    'onKeyDown',
-    'spellcheck',
-    'autocomplete',
-    'name',
-    'trailing',
-  ]);
+  const rest = omit(props, 'label', 'id', 'title', 'class', 'testId', 'variant', 'mono', 'children', 'disabled', 'value', 'placeholder', 'onChange', 'onInput', 'onBlur', 'onKeyDown', 'spellcheck', 'autocomplete', 'name', 'trailing');
 
-  const variant = () => local.variant ?? 'input';
-  const controlId = () => local.id;
+  const variant = () => props.variant ?? 'input';
+  const controlId = () => props.id;
   const controlClass = () =>
     [
       'axis-tb-field-control',
       variant() === 'static' ? 'axis-tb-field-control--static' : '',
-      local.mono ? 'tabular-nums' : '',
+      props.mono ? 'tabular-nums' : '',
     ]
       .filter(Boolean)
       .join(' ');
   const shellClass = () =>
     [
       'axis-tb-field',
-      local.mono ? 'axis-tb-field--mono' : '',
+      props.mono ? 'axis-tb-field--mono' : '',
       variant() === 'select' ? 'axis-tb-field--select' : '',
       variant() === 'static' ? 'axis-tb-field--static' : '',
-      local.disabled ? 'axis-tb-field--disabled' : '',
-      local.trailing ? 'axis-tb-field--trailing' : '',
-      local.class || '',
+      props.disabled ? 'axis-tb-field--disabled' : '',
+      props.trailing ? 'axis-tb-field--trailing' : '',
+      props.class || '',
     ]
       .filter(Boolean)
       .join(' ');
 
   return (
-    <div class={shellClass()} title={local.title} {...rest}>
+    <div class={shellClass()} title={props.title} {...rest}>
       <label class="axis-tb-field-label" for={controlId() || undefined}>
-        {local.label}
+        {props.label}
       </label>
 
       <Show when={variant() === 'input'}>
@@ -130,17 +112,17 @@ export const TopbarField: Component<TopbarFieldProps> = (props): JSX.Element => 
           type="text"
           id={controlId()}
           class={controlClass()}
-          data-testid={local.testId}
-          disabled={local.disabled}
-          value={local.value as string | number | undefined}
-          name={local.name}
-          placeholder={local.placeholder}
-          spellcheck={local.spellcheck}
-          autocomplete={local.autocomplete as JSX.HTMLAutocomplete | undefined}
-          onInput={local.onInput}
-          onChange={local.onChange as JSX.EventHandlerUnion<HTMLInputElement, Event> | undefined}
-          onBlur={local.onBlur as JSX.EventHandlerUnion<HTMLInputElement, FocusEvent> | undefined}
-          onKeyDown={local.onKeyDown}
+          data-testid={props.testId}
+          disabled={props.disabled}
+          value={props.value as string | number | undefined}
+          name={props.name}
+          placeholder={props.placeholder}
+          spellcheck={props.spellcheck}
+          autocomplete={props.autocomplete as JSX.HTMLAutocomplete | undefined}
+          onInput={props.onInput}
+          onChange={props.onChange as JSX.EventHandlerUnion<HTMLInputElement, Event> | undefined}
+          onBlur={props.onBlur as JSX.EventHandlerUnion<HTMLInputElement, FocusEvent> | undefined}
+          onKeyDown={props.onKeyDown}
         />
       </Show>
 
@@ -148,25 +130,25 @@ export const TopbarField: Component<TopbarFieldProps> = (props): JSX.Element => 
         <select
           id={controlId()}
           class={controlClass()}
-          data-testid={local.testId}
-          disabled={local.disabled}
-          value={local.value as string | number | string[] | undefined}
-          name={local.name}
-          onChange={local.onChange as JSX.EventHandlerUnion<HTMLSelectElement, Event> | undefined}
-          onBlur={local.onBlur as JSX.EventHandlerUnion<HTMLSelectElement, FocusEvent> | undefined}
+          data-testid={props.testId}
+          disabled={props.disabled}
+          value={props.value as string | number | string[] | undefined}
+          name={props.name}
+          onChange={props.onChange as JSX.EventHandlerUnion<HTMLSelectElement, Event> | undefined}
+          onBlur={props.onBlur as JSX.EventHandlerUnion<HTMLSelectElement, FocusEvent> | undefined}
         >
-          {local.children}
+          {props.children}
         </select>
       </Show>
 
       <Show when={variant() === 'static'}>
-        <div id={controlId()} class={controlClass()} data-testid={local.testId}>
-          {local.children ?? local.value}
+        <div id={controlId()} class={controlClass()} data-testid={props.testId}>
+          {props.children ?? props.value}
         </div>
       </Show>
 
-      <Show when={!!local.trailing}>
-        <div class="axis-tb-field-trailing">{local.trailing}</div>
+      <Show when={!!props.trailing}>
+        <div class="axis-tb-field-trailing">{props.trailing}</div>
       </Show>
     </div>
   );

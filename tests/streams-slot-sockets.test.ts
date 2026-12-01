@@ -5,7 +5,7 @@
 
 import './setup';
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import { reconcile } from 'solid-js/store';
+import { reconcile } from 'solid-js';
 import { setIngestWorkerAvailableForTests } from '../src/hp/workers/host';
 import { setEngineApiKey } from '../src/storage/vault';
 import { setStore, store } from '../src/store';

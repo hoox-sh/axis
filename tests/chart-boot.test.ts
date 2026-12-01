@@ -19,8 +19,8 @@ describe('multi-chart grid boot', () => {
     const host = readFileSync(join(root, 'src/chart/ChartHost.tsx'), 'utf8');
     const marker = host.indexOf('Inactive slots: paint whenever');
     expect(marker).toBeGreaterThan(-1);
-    const start = host.indexOf('createEffect', marker);
-    const end = host.indexOf('createEffect', start + 1);
+    const start = host.indexOf('createTrackedEffect', marker);
+    const end = host.indexOf('createTrackedEffect', start + 1);
     const block = host.slice(start, end);
     // The pane is created with an empty series map. Requiring an existing
     // candle series here made the effect bail, so a hydrated sibling stayed
@@ -33,7 +33,7 @@ describe('multi-chart grid boot', () => {
   it('hydrates every sibling cell when the workspace mounts', () => {
     const ws = readFileSync(join(root, 'src/chart/ChartWorkspace.tsx'), 'utf8');
     expect(ws).toContain('hydrateSiblingSlots');
-    expect(ws).toContain('onMount(() => {');
+    expect(ws).toContain('onSettled(() => {');
   });
 });
 

@@ -27,7 +27,7 @@
  * @module editor/PyneEditor
  */
 
-import { type Component, createEffect, onMount, onCleanup } from 'solid-js';
+import { type Component, createTrackedEffect, onSettled } from 'solid-js';
 import {
   EditorView,
   keymap,
@@ -80,6 +80,7 @@ import {
   IDLE_EDITOR_ACTIVITY,
   type EditorObservedActivity,
 } from './language-features';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 /** Cursor position reported by {@link PyneEditorRef.getCursor}. */
 export type PyneEditorCursor = { line: number; col: number; offset: number };
@@ -461,7 +462,8 @@ export const PyneEditor: Component<Props> = (props) : JSX.Element => {
     view.requestMeasure();
   };
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     // Run/format/debug-toggling keymap, wrapped in Prec.high so it beats the
     // default CM keymap mounted below. Mod-S / Mod-G are owned by the shortcut
     // Hub (tabbed-editor provides fallbacks), so they are not bound here.
@@ -590,7 +592,7 @@ export const PyneEditor: Component<Props> = (props) : JSX.Element => {
       ro.observe(containerRef);
     }
     syncMinimap();
-    onCleanup(() => {
+    cleanups.add(() => {
       window.removeEventListener('axis-editor-goto-line', onGotoLine);
       ro?.disconnect();
       minimap?.destroy();
@@ -599,50 +601,51 @@ export const PyneEditor: Component<Props> = (props) : JSX.Element => {
       view?.destroy();
       view = undefined;
     });
+    return () => cleanups.dispose();
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     // Track profiler props; push into CM when they change after mount.
     void props.profilerProfile;
     void props.profilerEnabled;
     syncProfiler();
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     void props.inlineDebug;
     void props.inlineDebugEnabled;
     syncInlineDebug();
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     void props.debugPins;
     void props.debugPinsEnabled;
     syncDebugPins();
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const diags = props.diagnostics;
     void (diags?.length ?? 0);
     void (diags ?? []).map((d) => `${d.line}:${d.from}:${d.message}`).join('|');
     syncDiagnostics();
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     void props.rulerEnabled;
     syncRuler();
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     void props.wrapEnabled;
     syncWrap();
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     void props.minimapEnabled;
     syncMinimap();
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const intel = readEditorIntel(store.editorIntel);
     void intel.hoverEnabled;
     void intel.preevalEnabled;

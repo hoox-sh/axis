@@ -39,17 +39,7 @@
  * Built-ins register at module load (`registerBuiltins`) before first paint.
  */
 
-import {
-  type Component,
-  createEffect,
-  createSignal,
-  onMount,
-  onCleanup,
-  Show,
-  ErrorBoundary,
-  lazy,
-  Suspense,
-} from 'solid-js';
+import { type Component, createSignal, Show, Errored, lazy, Loading, createTrackedEffect, onSettled } from 'solid-js';
 import { Topbar } from './ui/Topbar';
 import { StatusBar } from './ui/StatusBar';
 import { ShortcutHub } from './ui/shortcuts/Hub';
@@ -157,6 +147,7 @@ import { installPresentationControls, setPresentationRoot } from './ui/presentat
 import { StorageChangePrompt } from './ui/StorageChangePrompt';
 import { startMcpHost } from './mcp';
 import { engineFamilyForText } from './plugins/engine-family';
+import { cleanupCollector } from './store/cleanup-collector';
 
 /** Primary charting workspace component mounted by `index.tsx`. */
 export const App: Component = (): JSX.Element => {
@@ -205,7 +196,7 @@ export const App: Component = (): JSX.Element => {
       document.title = pendingTitle;
     }
   };
-  createEffect(() => {
+  createTrackedEffect(() => {
     // One price object feeds the title, the HUD, the panels, and the mobile
     // header. Nothing here re-derives a price from bars + tick + stream state.
     const price = priceView();
@@ -224,7 +215,8 @@ export const App: Component = (): JSX.Element => {
     }
   });
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     // Full chrome + chart CSS vars (not only data-theme)
     applyThemeToDocument(store.chartTheme);
     applyUiScale(store.uiScale);
@@ -477,7 +469,7 @@ export const App: Component = (): JSX.Element => {
     window.addEventListener('dragleave', onWinDragLeave, winOpts);
     window.addEventListener('drop', onWinDrop, winOpts);
 
-    onCleanup(() => {
+    cleanups.add(() => {
       stopMcp();
       unsub();
       unsubPanelWin();
@@ -491,6 +483,7 @@ export const App: Component = (): JSX.Element => {
       window.removeEventListener('dragleave', onWinDragLeave, winOpts);
       window.removeEventListener('drop', onWinDrop, winOpts);
     });
+    return () => cleanups.dispose();
   });
 
   return (
@@ -536,10 +529,10 @@ export const App: Component = (): JSX.Element => {
         <DockColumn side="left" />
 
         {/* Center: chart shrinks when left/right columns open (not overlaid).
-            Nested ErrorBoundary keeps topbar/status alive if chart host dies. */}
+            Nested Errored keeps topbar/status alive if chart host dies. */}
         <div class="flex-1 flex min-w-0 min-h-0 overflow-hidden bg-bg-base relative">
           <CurrentPriceCard />
-          <ErrorBoundary
+          <Errored
             fallback={errorFallback({
               variant: 'inline',
               source: 'chart',
@@ -553,7 +546,7 @@ export const App: Component = (): JSX.Element => {
             })}
           >
             <ChartWorkspace />
-          </ErrorBoundary>
+          </Errored>
           {/* Chart-overlay panels: dock-shaped, inner chart edges, no shrink */}
           <ChartOverlayHost side="left" />
           <ChartOverlayHost side="right" />
@@ -595,9 +588,9 @@ export const App: Component = (): JSX.Element => {
 
       {/* Panel Solid trees (DOM portaled into dock columns / float root) */}
       <Show when={isPanelOpen('watchlist') || store.watchlist.open}>
-        <Suspense fallback={null}>
+        <Loading fallback={null}>
           <Watchlist />
-        </Suspense>
+        </Loading>
       </Show>
       <Show when={isPanelOpen('layers')}>
         <LayerPanel />
@@ -619,7 +612,7 @@ export const App: Component = (): JSX.Element => {
         <PricePanel />
       </Show>
       <IndicatorPanel />
-      <Suspense fallback={null}>
+      <Loading fallback={null}>
         <AlertsPanel />
         <LibraryPanel
           getDoc={() => editorRef.getDoc()}
@@ -659,11 +652,11 @@ export const App: Component = (): JSX.Element => {
             }}
           />
         </Show>
-      </Suspense>
+      </Loading>
       <Show when={store.resultsPanel.open}>
-        <Suspense fallback={null}>
+        <Loading fallback={null}>
           <ResultsModal />
-        </Suspense>
+        </Loading>
       </Show>
       <CachedDatasetsModal open={cachedDatasetsOpen()} onClose={() => closeCachedDatasets()} />
 
@@ -705,7 +698,7 @@ export const App: Component = (): JSX.Element => {
       {/* Skeleton ghost + dock zones while dragging a panel handle */}
       <PanelDragOverlay />
 
-      <Suspense fallback={null}>
+      <Loading fallback={null}>
         <Show when={studioPage()}>
           {(page) => (
             <StudioHost
@@ -739,7 +732,7 @@ export const App: Component = (): JSX.Element => {
         />
         {/* About AXIS — logo click / Help → About / command palette */}
         <AboutModal />
-      </Suspense>
+      </Loading>
 
       {/* Drop .pyne / .pine / .pinescript files anywhere → script library */}
       <Show when={pineDropActive()}>

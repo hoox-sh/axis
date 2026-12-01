@@ -26,7 +26,7 @@
  * @module ui/EditorGitBar
  */
 
-import { type Component, createEffect, createSignal, Show } from 'solid-js';
+import { type Component, createSignal, Show, createTrackedEffect } from 'solid-js';
 import type { ScriptMeta } from '../plugins/types';
 import { setStatus, store } from '../store';
 import {
@@ -73,7 +73,7 @@ export const EditorGitBar: Component<EditorGitBarProps> = (props): JSX.Element =
   const gitActive = () => isGitStorageActive();
 
   // Keep chip storage id + dirty in sync with store / tab without network I/O
-  createEffect(() => {
+  createTrackedEffect(() => {
     const dirty = props.dirty();
     const storageId = storageLabel();
     setStatusMeta((prev) => ({

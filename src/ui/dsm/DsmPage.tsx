@@ -15,7 +15,7 @@
  * @module ui/dsm/DsmPage
  */
 
-import { type Component, Show, createMemo, createSignal, onMount } from 'solid-js';
+import { type Component, Show, createMemo, createSignal, onSettled } from 'solid-js';
 import type { BarsCacheMeta } from '../../data/bars-cache';
 import { dataSourceManagerState } from '../../data/data-source-manager';
 import { store } from '../../store';
@@ -46,7 +46,7 @@ export const DsmPage: Component<{ onClose?: () => void }> = () => {
 
   // Seed the summary row immediately; the browser refreshes it when the
   // Datasets tab is open and after every inventory change.
-  onMount(() => {
+  onSettled(() => {
     void listAllDatasetMetas()
       .then(setDatasetRows)
       .catch(() => undefined);

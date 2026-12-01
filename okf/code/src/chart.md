@@ -7,7 +7,7 @@ tags: [chart, code]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-19T02:01:12Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/chart"
@@ -37,7 +37,7 @@ okf_lock: generated
 * `engine-bind.ts` — BindChartEngineResult, bindChartEngineForGeneration
 * `footprint.ts` — FootprintApproxOpts, FootprintBar, FootprintRow, approximateFootprintFromOhlcv, footprintEnabled, footprintLayoutKey, footprintPaintCells, numTicksForPixelHeight, packFootprintRows, setFootprintEnabled, toggleFootprintEnabled, unpackFootprintRows
 * `heavy-data.ts` — CONFLATION_BARS_THRESHOLD, HEAVY_BARS_THRESHOLD, MAX_CHART_MARKERS, VERY_HEAVY_BARS_THRESHOLD, barIndexAtTimeBinary, barIndexRangeForTimeWindow, capNewest, createRafCoalescer, heavyTimeScaleOptions, indexRangeForSortedTimes, isHeavyBarLoad, isVeryHeavyBarLoad
-* `hydrate-slots.ts` — _resetHydrateSlotsForTests, hydrateEmptyChartSlots
+* `hydrate-slots.ts` — _resetHydrateSlotsForTests, hydrateEmptyChartSlots, hydrateSiblingSlots
 * `keymap-actions.ts` — applyChartGrid, cancelDraft, deleteSelectedDrawing, panChartBy, resetChartZoom, selectDrawingTool, toggleCrosshair, toggleMagnet, zoomChartBy
 * `label-prefs.ts` — applyLabelPrefsToChart
 * `last-value-labels.ts` — lastValueNamesOn, seriesLabelTitle
@@ -50,7 +50,7 @@ okf_lock: generated
 * `manager-access.ts` — SetDataToChartOpts, applyDebugPinsToChart, applyPriceScaleDecimals, clearScriptPaneLayer, clearScriptPaneLayers, ensurePriceSeries, ensureScriptPaneLayer, getActiveDrawingLayer, getDrawingLayer, getManager, jumpToDebugPin, ohlcvPaintSig
 * `onchain-events.ts` — ONCHAIN_EVENTS_SERIES_KEY, OnchainEventInput, OnchainEventMarker, applyOnchainEventMarkers, clearOnchainEventMarkers, eventsToMarkers
 * `onchain-overlay.ts` — ONCHAIN_PRICE_SCALE_ID, ONCHAIN_SERIES_PREFIX, OnchainLineSpec, applyOnchainOverlays, clearOnchainOverlays
-* `paint-latency.ts` — PaintLatencyStats, PaintStageStats, _resetPaintLatency, _resetPaintLatencyVisibilityHook, _setPaintLatencyScheduler, flushPaintFrame, noteIngestPublish, notePaintRequest, paintLatencyStats, paintStageStats
+* `paint-latency.ts` — PaintLatencyStats, PaintStageStats, _resetPaintLatency, _resetPaintLatencyVisibilityHook, _setPaintLatencyScheduler, flushPaintFrame, noteIngestPublish, notePaintRequest, paintLatencySamples, paintLatencyStats, paintStageStats
 * `pane-badge.ts` — mountPaneBadge, panePlotHost, refreshAllPaneBadges, refreshPaneBadge, setPaneBadgeLabel
 * `pane-manager.ts` — ManagedPane, OVERLAY_OHLC_PREFIX, OverlayLineSpec, OverlayOhlcSpec, OverlayOwnerOpts, OverlayPoint, OverlayTipPeek, PaneManager, inferOverlayTitle, isFiniteOhlcBar, makeBgcolorKey, makeOverlayLineKey
 * `pine-tables.ts` — CollectTablesOpts, PineTable, PineTableCell, PineTableLocation, PineTablesLocationMap, bottomPanelColumnFractions, bottomPanelHasHeightHints, buildTableGrid, cellTextAlign, cellTextVerticalAlign, collectVisiblePineTables, groupBottomTablesByOwner
@@ -66,9 +66,13 @@ okf_lock: generated
 * `viewport.ts` — CHART_RIGHT_OFFSET, DEFAULT_VISIBLE_BARS, LogicalSpan, capChartRightOffset, recentLogicalRange, showRecentLogicalRange, trimFutureOverhang
 * `volume-profile.ts` — DEFAULT_VALUE_AREA_PCT, DEFAULT_VP_ROWS, VolumeDistribution, VolumeProfileBin, VolumeProfileOptions, VolumeProfileResult, VpBar, computeVolumeProfile, expandValueArea, formatVpPrice, formatVpVolume, priceToBinIndex
 
+# Other files
+
+* `chart-chrome.css`
+
 # Packages
 
-`lightweight-charts`, `solid-js`, `solid-js/store`, `solid-js/web`
+`@solidjs/web`, `lightweight-charts`, `solid-js`
 
 # Depends on
 
@@ -118,6 +122,7 @@ okf_lock: generated
 * [src/ui/runtime](/code/src/ui/runtime.md)
 * [src/ui/settings](/code/src/ui/settings.md)
 * [src/ui/shortcuts](/code/src/ui/shortcuts.md)
+* [src/ui/status](/code/src/ui/status.md)
 * [tests](/code/tests.md)
 * [tests/engine](/code/tests/engine.md)
 * [tests/indicators](/code/tests/indicators.md)

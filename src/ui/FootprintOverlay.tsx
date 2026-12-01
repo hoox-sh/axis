@@ -28,16 +28,7 @@
  * @module ui/FootprintOverlay
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  onMount,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, createTrackedEffect, onSettled } from 'solid-js';
 import { store } from '../store';
 import { barPlane } from '../stores/bars';
 import { getManager } from '../chart/manager-access';
@@ -51,6 +42,7 @@ import {
 } from '../chart/footprint';
 import { measureChartPlotRect } from '../chart/plot-rect';
 import { RIGHT_PRICE_SCALE_WIDTH } from '../chart/series-factory';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 type PaintCell = {
   x: number;
@@ -193,7 +185,8 @@ export const FootprintOverlay: Component = (): JSX.Element => {
     });
   };
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     measurePane();
     syncRangeSub();
     const ro =
@@ -218,7 +211,7 @@ export const FootprintOverlay: Component = (): JSX.Element => {
       syncRangeSub();
       bump();
     }, 400);
-    onCleanup(() => {
+    cleanups.add(() => {
       ro?.disconnect();
       window.removeEventListener('resize', onVis);
       clearInterval(iv);
@@ -226,9 +219,10 @@ export const FootprintOverlay: Component = (): JSX.Element => {
       rangeUnsub = null;
       rangeTs = null;
     });
+    return () => cleanups.dispose();
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     void store.chartDataGen;
     void barPlane.length;
     void footprintEnabled();
@@ -393,7 +387,7 @@ export const FootprintOverlay: Component = (): JSX.Element => {
       }}
       class="absolute inset-0 z-[7] pointer-events-none overflow-hidden"
       data-testid="axis-footprint-root"
-      aria-hidden={!footprintEnabled()}
+      aria-hidden={(!footprintEnabled()) ? 'true' : 'false'}
     >
       <Show when={layout()}>
         {(lay) => (

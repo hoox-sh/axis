@@ -12,7 +12,9 @@
  * @module ui/library/cards
  */
 
-import { type Component, For, Show, createSignal, type JSX } from 'solid-js';
+import { type Component, For, Show, createSignal } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 import type { ScriptMeta, ScriptVersion } from '../../plugins/types';
 import { listScriptVersions, readScriptVersion, restoreScriptVersion } from '../../storage/service';
 import {
@@ -62,15 +64,14 @@ function CardAction(props: {
   return (
     <button
       type="button"
-      class={`ax-library-action${props.class ? ` ${props.class}` : ''}`}
-      classList={{
+      class={[`ax-library-action${props.class ? ` ${props.class}` : ''}`, {
         'is-primary': props.tone === 'primary',
         'is-danger': props.tone === 'danger',
         'is-on': !!props.pressed,
-      }}
+      }]}
       title={props.title}
       aria-label={props.label}
-      aria-pressed={props.pressed ?? undefined}
+      aria-pressed={(props.pressed ?? undefined) ? 'true' : 'false'}
       disabled={props.disabled}
       onClick={(e) => {
         e.stopPropagation();
@@ -199,8 +200,7 @@ export const LibraryScriptCard: Component<{
 
   return (
     <li
-      class="ax-library-card"
-      classList={{ 'is-active': !!props.active }}
+      class={["ax-library-card", { 'is-active': !!props.active }]}
       data-testid="axis-library-script-card"
       data-script-kind={kind()}
       data-pine-version={props.item.pineVersion || undefined}
@@ -474,8 +474,7 @@ export const BuiltinScriptCard: Component<{
   onEdit: () => void;
 }> = (props): JSX.Element => (
   <li
-    class="ax-library-card"
-    classList={{ 'is-applied': !!props.applied }}
+    class={["ax-library-card", { 'is-applied': !!props.applied }]}
     data-testid="axis-library-builtin-card"
     data-builtin-id={props.item.id}
     data-script-kind={props.item.kind}

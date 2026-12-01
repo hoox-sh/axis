@@ -34,8 +34,9 @@
  * @module stores/bars
  */
 
-import { batch, createRoot } from 'solid-js';
-import { createStore } from 'solid-js/store';
+import { createRoot, createStore } from 'solid-js';
+
+import { legacyStoreSetter } from '../store/legacy-setter';
 import type { Bar } from '../store/types';
 import { applyFeedDelta as mergeFeedDelta, type FeedDelta } from '../engine/feed-client';
 
@@ -64,7 +65,8 @@ const DEFAULTS: BarPlaneState = {
 };
 
 function buildPlane() {
-  const [state, setState] = createStore<BarPlaneState>(DEFAULTS);
+  const [state, setStateRaw] = createStore<BarPlaneState>(DEFAULTS);
+  const setState = legacyStoreSetter(setStateRaw);
 
   function setFull(
     bars: readonly Bar[],
@@ -72,7 +74,7 @@ function buildPlane() {
   ) {
     const trimmed = trimWindow(bars);
     const tip = lastBar(trimmed);
-    batch(() => {
+    (() => {
       setState('bars', trimmed);
       // Clone the tip so it is never the exact same object as the tail element
       // in the bars array. Solid stores can proxy-link shared object references
@@ -83,19 +85,19 @@ function buildPlane() {
       if (meta?.symbol != null) setState('symbol', meta.symbol);
       if (meta?.interval != null) setState('interval', meta.interval);
       if (meta?.exchange != null) setState('exchange', meta.exchange);
-    });
+    })();
   }
 
   function updateTip(bar: Bar) {
-    batch(() => {
+    (() => {
       setState('tip', bar);
       // The visible window is unchanged; length and gen stay identical.
       // Some consumers key off bars[n-1], so mirror into the store only.
-    });
+    })();
   }
 
   function append(bar: Bar, index: number) {
-    batch(() => {
+    (() => {
       setState('bars', index, bar);
       if (index > 0) {
         setState('bars', index - 1, 'closed', true);
@@ -103,7 +105,7 @@ function buildPlane() {
       setState('tip', { ...bar });
       setState('length', index + 1);
       // gen stays the same — only a full load or slide bumps it.
-    });
+    })();
   }
 
   return { state, setState, setFull, updateTip, append };

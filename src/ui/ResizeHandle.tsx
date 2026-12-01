@@ -122,6 +122,7 @@ export const ResizeHandle: Component<Props> = (props): JSX.Element => {
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: draggable grip relies on div hit-strip styling; <hr> default borders/pseudo-elements would break it
+    // biome-ignore lint/a11y/useFocusableInteractive: Solid 2 spells the native attribute `tabindex`
     <div
       class={`${handleClass()} axis-resize-grip ${props.class || ''}`}
       role="separator"
@@ -130,7 +131,7 @@ export const ResizeHandle: Component<Props> = (props): JSX.Element => {
       aria-valuemin={props.min ?? 1}
       aria-valuemax={maxSize()}
       title="Drag to resize"
-      tabIndex={0}
+      tabindex={0}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

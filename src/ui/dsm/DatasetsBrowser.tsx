@@ -13,18 +13,7 @@
  * @module ui/dsm/DatasetsBrowser
  */
 
-import {
-  type Component,
-  For,
-  Match,
-  Show,
-  Switch,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  onMount,
-} from 'solid-js';
+import { type Component, For, Match, Show, Switch, createMemo, createSignal, createTrackedEffect, onSettled } from 'solid-js';
 import type { Bar } from '../../store/types';
 import { setStore, persist, setActivePlugin, store } from '../../store';
 import {
@@ -312,12 +301,12 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
 
   // Both hosts unmount this component when their surface closes, so a mount
   // is an open: seed the inventory and focus the filter box.
-  onMount(() => {
+  onSettled(() => {
     void refresh();
     queueMicrotask(() => searchEl?.focus());
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const meta = selected();
     if (!meta) {
       setBars([]);
@@ -337,9 +326,9 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
         if (!cancelled) setBars([]);
       }
     })();
-    onCleanup(() => {
+    return () => {
       cancelled = true;
-    });
+    };
   });
 
   const selectRow = (row: BarsCacheMeta) => {
@@ -723,8 +712,8 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
                               selectRow(row);
                             }
                           }}
-                          tabIndex={active() ? 0 : -1}
-                          aria-selected={active()}
+                          tabindex={active() ? 0 : -1}
+                          aria-selected={(active()) ? 'true' : 'false'}
                           data-testid={`axis-cached-dataset-${k()}`}
                         >
                           <td class="px-2 py-1.5 font-medium whitespace-nowrap">{row.symbol}</td>
@@ -885,7 +874,7 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
                       disabled={!selected() || busy() || previewCount() <= 0}
                       onClick={() => void onLoad()}
                       data-testid={tid('load')}
-                      aria-busy={busy() || undefined}
+                      aria-busy={(busy() || undefined) ? 'true' : 'false'}
                     >
                       <Icons.download />
                       <span>

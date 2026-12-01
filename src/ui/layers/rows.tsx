@@ -11,7 +11,9 @@
  * @module ui/layers/rows
  */
 
-import { type Component, Show, type JSX } from 'solid-js';
+import { type Component, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 import { Icons } from '../icons';
 
 let nextSection = 0;
@@ -99,10 +101,9 @@ export const VisibilityToggle: Component<{
   return (
     <button
       type="button"
-      class="ax-layers-eye"
-      classList={{ 'is-on': props.visible, 'is-locked': props.locked }}
+      class={["ax-layers-eye", { 'is-on': props.visible, 'is-locked': props.locked }]}
       disabled={props.locked}
-      aria-pressed={props.visible}
+      aria-pressed={(props.visible) ? 'true' : 'false'}
       aria-label={name()}
       title={name()}
       onClick={(e) => {
@@ -158,10 +159,9 @@ export const LayerRow: Component<{
   );
   return (
     <div
-      class="ax-layers-row"
-      classList={{ 'is-selected': props.selected, 'is-hidden': props.hidden }}
+      class={["ax-layers-row", { 'is-selected': props.selected, 'is-hidden': props.hidden }]}
       data-testid={props.testId}
-      data-hidden={props.hidden || undefined}
+      data-hidden={props.hidden ? 'true' : undefined}
       data-selected={props.selected ? '1' : undefined}
     >
       <VisibilityToggle
@@ -187,7 +187,7 @@ export const LayerRow: Component<{
         <button
           type="button"
           class="ax-layers-row-main is-button"
-          aria-pressed={props.selected}
+          aria-pressed={(props.selected) ? 'true' : 'false'}
           title="Select on chart"
           onClick={() => props.onSelect?.()}
         >
@@ -201,11 +201,10 @@ export const LayerRow: Component<{
         <Show when={props.onToggleLock}>
           <button
             type="button"
-            class="ax-layers-icon"
-            classList={{ 'is-on': props.isLocked }}
+            class={["ax-layers-icon", { 'is-on': props.isLocked }]}
             title={props.isLocked ? `Unlock ${props.label}` : `Lock ${props.label}`}
             aria-label={props.isLocked ? `Unlock ${props.label}` : `Lock ${props.label}`}
-            aria-pressed={props.isLocked}
+            aria-pressed={(props.isLocked) ? 'true' : 'false'}
             onClick={(e) => {
               e.stopPropagation();
               props.onToggleLock?.();

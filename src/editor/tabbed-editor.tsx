@@ -27,18 +27,7 @@
  * @module editor/tabbed-editor
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createMemo,
-  createSignal,
-  batch,
-  onCleanup,
-  onMount,
-  createEffect,
-  untrack,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, onCleanup, untrack, createTrackedEffect, onSettled } from 'solid-js';
 import { PyneEditor, type PyneEditorRef } from './PyneEditor';
 import { FunctionOutline } from './FunctionOutline';
 import {
@@ -94,6 +83,7 @@ import { registerCloseGuardPredicate } from '../pwa/close-guard';
 import { detectPineVersion, detectScriptKind, scriptKindShort } from '../indicators/script-meta';
 import { DRAWING_BUILTINS } from '../indicators/builtins/drawings';
 import { DEFAULT_EDITOR_SCRIPT } from './default-script';
+import { cleanupCollector } from '../store/cleanup-collector';
 
 export { countDocStats, cursorLineCol } from './doc-stats';
 
@@ -306,7 +296,7 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
   // Forcing open whenever n > 0 re-opened the panel on every store/pre-eval tick
   // and made the statusbar toggle unable to stay closed.
   let prevProblemsCount = 0;
-  createEffect(() => {
+  createTrackedEffect(() => {
     const n = editorDiagnostics().length;
     if (shouldAutoOpenProblems(prevProblemsCount, n)) {
       setProblemsOpen(true);
@@ -318,7 +308,7 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
   // diagnostics were visual-only before (gutter / Problems panel).
   let announceRuns = 0;
   let prevAnnounceKey = '';
-  createEffect(() => {
+  createTrackedEffect(() => {
     const diags = editorDiagnostics();
     announceRuns += 1;
     if (announceRuns === 1) return; // initial mount — nothing changed
@@ -351,7 +341,7 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
   // Refresh counters when switching tabs (not on every keystroke).
   // Only `activeTab` is tracked — reading intel/tabs/store here re-ran the
   // effect in a loop and reset the idle lint timer so underlines never landed.
-  createEffect(() => {
+  createTrackedEffect(() => {
     const idx = activeTab();
     untrack(() => {
       const doc = tabs()[idx]?.doc ?? '';
@@ -363,21 +353,22 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
     });
   });
 
-  onMount(() => {
+  onSettled(() => {
+    const cleanups = cleanupCollector();
     // Window-close guard: prompt when any tab holds unsaved edits. The guard
     // itself is installed once in index.tsx; this only reports dirty state.
     // Single instance per shell today — a second mount would last-wins this id.
     const unregisterCloseGuard = registerCloseGuardPredicate('editor-tabs', () =>
       tabs().some((tab) => tab.dirty),
     );
-    onCleanup(unregisterCloseGuard);
+    cleanups.add(unregisterCloseGuard);
     // Click pin-able chips / pin gutter → crosshair + scroll to bar
     // (line flash is handled inside editor/inline-debug firePinJump)
     setDebugChipClickHandler((detail) => {
       // Line flash is applied inside editor/inline-debug firePinJump
       jumpToDebugPin({ barIndex: detail.barIndex, time: detail.time });
     });
-    onCleanup(() => {
+    cleanups.add(() => {
       setDebugChipClickHandler(null);
       cancelPreeval();
     });
@@ -445,10 +436,10 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
           nextTabs = [...prev, ...newTabs];
         }
 
-        batch(() => {
+        (() => {
           setTabs(nextTabs);
           setActiveTab(firstNewIdx);
-        });
+        })();
 
         const active = nextTabs[firstNewIdx]!;
         // Full body from import — never re-read / never truncate
@@ -569,10 +560,10 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
       const tab = { ...newTab(name, code), dirty: true };
       const next = [...snapshot, tab];
       const newIdx = next.length - 1;
-      batch(() => {
+      (() => {
         setTabs(next);
         setActiveTab(newIdx);
-      });
+      })();
       props.editorRef?.setDoc?.(code);
       scheduleDraft(code, name);
       setStats(countDocStats(code));
@@ -581,7 +572,7 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
     window.addEventListener('axis-agent-insert-script', onAgentInsert);
     window.addEventListener('axis-agent-open-script', onAgentOpen);
 
-    onCleanup(() => {
+    cleanups.add(() => {
       unsubOpenSource();
       window.removeEventListener('axis-editor-save-library', onSaveLibrary);
       window.removeEventListener('axis-editor-git-push', onGitPush);
@@ -592,6 +583,7 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
       window.removeEventListener('axis-agent-insert-script', onAgentInsert);
       window.removeEventListener('axis-agent-open-script', onAgentOpen);
     });
+    return () => cleanups.dispose();
   });
 
   onCleanup(() => {
@@ -608,10 +600,10 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
     }
     const next = [...snapshot, newTab(`Script ${snapshot.length + 1}`, '')];
     const newIdx = next.length - 1;
-    batch(() => {
+    (() => {
       setTabs(next);
       setActiveTab(newIdx);
-    });
+    })();
     props.editorRef?.setDoc?.('');
   };
 
@@ -635,10 +627,10 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
         snapshot[0]!.doc === DEMOS['drawings']);
     const next = onlyPlaceholder ? [newTab(name, doc)] : [...snapshot, newTab(name, doc)];
     const idx = next.length - 1;
-    batch(() => {
+    (() => {
       setTabs(next);
       setActiveTab(idx);
-    });
+    })();
     props.editorRef?.setDoc?.(doc);
     scheduleDraft(doc, name);
   };
@@ -669,10 +661,10 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
     }
     nextActive = Math.max(0, Math.min(nextActive, newTabs.length - 1));
 
-    batch(() => {
+    (() => {
       setTabs(newTabs);
       setActiveTab(nextActive);
-    });
+    })();
     props.editorRef?.setDoc?.(newTabs[nextActive]?.doc ?? '');
   };
 
@@ -877,10 +869,11 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
         >
           <For each={tabs()}>
             {(tab, idx) => (
+              // biome-ignore lint/a11y/useFocusableInteractive: Solid 2 spells the native attribute `tabindex`
               <div
                 role="tab"
-                tabIndex={0}
-                aria-selected={idx() === activeTab()}
+                tabindex={0}
+                aria-selected={(idx() === activeTab()) ? 'true' : 'false'}
                 class={`axis-editor-tab flex items-center gap-1.5 px-2 h-7 text-[11px] border-r border-border-soft cursor-pointer whitespace-nowrap select-none ${
                   idx() === activeTab()
                     ? 'is-active bg-bg-panel text-text'
@@ -1122,8 +1115,8 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
                   ? 'Checking script…'
                   : 'No problems'
             }
-            aria-pressed={problemsOpen()}
-            aria-expanded={problemsOpen()}
+            aria-pressed={(problemsOpen()) ? 'true' : 'false'}
+            aria-expanded={(problemsOpen()) ? 'true' : 'false'}
             onClick={() => setProblemsOpen((o) => !o)}
           >
             Problems
@@ -1171,8 +1164,8 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
             class={`axis-editor-status-btn ${colorsOpen() ? 'is-active' : ''}`}
             data-testid="axis-editor-colors-toggle"
             title={colorsOpen() ? 'Hide color tools' : 'Colors in script, picker, and formats'}
-            aria-pressed={colorsOpen()}
-            aria-expanded={colorsOpen()}
+            aria-pressed={(colorsOpen()) ? 'true' : 'false'}
+            aria-expanded={(colorsOpen()) ? 'true' : 'false'}
             onClick={() => setColorsOpen((o) => !o)}
           >
             Colors
@@ -1191,8 +1184,8 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
                 ? 'Hide symbol & emoji manager'
                 : 'Insert TV-editor-safe symbols, box drawing, and emoji'
             }
-            aria-pressed={symbolsOpen()}
-            aria-expanded={symbolsOpen()}
+            aria-pressed={(symbolsOpen()) ? 'true' : 'false'}
+            aria-expanded={(symbolsOpen()) ? 'true' : 'false'}
             onClick={() => setSymbolsOpen((o) => !o)}
           >
             Symbols
@@ -1202,8 +1195,8 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
             class={`axis-editor-status-btn ${logsOpen() ? 'is-active' : ''}`}
             data-testid="axis-editor-logs-toggle"
             title={logsOpen() ? 'Hide script logs' : 'Show Pine log.* output from the last run'}
-            aria-pressed={logsOpen()}
-            aria-expanded={logsOpen()}
+            aria-pressed={(logsOpen()) ? 'true' : 'false'}
+            aria-expanded={(logsOpen()) ? 'true' : 'false'}
             onClick={() => setLogsOpen((o) => !o)}
           >
             Logs
@@ -1224,7 +1217,7 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
             class={`axis-editor-status-btn ${store.editorWrapEnabled ? 'is-active' : ''}`}
             data-testid="axis-editor-wrap-toggle"
             title={store.editorWrapEnabled ? 'Soft wrap on' : 'Soft wrap off'}
-            aria-pressed={store.editorWrapEnabled}
+            aria-pressed={(store.editorWrapEnabled) ? 'true' : 'false'}
             onClick={() => toggleEditorWrapEnabled()}
           >
             <Icons.wrapText size={11} />
@@ -1235,7 +1228,7 @@ export const TabbedEditor: Component<Props> = (props): JSX.Element => {
             class={`axis-editor-status-btn ${store.editorRulerEnabled ? 'is-active' : ''}`}
             data-testid="axis-editor-ruler-toggle"
             title={store.editorRulerEnabled ? 'Column ruler on (80 cols)' : 'Show column ruler'}
-            aria-pressed={store.editorRulerEnabled}
+            aria-pressed={(store.editorRulerEnabled) ? 'true' : 'false'}
             onClick={() => toggleEditorRulerEnabled()}
           >
             <Icons.ruler size={11} />

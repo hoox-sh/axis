@@ -14,7 +14,7 @@
  * @module ui/workers/inventory
  */
 
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal, createTrackedEffect } from 'solid-js';
 import {
   getWorkerCatalogEntry,
   listWorkerCatalog,
@@ -167,7 +167,7 @@ export function createWorkersInventory(opts: WorkersInventoryOptions = {}): Work
 
   // Keep the selection inside the visible list (hiding optional workers must
   // not leave the inspector on a hidden card).
-  createEffect(() => {
+  createTrackedEffect(() => {
     const ids = visible().map((w) => w.id);
     if (ids.length && !ids.includes(selectedId())) {
       setSelectedId(ids[0]!);

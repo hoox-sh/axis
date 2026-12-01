@@ -7,7 +7,7 @@ tags: [code, hp, workers]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-13T06:36:53Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/hp/workers"
@@ -25,7 +25,7 @@ okf_lock: generated
 
 # Packages
 
-`solid-js/store`
+`solid-js`
 
 # Depends on
 

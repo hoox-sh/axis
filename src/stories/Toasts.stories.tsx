@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { onCleanup, onMount } from 'solid-js';
+import { onCleanup, onSettled } from 'solid-js';
 import { clearToasts, notify } from '../store';
 import { Toasts } from '../ui/Toasts';
 import '../ui/motion.css';
 const meta: Meta = { title: 'Chrome/Toasts', tags: ['autodocs'] };
 export default meta;
 function seed() {
-  onMount(() => {
+  onSettled(() => {
     notify('ok', 'Backtest complete · 128 trades', 'strategy');
     notify('warn', 'Rate limit approaching on Binance', 'datafeed');
     notify('error', 'PYNE run failed: line 42', 'engine');

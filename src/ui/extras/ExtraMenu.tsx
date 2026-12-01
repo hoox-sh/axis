@@ -68,9 +68,9 @@ export const ExtraMenu: Component = () : JSX.Element => {
         onClick={() => setOpen((o) => !o)}
         title="Extra — price card, ticker, fullscreen alerts"
         aria-label="Extra"
-        aria-expanded={open()}
+        aria-expanded={(open()) ? 'true' : 'false'}
         aria-haspopup="dialog"
-        aria-pressed={anyExtraEnabled(store.extras)}
+        aria-pressed={(anyExtraEnabled(store.extras)) ? 'true' : 'false'}
         data-testid="axis-btn-extra"
       >
         <Icons.zap />
@@ -173,7 +173,7 @@ export const ExtraMenu: Component = () : JSX.Element => {
                       <button
                         type="button"
                         class={`ax-chip${store.extras.ticker.direction === dir ? ' is-on' : ''}`}
-                        aria-pressed={store.extras.ticker.direction === dir}
+                        aria-pressed={(store.extras.ticker.direction === dir) ? 'true' : 'false'}
                         data-testid={`axis-extra-ticker-dir-${dir}`}
                         onClick={() => {
                           setStore('extras', 'ticker', 'direction', dir);

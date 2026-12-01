@@ -8,8 +8,10 @@
  * @module ui/studio/StudioDisplay
  */
 
-import type { JSX } from 'solid-js';
 import { Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
+
 
 /**
  * Card container for studio content, with an optional kicker/title. When
@@ -44,11 +46,10 @@ export function StudioCard(props: {
     return (
       <button
         type="button"
-        class={className()}
-        classList={{ 'is-on': !!props.selected }}
+        class={[className(), { 'is-on': !!props.selected }]}
         onClick={props.onClick}
         data-testid={props.testId}
-        aria-pressed={!!props.selected}
+        aria-pressed={(!!props.selected) ? 'true' : 'false'}
       >
         {inner}
       </button>
@@ -98,12 +99,11 @@ export function StudioChip(props: {
   return (
     <button
       type="button"
-      class="ax-chip"
-      classList={{
+      class={["ax-chip", {
         'is-on': !!props.pressed,
         'is-disabled': !!props.disabled,
-      }}
-      aria-pressed={!!props.pressed}
+      }]}
+      aria-pressed={(!!props.pressed) ? 'true' : 'false'}
       disabled={props.disabled}
       onClick={() => {
         if (props.disabled) return;
@@ -152,8 +152,7 @@ export function StudioStatus(props: { status: StudioHealth; label?: string }): J
   // so cards showed a green/red dot next to a frozen "Unknown".
   return (
     <span
-      class="ax-status"
-      classList={{ [`ax-status--${props.status}`]: true }}
+      class={["ax-status", { [`ax-status--${props.status}`]: true }]}
       data-status={props.status}
     >
       {studioHealthLabel(props.status, props.label)}

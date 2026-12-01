@@ -368,6 +368,6 @@ describe('context menu wiring', () => {
   it('opens the dock menu from a title-bar right-click', () => {
     expect(shellSrc).toContain('onContextMenu=');
     expect(shellSrc).toContain('setMenuCursor({ x: e.clientX, y: e.clientY })');
-    expect(shellSrc).toContain("classList={{ 'is-cursor': !!menuCursor() }}");
+    expect(shellSrc).toContain("class={[\"axis-panel-menu-pop\", { 'is-cursor': !!menuCursor() }]}");
   });
 });

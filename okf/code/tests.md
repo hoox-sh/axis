@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "tests"
-description: "tests contains a11y-chrome.test.ts, alerts-engine.test.ts, alerts-form.test.ts, and 389 more files."
+description: "tests contains a11y-chrome.test.ts, alerts-engine.test.ts, alerts-form.test.ts, and 393 more files."
 resource: "tests"
 tags: [code, tests]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-23T19:28:52Z
+  at: 2026-12-01T23:33:26Z
 sources:
   - id: tree
     resource: "tests"
@@ -188,6 +188,7 @@ okf_lock: generated
 * `layers-ui.test.ts`
 * `layout-glyph.test.ts`
 * `layout-recipes.test.ts`
+* `legacy-setter.test.ts`
 * `library-publish.test.ts`
 * `library-ui.test.ts`
 * `line-break-primitive.test.ts`
@@ -198,6 +199,7 @@ okf_lock: generated
 * `maintenance-mode.test.ts`
 * `manager-access.test.ts`
 * `mcp-bridge-tabs.test.ts`
+* `mcp-chip.test.ts`
 * `mcp-dispatch.test.ts`
 * `mcp-live.test.ts`
 * `merge-datasets.test.ts`
@@ -211,6 +213,7 @@ okf_lock: generated
 * `multiplex-rerun.test.ts`
 * `multiplex-stream-drive.test.ts`
 * `multiplex-stream-retry.test.ts`
+* `on-settled-cleanup.test.ts`
 * `onchain-adapters.test.ts`
 * `onchain-alerts-format.test.ts`
 * `onchain-alerts.test.ts`
@@ -330,6 +333,7 @@ okf_lock: generated
 * `slot-live-mux.test.ts`
 * `sources-catalog.test.ts`
 * `spinner.test.ts` — Spinner
+* `status-deck.test.ts`
 * `storage-capabilities.test.ts`
 * `storage-change-prompt.test.ts`
 * `storage-cloud.test.ts`
@@ -372,7 +376,7 @@ okf_lock: generated
 * `telemetry.test.ts`
 * `theme-library.test.ts`
 * `theme-manager.test.ts`
-* `theme-panel.test.tsx`
+* `theme-panel.render.tsx`
 * `throttle.test.ts`
 * `time-normalize.test.ts`
 * `tool-catalog.test.ts`
@@ -413,7 +417,7 @@ okf_lock: generated
 
 # Packages
 
-`@codemirror/language`, `@codemirror/state`, `@codemirror/view`, `\.\.\/store`, `\.\.\/store\/index`, `\.\/ui\/AgentPanel`, `\.\/ui\/ResultsModal`, `\.\/ui\/Watchlist`, `bun:test`, `lightweight-charts`, `node:child_process`, `node:fs`, `node:os`, `node:path`, `node:url`, `solid-js`
+`@codemirror/language`, `@codemirror/state`, `@codemirror/view`, `@solidjs/web`, `\.\.\/store`, `\.\.\/store\/index`, `\.\/ui\/AgentPanel`, `\.\/ui\/ResultsModal`, `\.\/ui\/Watchlist`, `bun:test`, `lightweight-charts`, `node:child_process`, `node:fs`, `node:os`, `node:path`, `node:url`
 
 # Depends on
 
@@ -463,6 +467,7 @@ okf_lock: generated
 * [src/ui/script-settings](/code/src/ui/script-settings.md)
 * [src/ui/settings](/code/src/ui/settings.md)
 * [src/ui/shortcuts](/code/src/ui/shortcuts.md)
+* [src/ui/status](/code/src/ui/status.md)
 * [src/ui/studio](/code/src/ui/studio.md)
 * [src/ui/workers](/code/src/ui/workers.md)
 * [src/update](/code/src/update.md)

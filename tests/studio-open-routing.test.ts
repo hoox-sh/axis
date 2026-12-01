@@ -15,12 +15,12 @@
  */
 
 import './setup';
+import { flush } from 'solid-js';
 import { describe, expect, it, mock } from 'bun:test';
 import type { StudioPageId } from '../src/ui/studio/types';
 import type { StudioRouter } from '../src/ui/studio/open-studio';
 
-const solid = await import('solid-js/dist/dev.js');
-mock.module('solid-js', () => solid);
+import './helpers/mock-solid-client';
 
 const { OPEN_STUDIO_EVENT, createStudioRouter, openStudioPage, studioPageFromDetail } =
   await import('../src/ui/studio/open-studio');
@@ -78,12 +78,15 @@ describe('createStudioRouter', () => {
     expect(router.page()).toBeNull();
 
     router.handleDetail({ page: 'data' });
+    flush();
     expect(router.page()).toBe('data');
 
     router.close();
+    flush();
     expect(router.page()).toBeNull();
 
     router.handleDetail({ page: 'workers' });
+    flush();
     expect(router.page()).toBe('workers');
   });
 
@@ -92,6 +95,7 @@ describe('createStudioRouter', () => {
     const events = captureDispatched(() => openStudioPage('data'));
 
     router.handleDetail(events[0]?.detail);
+    flush();
 
     expect(router.page()).toBe('data');
   });

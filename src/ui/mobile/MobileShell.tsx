@@ -265,26 +265,24 @@ export const MobileHeader: Component<MobileChromeProps> = (_props): JSX.Element 
         </select>
         <button
           type="button"
-          class="axis-live-btn"
-          classList={{
+          class={["axis-live-btn", {
             'is-idle': liveTone() === 'off',
             'is-live': liveTone() === 'live',
             'is-reconnect': liveTone() === 'reconnect',
             'is-degraded': liveTone() === 'degraded' || liveTone() === 'rest',
             'is-offline': liveTone() === 'offline',
-          }}
+          }]}
           data-testid="axis-mobile-live"
           title={liveIndicatorTitle({ ...readLiveArm(), startHint: 'Start live' })}
-          aria-pressed={store.live.active}
+          aria-pressed={(store.live.active) ? 'true' : 'false'}
           data-live-tone={liveTone()}
           onClick={toggleLive}
         >
           <span
-            class="axis-live-dot"
-            classList={{
+            class={["axis-live-dot", {
               'axis-live-dot--pulse': liveTone() === 'live',
               'axis-live-dot--reconnect': liveTone() === 'reconnect',
-            }}
+            }]}
             aria-hidden="true"
           />
           <span>{liveBadgeWord(liveTone())}</span>
@@ -384,8 +382,7 @@ export const MobileTabBar: Component<MobileChromeProps> = (props): JSX.Element =
     >
       <button
         type="button"
-        class="axis-mtab"
-        classList={tabClass(chartTabActive)}
+        class={["axis-mtab", tabClass(chartTabActive)]}
         data-testid="axis-mobile-tab-chart"
         onClick={goChart}
       >
@@ -394,8 +391,7 @@ export const MobileTabBar: Component<MobileChromeProps> = (props): JSX.Element =
       </button>
       <button
         type="button"
-        class="axis-mtab"
-        classList={tabClass(listTabActive)}
+        class={["axis-mtab", tabClass(listTabActive)]}
         data-testid="axis-mobile-tab-panels"
         data-tab="list"
         onClick={openListTab}
@@ -405,8 +401,7 @@ export const MobileTabBar: Component<MobileChromeProps> = (props): JSX.Element =
       </button>
       <button
         type="button"
-        class="axis-mtab"
-        classList={tabClass(() => activeMobileSheet() === 'editor')}
+        class={["axis-mtab", tabClass(() => activeMobileSheet() === 'editor')]}
         data-testid="axis-mobile-tab-editor"
         onClick={openEditorSheet}
       >
@@ -417,7 +412,7 @@ export const MobileTabBar: Component<MobileChromeProps> = (props): JSX.Element =
         type="button"
         class="sr-only"
         data-testid="axis-mobile-tab-studio"
-        tabIndex={-1}
+        tabindex={-1}
         onClick={() => {
           setPanelsOpen(false);
           setMoreOpen(false);
@@ -428,8 +423,7 @@ export const MobileTabBar: Component<MobileChromeProps> = (props): JSX.Element =
       </button>
       <button
         type="button"
-        class="axis-mtab"
-        classList={tabClass(moreOpen)}
+        class={["axis-mtab", tabClass(moreOpen)]}
         data-testid="axis-mobile-tab-more"
         onClick={() => {
           setPanelsOpen(false);
@@ -482,8 +476,7 @@ export const MobileOverlays: Component<MobileChromeProps> = (props): JSX.Element
                 return (
                   <button
                     type="button"
-                    class="axis-mpanel-row min-h-[44px]"
-                    classList={{ 'is-open': open() }}
+                    class={["axis-mpanel-row min-h-[44px]", { 'is-open': open() }]}
                     data-testid={`axis-mobile-panel-${id}`}
                     onClick={() => openPanelRow(id)}
                   >
@@ -559,8 +552,7 @@ export const MobileOverlays: Component<MobileChromeProps> = (props): JSX.Element
                 return (
                   <button
                     type="button"
-                    class="axis-mpanel-row min-h-[44px]"
-                    classList={{ 'is-open': open() }}
+                    class={["axis-mpanel-row min-h-[44px]", { 'is-open': open() }]}
                     data-testid={`axis-mobile-panel-${id}`}
                     onClick={() => openPanelRow(id)}
                   >

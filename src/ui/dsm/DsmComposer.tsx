@@ -13,7 +13,7 @@
  * @module ui/dsm/DsmComposer
  */
 
-import { type Component, For, Show, createEffect, createMemo, createSignal } from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, createTrackedEffect } from 'solid-js';
 import { store } from '../../store';
 import { listSources, sourcePageLimit } from '../../sources/catalog';
 import { WATCHLIST_INTERVALS } from '../../data/watchlist-tickers';
@@ -72,19 +72,19 @@ export const DsmComposer: Component<DsmComposerProps> = (props): JSX.Element => 
   const sources = () => listSources().filter((s) => s.id !== DATA_MANAGER_SOURCE_ID);
 
   // Inherit chart venue / symbol / interval unless the user overrode them.
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (otherProvider()) return;
     const src = store.source || 'binance-rest';
     if (src !== DATA_MANAGER_SOURCE_ID) setSourceId(src);
   });
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (symbolDirty()) return;
     const next = String(store.symbol || 'BTCUSDT')
       .trim()
       .toUpperCase();
     if (next) setSymbol(next);
   });
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (intervalDirty()) return;
     const next = String(store.interval || '1d').trim();
     if (next) setInterval(next);
@@ -258,9 +258,8 @@ export const DsmComposer: Component<DsmComposerProps> = (props): JSX.Element => 
           {(p) => (
             <button
               type="button"
-              class="ax-dsm-chip"
-              classList={{ 'is-active': activePreset() === p.id }}
-              aria-pressed={activePreset() === p.id}
+              class={["ax-dsm-chip", { 'is-active': activePreset() === p.id }]}
+              aria-pressed={(activePreset() === p.id) ? 'true' : 'false'}
               title={`Accumulate to ${dateInputDaysAgo(p.days)} UTC`}
               data-testid={tid(`preset-${p.id}`)}
               onClick={() => applyPreset(p.days)}
@@ -272,8 +271,7 @@ export const DsmComposer: Component<DsmComposerProps> = (props): JSX.Element => 
       </div>
 
       <div
-        class="ax-dsm-estimate"
-        classList={{ 'is-capped': estimate().capped }}
+        class={["ax-dsm-estimate", { 'is-capped': estimate().capped }]}
         data-testid={tid('estimate')}
         aria-live="polite"
       >

@@ -53,7 +53,7 @@
  * @module ui/MaintenancePage
  */
 
-import type { Component } from 'solid-js';
+import { type Component } from 'solid-js';
 import { HooxLogo } from './HooxLogo';
 import { SideRays } from './SideRays';
 import { SloganTypewriter } from './SloganTypewriter';

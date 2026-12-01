@@ -7,7 +7,7 @@ tags: [architecture, code, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-09-24T03:05:44Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/ui/architecture"
@@ -20,10 +20,6 @@ okf_lock: generated
 
 * `apply.ts` — ApplyArchitectureResult, applyArchitecture
 * `plan.ts` — AxisConfig, AxisPlugin, DriftKind, PREDEFINITIONS, PlanState, Predefinition, SLOTS, SlotDrift, SlotKind, SlotMeta, configFromActive, configsEqual
-
-# Packages
-
-`solid-js`
 
 # Depends on
 

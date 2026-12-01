@@ -39,15 +39,7 @@
  * Style edits on a selection dual-write legacy flat fields + nested `style`.
  */
 
-import {
-  type Component,
-  For,
-  Show,
-  createMemo,
-  createSignal,
-  createEffect,
-  onCleanup,
-} from 'solid-js';
+import { type Component, For, Show, createMemo, createSignal, onCleanup, createTrackedEffect } from 'solid-js';
 import {
   store,
   clearDrawingsForSymbol,
@@ -298,7 +290,7 @@ export const DrawingToolbar: Component = (): JSX.Element => {
     return 'collapsed';
   };
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     dock();
     slideState();
     openGroup();
@@ -490,7 +482,7 @@ export const DrawingToolbar: Component = (): JSX.Element => {
     };
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     // Track each field so Solid re-runs when any drawingUi / drawingPrefs value changes.
     void store.drawingUi.magnet;
     void store.drawingUi.stayInMode;
@@ -506,7 +498,7 @@ export const DrawingToolbar: Component = (): JSX.Element => {
   });
 
   // Close flyout / settings on outside click / Escape
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!openGroup() && !settingsOpen() && !menuOpen()) return;
     const onDoc = (e: PointerEvent) => {
       const t = e.target as HTMLElement | null;
@@ -532,10 +524,10 @@ export const DrawingToolbar: Component = (): JSX.Element => {
     };
     document.addEventListener('pointerdown', onDoc, true);
     document.addEventListener('keydown', onKey);
-    onCleanup(() => {
+    return () => {
       document.removeEventListener('pointerdown', onDoc, true);
       document.removeEventListener('keydown', onKey);
-    });
+    };
   });
 
   /** Measure available space around an anchor within the nearest clipping ancestor. */
@@ -719,7 +711,7 @@ export const DrawingToolbar: Component = (): JSX.Element => {
               class="axis-draw-handle"
               data-testid="axis-drawing-toolbar-handle"
               aria-label="Move drawing tools"
-              aria-expanded={menuOpen()}
+              aria-expanded={(menuOpen()) ? 'true' : 'false'}
               aria-haspopup="menu"
               title="Drag to move. Drop on the left or top edge to dock."
               onPointerDown={onToolPointerDown}
@@ -764,8 +756,7 @@ export const DrawingToolbar: Component = (): JSX.Element => {
               const isActive = () => g.tools.includes(active());
               return (
                 <div
-                  class="axis-draw-tool"
-                  classList={{ 'is-active': isActive() }}
+                  class={["axis-draw-tool", { 'is-active': isActive() }]}
                   data-drawing-group={g.id}
                   data-open={g.flyout && openGroup() === g.id ? '1' : undefined}
                 >
@@ -1039,11 +1030,10 @@ export const DrawingToolbar: Component = (): JSX.Element => {
             <StyleDivider />
             <button
               type="button"
-              class="axis-draw-chip is-settings"
-              classList={{ 'is-active': !!styleTarget().locked }}
+              class={["axis-draw-chip is-settings", { 'is-active': !!styleTarget().locked }]}
               title={styleTarget().locked ? 'Unlock drawing' : 'Lock drawing'}
               aria-label={styleTarget().locked ? 'Unlock drawing' : 'Lock drawing'}
-              aria-pressed={!!styleTarget().locked}
+              aria-pressed={(!!styleTarget().locked) ? 'true' : 'false'}
               onClick={() => applyStyle({ locked: !styleTarget().locked })}
             >
               {styleTarget().locked ? (
@@ -1058,11 +1048,10 @@ export const DrawingToolbar: Component = (): JSX.Element => {
           <StyleDivider />
           <button
             type="button"
-            class="axis-draw-chip is-settings"
-            classList={{ 'is-active': settingsOpen() }}
+            class={["axis-draw-chip is-settings", { 'is-active': settingsOpen() }]}
             title="Drawing settings"
             aria-label="Drawing settings"
-            aria-expanded={settingsOpen()}
+            aria-expanded={(settingsOpen()) ? 'true' : 'false'}
             data-testid="axis-drawing-settings"
             onClick={() => {
               setOpenGroup(null);

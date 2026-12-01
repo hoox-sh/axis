@@ -7,7 +7,7 @@ tags: [code, layers, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-07T12:59:09Z
+  at: 2026-12-01T23:08:12Z
 sources:
   - id: tree
     resource: "src/ui/layers"
@@ -30,7 +30,7 @@ okf_lock: generated
 
 # Packages
 
-`no matches`, `solid-js`
+`@solidjs/web`, `no matches`, `solid-js`
 
 # Depends on
 

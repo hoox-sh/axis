@@ -23,7 +23,9 @@
  * Layouts: icon only, inline label, or stacked. Aliases: HooxLoaderXs/M/L.
  */
 
-import { type Component, type JSX, Show, splitProps } from 'solid-js';
+import { type Component, Show, omit } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+
 import { HooxLogo, type HooxLogoSize, resolveLogoSize } from './HooxLogo';
 
 /** Props for the branded loader: mark size, optional caption, and layout mode. */
@@ -43,20 +45,20 @@ export type HooxLoaderProps = {
  * a label is given.
  */
 export const HooxLoader: Component<HooxLoaderProps> = (props): JSX.Element => {
-  const [local, rest] = splitProps(props, ['size', 'label', 'layout', 'class', 'data-testid']);
-  const size = () => local.size ?? 'm';
-  const layout = () => local.layout ?? (local.label ? 'inline' : 'icon');
+  const rest = omit(props, 'size', 'label', 'layout', 'class', 'data-testid');
+  const size = () => props.size ?? 'm';
+  const layout = () => props.layout ?? (props.label ? 'inline' : 'icon');
   const px = () => resolveLogoSize(size());
 
   return (
     <span
       class={`hoox-loader inline-flex items-center justify-center gap-1.5 text-accent ${
         layout() === 'stack' ? 'flex-col gap-2' : ''
-      } ${local.class || ''}`}
+      } ${props.class || ''}`}
       role="status"
       aria-live="polite"
       aria-busy="true"
-      data-testid={local['data-testid'] || 'hoox-loader'}
+      data-testid={props['data-testid'] || 'hoox-loader'}
       data-size={typeof size() === 'string' ? size() : String(px())}
       {...rest}
     >
@@ -68,16 +70,16 @@ export const HooxLoader: Component<HooxLoaderProps> = (props): JSX.Element => {
         {/* soft phosphor glow ring */}
         <span class="hoox-loader-glow pointer-events-none absolute inset-0" aria-hidden="true" />
       </span>
-      <Show when={local.label && layout() !== 'icon'}>
+      <Show when={props.label && layout() !== 'icon'}>
         <span
           class={`font-mono uppercase tracking-[0.12em] text-text-faint ${
             size() === 'l' ? 'text-[11px]' : 'text-[10px]'
           }`}
         >
-          {local.label}
+          {props.label}
         </span>
       </Show>
-      <span class="sr-only">{local.label || 'Loading'}</span>
+      <span class="sr-only">{props.label || 'Loading'}</span>
     </span>
   );
 };

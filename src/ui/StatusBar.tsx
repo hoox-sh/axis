@@ -144,8 +144,7 @@ export const StatusBar: Component = (): JSX.Element => {
   return (
     <Show when={isPanelOpen('statusbar')}>
       <div
-        class="axis-statusbar-shell"
-        classList={{ 'is-expanded': expanded() }}
+        class={["axis-statusbar-shell", { 'is-expanded': expanded() }]}
         data-expanded={expanded() ? '1' : '0'}
         data-testid="axis-statusbar-shell"
       >
@@ -266,7 +265,7 @@ export const StatusBar: Component = (): JSX.Element => {
             type="button"
             class="axis-statusbar-expand"
             data-testid="axis-statusbar-expand"
-            aria-expanded={expanded()}
+            aria-expanded={(expanded()) ? 'true' : 'false'}
             aria-controls={expanded() ? 'axis-telemetry-deck' : undefined}
             aria-label={expanded() ? 'Collapse telemetry deck' : 'Expand telemetry deck'}
             title={

@@ -46,7 +46,7 @@
  * @module streams/multiplex
  */
 
-import { batch } from 'solid-js';
+
 import type { Bar } from '../store/types';
 import {
   chartWindowLimit,
@@ -620,14 +620,14 @@ export function startLive(
   }
   const stream = getStream(id);
   if (!stream) {
-    batch(() => {
+    (() => {
       setStore('live', 'streamId', '');
       setStore('activePlugins', 'stream', '');
       setLive(false);
       setStatus('ready', 'Live off — this source has no stream');
       setTelemetryState('stream', 'idle', { error: null });
       setStore('stream', 'status', 'disconnected');
-    });
+    })();
     return;
   }
 
@@ -636,7 +636,7 @@ export function startLive(
 
   const transport = classifyTransport('stream', stream.id, stream.capabilities);
   // One flush for stream id + connecting status + telemetry plane
-  batch(() => {
+  (() => {
     setStore('live', 'streamId', id);
     setStore('activePlugins', 'stream', id);
     setLive(true);
@@ -650,7 +650,7 @@ export function startLive(
       detail: `${sym} ${iv}`,
       error: null,
     });
-  });
+  })();
   appendLog('info', `Live start · ${stream.name} · ${sym} ${iv}`, 'stream');
 
   /** Wall clock when this burst entered reconnect. Recover toasts only after a long outage. */
@@ -1077,13 +1077,13 @@ export function startLive(
             outageSince = 0;
             const recovered = since > 0 && Date.now() - since >= LONG_OUTAGE_MS;
             // Batch stream.status + telemetry so HUD/Topbar share one flush
-            batch(() => {
+            (() => {
               setStore('stream', 'status', 'connected');
               setTelemetryState('stream', 'open', {
                 detail: s.detail || s.url || `${sym} ${iv}`,
                 error: null,
               });
-            });
+            })();
             // Routine opens stay in the log. Toast only after a long outage.
             // The URL stays on the stream plane (ledger). A toast with the raw
             // socket URL covers the chart; only a long outage is worth a card,
@@ -1103,10 +1103,10 @@ export function startLive(
           } else if (s.state === 'reconnecting') {
             if (!store.live.active) return;
             if (!outageSince) outageSince = Date.now();
-            batch(() => {
+            (() => {
               setStore('stream', 'status', 'connecting');
               setTelemetryState('stream', 'degraded', { detail: s.detail || 'reconnecting' });
-            });
+            })();
             // Log only. Identical bursts collapse to one line. No toast.
             appendLog('warn', `Stream reconnecting${s.detail ? ` · ${s.detail}` : ''}`, 'stream', {
               toast: false,
@@ -1114,18 +1114,18 @@ export function startLive(
           } else if (s.state === 'closed') {
             // Exhausted reconnect while Live is still armed → Offline, not a success Live chip
             if (!store.live.active) {
-              batch(() => {
+              (() => {
                 setStore('stream', 'status', 'disconnected');
                 setTelemetryState('stream', 'closed');
-              });
+              })();
             } else {
               // Any unexpected close while Live is armed (reconnect exhausted, or a
               // plain socket drop from a non-reconnecting stream) → Offline, not Live.
               outageSince = 0;
-              batch(() => {
+              (() => {
                 setStore('stream', 'status', 'disconnected');
                 setTelemetryState('stream', 'closed', { detail: s.detail });
-              });
+              })();
               const why =
                 s.detail === 'reconnect exhausted'
                   ? 'retries exhausted'
@@ -1156,12 +1156,12 @@ export function startLive(
     const msg = err instanceof Error && err.message ? err.message : 'Stream failed to start';
     liveEpoch += 1;
     cancelPendingLiveBarFlush();
-    batch(() => {
+    (() => {
       setLive(false);
       setStore('stream', 'status', 'error');
       setTelemetryState('stream', 'error', { error: msg });
       setStatus('error', `Live error: ${msg}`);
-    });
+    })();
     appendLog('error', msg, 'stream');
     return;
   }
@@ -1238,17 +1238,17 @@ export function stopLive(opts?: StopLiveOpts): void {
   // Mark inactive before stop() so reconnect closed callbacks don't fight UI state
   if (reason === 'error') {
     const err = opts?.error || 'Stream error';
-    batch(() => {
+    (() => {
       setLive(false);
       setStore('stream', 'status', 'error');
       setTelemetryState('stream', 'error', { error: err });
-    });
+    })();
   } else if (reason === 'user') {
-    batch(() => {
+    (() => {
       setLive(false);
       setStore('stream', 'status', 'disconnected');
       setTelemetryState('stream', 'closed', { error: null });
-    });
+    })();
   } else {
     setLive(false);
   }
