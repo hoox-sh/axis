@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "src/ui"
-description: "src/ui contains AboutModal.tsx, AgentPanel.tsx, AlertsPanel.tsx, and 93 more files."
+description: "src/ui contains AboutModal.tsx, AgentPanel.tsx, AlertsPanel.tsx, and 94 more files."
 resource: "src/ui"
 tags: [code, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:08:12Z
+  at: 2026-12-02T05:06:55Z
 sources:
   - id: tree
     resource: "src/ui"
@@ -105,6 +105,7 @@ okf_lock: generated
 * `plugin-badges-utils.ts` — CAP_META, CapKey, capabilityKeys, engineOptionLabel
 * `plugin-badges.tsx` — CapKey, CapabilityBadges, capabilityKeys, engineOptionLabel
 * `plugin-config.ts` — ConfigTarget, GatewayMode, _resetGatewayExchangeCache, effectiveConfig, fetchGatewayExchanges, hasConfigFields, resolvePluginFieldValue, writePluginField
+* `plugin-exchanges.ts` — ExchangeList, ExchangeListState, createExchangeList
 * `presentation.ts` — enterBrowserFullscreen, exitBrowserFullscreen, installPresentationControls, isBrowserFullscreen, setChartOnlyMode, setPresentationRoot, toggleBrowserFullscreen, toggleChartOnlyFullscreen, toggleChartOnlyMode
 * `responsive.ts` — PHONE_MAX_WIDTH, TABLET_MAX_WIDTH, ViewportMode, isDesktopViewport, isPhoneViewport, isTabletSideDockOverlay, isTabletViewport, isTouchPointer, pointerCoarse, viewport
 * `sr-announce.ts` — announce, announceError

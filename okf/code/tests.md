@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "tests"
-description: "tests contains a11y-chrome.test.ts, alerts-engine.test.ts, alerts-form.test.ts, and 393 more files."
+description: "tests contains a11y-chrome.test.ts, alerts-engine.test.ts, alerts-form.test.ts, and 395 more files."
 resource: "tests"
 tags: [code, tests]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:33:26Z
+  at: 2026-12-02T12:53:35Z
 sources:
   - id: tree
     resource: "tests"
@@ -195,6 +195,7 @@ okf_lock: generated
 * `live-append.test.ts`
 * `live-caps-warm.test.ts`
 * `live-followup.test.ts`
+* `loading-boundaries.render.tsx`
 * `logs-layout.test.ts`
 * `maintenance-mode.test.ts`
 * `manager-access.test.ts`
@@ -331,6 +332,7 @@ okf_lock: generated
 * `signed-fetch.test.ts`
 * `slot-live-append.test.ts`
 * `slot-live-mux.test.ts`
+* `solid2-resources.test.ts`
 * `sources-catalog.test.ts`
 * `spinner.test.ts` — Spinner
 * `status-deck.test.ts`

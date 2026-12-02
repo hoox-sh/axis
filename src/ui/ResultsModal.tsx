@@ -29,8 +29,17 @@
  * @module ui/ResultsModal
  */
 
-import { type Component, For, Show, createMemo, createSignal, onCleanup, untrack, onSettled } from 'solid-js';
-import { createResource } from '../store/legacy-resource';
+import {
+  type Component,
+  For,
+  Show,
+  createMemo,
+  createSignal,
+  onCleanup,
+  untrack,
+  onSettled,
+} from 'solid-js';
+import { createSavedRuns } from './results/saved-runs';
 import { store, setStore, setStrategyUi, setLastRun, appendLog } from '../store';
 import type { RunResult } from '../indicators/runner';
 import {
@@ -59,7 +68,6 @@ import { ScriptRunSelect } from './ScriptRunSelect';
 import { copyToClipboard } from './clipboard';
 import { installFocusTrap } from './focus-trap';
 import {
-  listRunResults,
   loadRunResult,
   supportsRunResults,
   type ResultMeta,
@@ -202,17 +210,14 @@ export const ResultsModal: Component = (): JSX.Element => {
 
   // ── Saved runs tab (storage-backed) ───────────────────────────────────
   //
-  // Lists previously persisted `RunResult`s for the focused script. The list
-  // is driven by `listRunResults(scriptId)` from the storage service; it
-  // re-fetches whenever:
-  //   • the focused script changes (`store.resultsFocusId`)
-  //   • the active storage engine changes (`store.activePlugins.storage`)
-  //   • the modal opens
-  //   • a new run completes (`store.lastRunMs` change — proxy for `setLastRun`)
-  //   • the user clicks the badge / refresh button (manual `savedRunsTick++`)
+  // Lists previously persisted `RunResult`s for the focused script. The async
+  // memo re-asks whenever the focused script (`store.resultsFocusId`), the
+  // active storage engine (`store.activePlugins.storage`), the modal open
+  // state, or the last completed run (`store.lastRunMs`) changes. `reload()`
+  // is the manual re-ask used by the badge, restore, and delete flows.
   //
-  // When the active plugin does not implement `saveResult`, the resource is
-  // short-circuited to an empty array so the tab / badge disappear cleanly.
+  // When the active plugin does not implement `saveResult`, the memo settles
+  // to an empty list so the tab / badge disappear cleanly.
 
   /** Script id used to key `saveResult` — mirrors what `setLastRun()` persists. */
   const savedRunsScriptId = createMemo<string | null>(() => {
@@ -226,54 +231,15 @@ export const ResultsModal: Component = (): JSX.Element => {
     return null;
   });
 
-  /** Bumped by hand to force a re-fetch of the saved-runs resource. */
-  const [savedRunsTick, setSavedRunsTick] = createSignal(0);
+  const savedRuns = createSavedRuns(() => ({
+    scriptId: savedRunsScriptId(),
+    supports: supportsRunResults(),
+    open: !!store.resultsPanel.open,
+    storageId: getActiveStorageId(),
+    lastRunMs: store.lastRunMs,
+  }));
 
-  const savedRunsResource = createResource<
-    ResultMeta[],
-    {
-      scriptId: string | null;
-      tick: number;
-      supports: boolean;
-      storageId: string;
-      open: boolean;
-      lastRunMs: number | null;
-    }
-  >(
-    () => ({
-      // Subscribe inside the source so Solid tracks each dep and refetches.
-      scriptId: savedRunsScriptId(),
-      tick: savedRunsTick(),
-      supports: supportsRunResults(),
-      storageId: getActiveStorageId(),
-      open: !!store.resultsPanel.open,
-      lastRunMs: store.lastRunMs,
-    }),
-    async (src) => {
-      if (!src.supports || !src.open || !src.scriptId) return [] as ResultMeta[];
-      try {
-        const list = await listRunResults(src.scriptId);
-        return Array.isArray(list) ? list : [];
-      } catch (err) {
-        // Surface to the resource consumer as `state === 'errored'`; never throw.
-        throw err instanceof Error ? err : new Error(String(err));
-      }
-    },
-  );
-
-  /** Defensive copy of the saved-runs list (safe to sort/filter in templates). */
-  const savedRuns = createMemo<ResultMeta[]>(() => {
-    if (savedRunsResource.state === 'errored') return [];
-    return savedRunsResource() ?? [];
-  });
-
-  const savedRunsError = createMemo<string | null>(() => {
-    if (savedRunsResource.state !== 'errored') return null;
-    const e = savedRunsResource.error;
-    return e instanceof Error ? e.message : String(e);
-  });
-
-  const reloadSavedRuns = () => setSavedRunsTick((n) => n + 1);
+  const reloadSavedRuns = savedRuns.reload;
 
   /** Load a persisted run back into the in-memory view and switch subpage. */
   const restoreSavedRun = async (run: ResultMeta) => {
@@ -295,7 +261,7 @@ export const ResultsModal: Component = (): JSX.Element => {
         run.scriptKind === 'strategy' ||
         run.scriptKind === 'indicator';
       setTab(isStrategy ? 'strategy' : 'events');
-      reloadSavedRuns();
+      void reloadSavedRuns();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       appendLog('warn', `Failed to restore run ${run.runId}: ${msg}`, 'library');
@@ -309,7 +275,7 @@ export const ResultsModal: Component = (): JSX.Element => {
   const openSavedTab = () => {
     if (!supportsRunResults()) return;
     setTab('saved');
-    reloadSavedRuns();
+    void reloadSavedRuns();
   };
 
   /** Tracked so unmount clears the pending reset (E17). */
@@ -413,13 +379,13 @@ export const ResultsModal: Component = (): JSX.Element => {
                       class="ax-chip"
                       data-testid="axis-results-saved-badge"
                       title={`Saved runs · storage: ${storageEngineId()}`}
-                      aria-label={`Open saved runs (${savedRuns().length})`}
+                      aria-label={`Open saved runs (${savedRuns.rows().length})`}
                       onClick={openSavedTab}
                     >
                       <Icons.database />
-                      {savedRuns().length} saved
+                      {savedRuns.rows().length} saved
                     </button>
-                    <Show when={savedRunsResource.loading}>
+                    <Show when={savedRuns.refreshing()}>
                       <Spinner />
                     </Show>
                   </div>
@@ -582,9 +548,10 @@ export const ResultsModal: Component = (): JSX.Element => {
                       render an explicit notice. */}
                   <Show when={tab() === 'saved'}>
                     <SavedTab
-                      runs={savedRuns}
-                      loading={savedRunsResource.loading}
-                      error={savedRunsError}
+                      runs={savedRuns.rows}
+                      loading={savedRuns.refreshing()}
+                      firstLoad={savedRuns.firstLoad()}
+                      error={savedRuns.error}
                       scriptId={savedRunsScriptId}
                       storageId={storageEngineId()}
                       supports={supportsRunResults()}

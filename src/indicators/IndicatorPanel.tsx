@@ -28,7 +28,7 @@
  */
 
 import { type Component, For, Show, createMemo, createSignal, onSettled } from 'solid-js';
-import { createResource } from '../store/legacy-resource';
+import { createLiveCaps } from '../engines/live-caps';
 import { store, isPanelOpen, setStore, persist, setStatus } from '../store';
 import { IndicatorCard } from './IndicatorCard';
 import { FloatableShell } from '../ui/panels/FloatableShell';
@@ -44,7 +44,6 @@ import {
   liveRerunTitle,
 } from './script-meta';
 import { setScriptChartVisible } from './visibility';
-import { getEngineCapabilities } from '../engines/catalog';
 import { bindSlashToSearch } from '../ui/focus-search';
 import { cleanupCollector } from '../store/cleanup-collector';
 
@@ -193,10 +192,7 @@ export const IndicatorPanel: Component = (): JSX.Element => {
     }),
   );
 
-  const liveCaps = createResource(
-    () => String(store.activePlugins?.engine || store.engine || ''),
-    async (id) => getEngineCapabilities(id || undefined),
-  );
+  const liveCaps = createLiveCaps(() => String(store.activePlugins?.engine || store.engine || ''));
 
   /**
    * Effective cadence for the chip. The stored preference is never rewritten —
@@ -207,7 +203,7 @@ export const IndicatorPanel: Component = (): JSX.Element => {
   const effectiveRerunOn = createMemo<'every-tick' | 'bar-close'>(() => {
     const stored: 'every-tick' | 'bar-close' =
       store.live.rerunOn === 'bar-close' ? 'bar-close' : 'every-tick';
-    const caps = liveCaps();
+    const caps = liveCaps.caps();
     if (stored !== 'every-tick' || !caps) return stored;
     return caps.liveModes.includes('every-tick') ? 'every-tick' : 'bar-close';
   });
@@ -238,7 +234,7 @@ export const IndicatorPanel: Component = (): JSX.Element => {
   });
 
   const cycleRerun = () => {
-    const allowed = liveCaps()?.liveModes ?? ['bar-close'];
+    const allowed = liveCaps.caps()?.liveModes ?? ['bar-close'];
     const idx = allowed.indexOf(store.live.rerunOn);
     const next = allowed[(idx + 1) % allowed.length] ?? 'bar-close';
     setStore('live', 'rerunOn', next);

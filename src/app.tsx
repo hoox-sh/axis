@@ -39,7 +39,7 @@
  * Built-ins register at module load (`registerBuiltins`) before first paint.
  */
 
-import { type Component, createSignal, Show, Errored, lazy, Loading, createTrackedEffect, onSettled } from 'solid-js';
+import { type Component, createSignal, Show, Errored, lazy, createTrackedEffect, onSettled } from 'solid-js';
 import { Topbar } from './ui/Topbar';
 import { StatusBar } from './ui/StatusBar';
 import { ShortcutHub } from './ui/shortcuts/Hub';
@@ -125,6 +125,7 @@ import {
 } from './store';
 import { PanelDragOverlay, installPanelWindowBridge } from './ui/panels/FloatableShell';
 import { ChartOverlayHost, DockColumn, FloatRoot } from './ui/panels/DockColumn';
+import { PanelBoundary } from './ui/panels/PanelBoundary';
 import { MobileHeader, MobileTabBar, MobileOverlays } from './ui/mobile/MobileShell';
 import './ui/shell-chrome.css';
 import { isPhoneViewport } from './ui/responsive';
@@ -588,9 +589,9 @@ export const App: Component = (): JSX.Element => {
 
       {/* Panel Solid trees (DOM portaled into dock columns / float root) */}
       <Show when={isPanelOpen('watchlist') || store.watchlist.open}>
-        <Loading fallback={null}>
+        <PanelBoundary>
           <Watchlist />
-        </Loading>
+        </PanelBoundary>
       </Show>
       <Show when={isPanelOpen('layers')}>
         <LayerPanel />
@@ -612,8 +613,10 @@ export const App: Component = (): JSX.Element => {
         <PricePanel />
       </Show>
       <IndicatorPanel />
-      <Loading fallback={null}>
+      <PanelBoundary>
         <AlertsPanel />
+      </PanelBoundary>
+      <PanelBoundary>
         <LibraryPanel
           getDoc={() => editorRef.getDoc()}
           setDoc={(doc, name, libraryId) => {
@@ -625,10 +628,16 @@ export const App: Component = (): JSX.Element => {
             else ref.setDoc?.(doc);
           }}
         />
+      </PanelBoundary>
+      <PanelBoundary>
         <DataSourceManagerPanel />
+      </PanelBoundary>
+      <PanelBoundary>
         <OnChainPanel />
-        {/* CodeMirror / editor chrome — only fetch when docked editor is open */}
-        <Show when={store.editor.open && store.editor.mode !== 'popout'}>
+      </PanelBoundary>
+      {/* CodeMirror / editor chrome — only fetch when docked editor is open */}
+      <Show when={store.editor.open && store.editor.mode !== 'popout'}>
+        <PanelBoundary>
           <EditorPane
             editorRef={editorRef}
             onRun={(doc) => {
@@ -651,12 +660,12 @@ export const App: Component = (): JSX.Element => {
               }
             }}
           />
-        </Show>
-      </Loading>
+        </PanelBoundary>
+      </Show>
       <Show when={store.resultsPanel.open}>
-        <Loading fallback={null}>
+        <PanelBoundary>
           <ResultsModal />
-        </Loading>
+        </PanelBoundary>
       </Show>
       <CachedDatasetsModal open={cachedDatasetsOpen()} onClose={() => closeCachedDatasets()} />
 
@@ -698,9 +707,9 @@ export const App: Component = (): JSX.Element => {
       {/* Skeleton ghost + dock zones while dragging a panel handle */}
       <PanelDragOverlay />
 
-      <Loading fallback={null}>
-        <Show when={studioPage()}>
-          {(page) => (
+      <Show when={studioPage()}>
+        {(page) => (
+          <PanelBoundary>
             <StudioHost
               open
               page={page()}
@@ -713,10 +722,14 @@ export const App: Component = (): JSX.Element => {
               onChanged={() => setCatalogTick((n) => n + 1)}
               onApplied={() => setCatalogTick((n) => n + 1)}
             />
-          )}
-        </Show>
+          </PanelBoundary>
+        )}
+      </Show>
+      <PanelBoundary>
         <ScriptSettingsModal />
-        {/* Global ⌘K / Ctrl+K command palette */}
+      </PanelBoundary>
+      {/* Global ⌘K / Ctrl+K command palette */}
+      <PanelBoundary>
         <CommandPalette
           editorRef={editorRef}
           onOpenSettings={() => openSettings('general')}
@@ -730,9 +743,11 @@ export const App: Component = (): JSX.Element => {
           onOpenDebug={() => openStudio('debug')}
           onOpenStudio={openStudioHome}
         />
-        {/* About AXIS — logo click / Help → About / command palette */}
+      </PanelBoundary>
+      {/* About AXIS — logo click / Help → About / command palette */}
+      <PanelBoundary>
         <AboutModal />
-      </Loading>
+      </PanelBoundary>
 
       {/* Drop .pyne / .pine / .pinescript files anywhere → script library */}
       <Show when={pineDropActive()}>

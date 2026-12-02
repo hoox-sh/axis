@@ -21,9 +21,9 @@ _Generated/updated: 2026-11-23 · 1119 commits · describe-tag: `v2.30.0`_
 
 - **Store writes commit synchronously for 1.x call sites.** Solid 2.0 batches store writes on a microtask, so a loop that patched one row and immediately re-read the store (`patchDrawing` over `store.drawings`, bulk hide/show) saw stale data and undid earlier patches. `src/store/legacy-setter.ts` keeps the 1.x path-setter surface (nested paths, updaters, deletes, one-level merges, array indices, filter/range segments) and flushes after each write, matching 1.x timing. It is a migration bridge: new code should use the native draft setter.
 
-### Added
+- **Async memos replace the 1.x resource bridge.** `src/store/legacy-resource.ts` is deleted. Engine capabilities (`src/engines/live-caps.ts`), gateway exchanges (`createExchangeList`), and saved runs (`src/ui/results/saved-runs.ts`) now use Solid 2.0 async memos with `loadingValue: undefined`, a tagged `{ rows, error }` answer so a rejection stays inline instead of reaching the app-level `<Errored>`, and `isPending` for in-flight affordances. `ResultsModal` drops the manual `savedRunsTick` counter: restore/delete/open call `refresh(savedRuns)` through an `action` + `affects` pair so the chip reports the re-ask, and `SavedTab` splits first-load from refetch.
 
-- **1.x resource bridge.** `src/store/legacy-resource.ts` keeps the three remaining `createResource` consumers (engine capabilities, gateway exchanges, saved runs) working with the 1.x `.state` / `.loading` / `.error` surface while new async work uses async memos under `<Loading>`.
+- **Per-panel loading boundaries.** The two wide `<Loading fallback={null}>` groups in `src/app.tsx` are split into `PanelBoundary` at every lazy panel call site (Alerts, Library, Data Source Manager, On-Chain, Editor, Studio, Script Settings, Command Palette, About; Watchlist and Results already owned theirs). A pending chunk now blanks only its own slot instead of holding its siblings. Regression: `tests/loading-boundaries.render.tsx` mounts a never-resolving `lazy()` beside a ready sibling, keeps a wide-boundary control that proves the test detects the regression, and locks every lazy call site to its own boundary.
 
 ### Fixed
 

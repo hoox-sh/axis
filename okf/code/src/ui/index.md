@@ -11,9 +11,9 @@
 * [src/ui/layers](layers.md) - src/ui/layers contains drawings.tsx, format.ts, prefs.ts, and 2 more files.
 * [src/ui/library](library.md) - src/ui/library contains CloudForm.tsx, GitForm.tsx, cards.tsx, and 4 more files.
 * [src/ui/mobile](mobile.md) - Mobile chrome — phone (<768px) app-style shell replacing the desktop Topbar/StatusBar chrome: - MobileHeader — brand (About), symbol, interval, Live, venue - MobileTabBar —…
-* [src/ui/panels](panels.md) - src/ui/panels contains DockColumn.tsx, FloatableShell.tsx, companion-window.ts, and 6 more files.
+* [src/ui/panels](panels.md) - src/ui/panels contains DockColumn.tsx, FloatableShell.tsx, PanelBoundary.tsx, and 7 more files.
 * [src/ui/plugins](plugins.md) - Plugins studio canvas — the plugin catalog.
-* [src/ui/results](results.md) - src/ui/results contains EventsTab.tsx, SavedTab.tsx, Sparkline.tsx, and 2 more files.
+* [src/ui/results](results.md) - src/ui/results contains EventsTab.tsx, SavedTab.tsx, Sparkline.tsx, and 3 more files.
 * [src/ui/runtime](runtime.md) - Runtime studio canvas — active engine, endpoint, exec mode, health.
 * [src/ui/script-settings](script-settings.md) - Script Settings modal preferences — which Pine group= sections the user collapsed.
 * [src/ui/settings](settings.md) - Settings studio canvas — product chrome.

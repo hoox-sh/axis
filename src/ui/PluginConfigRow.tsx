@@ -41,15 +41,13 @@
  */
 
 import { For, Show, createMemo } from 'solid-js';
-import { createResource } from '../store/legacy-resource';
 import type { JSX } from '@solidjs/web';
-
 
 import { store, persist } from '../store';
 import { getActiveSource, getActiveStream } from '../plugins/active';
 import { pluginKey, type FieldSchema } from '../plugins/types';
+import { createExchangeList } from './plugin-exchanges';
 import {
-  fetchGatewayExchanges,
   resolvePluginFieldValue,
   writePluginField,
   type ConfigTarget,
@@ -136,13 +134,9 @@ export function PluginConfigRow(props: PluginConfigRowProps): JSX.Element {
     return g === 'pyne' || g === 'sidecar' ? g : 'auto';
   });
 
-  const exchangeList = createResource(gatewayMode, (mode) => fetchGatewayExchanges(mode));
+  const exchangeList = createExchangeList(gatewayMode);
 
-  /** Reading a failed resource throws in Solid — never call `exchangeList()` in the error state. */
-  const loadedExchanges = (): string[] => {
-    if (exchangeList.state === 'errored') return [];
-    return exchangeList() ?? [];
-  };
+  const loadedExchanges = (): string[] => exchangeList.rows();
 
   const exchangeOptions = createMemo<string[]>(() => {
     const cur = String(readFieldValue(EXCHANGE_FIELD) ?? '').trim();
@@ -226,9 +220,9 @@ export function PluginConfigRow(props: PluginConfigRowProps): JSX.Element {
   );
 
   const exchangeLoadingLabel = () =>
-    exchangeList.state === 'pending' || exchangeList.state === 'unresolved'
+    exchangeList.firstLoad() || exchangeList.refreshing()
       ? 'loading…'
-      : exchangeList.state === 'errored'
+      : exchangeList.error() !== null
         ? 'gateway unavailable — type an id'
         : 'no exchanges — type an id';
 

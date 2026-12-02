@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "src/engines"
-description: "src/engines contains batch.ts, catalog.ts, chart-data-session.ts, and 17 more files."
+description: "src/engines contains batch.ts, catalog.ts, chart-data-session.ts, and 18 more files."
 resource: "src/engines"
 tags: [code, engines]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-19T02:01:12Z
+  at: 2026-12-02T05:03:55Z
 sources:
   - id: tree
     resource: "src/engines"
@@ -27,6 +27,7 @@ okf_lock: generated
 * `health.ts` — AdvertisedRunMode, CompileReadiness, DEFAULT_ENGINE_HEALTH, EngineCompileHealth, EngineFeatureHealth, EngineHealth, advertisedRunMode, compileReadiness, healthAdvertises, healthFromBody
 * `json-parse-worker.ts`
 * `json-sanitize.ts` — _resetParseEngineJsonForTests, parseEngineJson, parseEngineJsonAsync, sanitizeNonFiniteJson
+* `live-caps.ts` — LiveCaps, createLiveCaps
 * `live-sessions.ts` — LiveSessionHit, LiveSessionKeyFields, LiveSessionModeFields, LiveSessionStatus, LiveSessionStatusResult, LiveSessionTickOpts, LiveSessionVia, SESSION_GROWTH_SLACK, SESSION_RETRY_COOLDOWN_MS, SESSION_STATUS_IDLE_RECONCILE_MS, SESSION_STATUS_MIN_INTERVAL_MS, _liveSessionStateForTests
 * `ownership.ts` — isEngineOwnedLive
 * `prewarm.ts` — MAX_PREWARM_SCRIPTS, PrewarmOptions, PrewarmResult, _resetPrewarmMemoForTests, collectAppliedScriptSources, prewarmAppliedScripts, prewarmEngine
@@ -38,6 +39,10 @@ okf_lock: generated
 * `series-freshness.ts` — ENGINE_SERIES_GAP_BARS, ENGINE_SERIES_STALE_STEPS, engineWindowBehindChart, internalGapBars, missingSlotsInBounds, newestBarTime, seriesBehind, seriesBehindNow, stepsBehind
 * `series-repair.ts` — ENGINE_STALE_LOG_MIN_MS, StaleEngineSeriesNotice, _resetEngineStaleNoticeForTests, engineSeriesStale, noteChartSeriesHole, noteEngineAxisBehindChart, noteStaleEngineSeries
 * `session-delta.ts` — SessionDeltaInfo, readDeltaInfo, resolveSessionPayload
+
+# Packages
+
+`solid-js`
 
 # Depends on
 

@@ -51,7 +51,7 @@ describe('Results overlay is split into subpages', () => {
     expect(app).toContain("import('./ui/ResultsModal')");
     expect(app).not.toMatch(/^import \{ ResultsModal \} from '\.\/ui\/ResultsModal';$/m);
     expect(app).toMatch(
-      /<Show when=\{store\.resultsPanel\.open\}>\s*<Loading fallback=\{null\}>\s*<ResultsModal \/>/,
+      /<Show when=\{store\.resultsPanel\.open\}>\s*<PanelBoundary>\s*<ResultsModal \/>/,
     );
   });
 
@@ -95,7 +95,7 @@ describe('Watchlist stays out of the initial bundle', () => {
     expect(app).toContain("import('./ui/Watchlist')");
     expect(app).not.toMatch(/^import \{ Watchlist \} from '\.\/ui\/Watchlist';$/m);
     expect(app).toMatch(
-      /<Show when=\{isPanelOpen\('watchlist'\) \|\| store\.watchlist\.open\}>\s*<Loading fallback=\{null\}>\s*<Watchlist \/>/,
+      /<Show when=\{isPanelOpen\('watchlist'\) \|\| store\.watchlist\.open\}>\s*<PanelBoundary>\s*<Watchlist \/>/,
     );
   });
 });

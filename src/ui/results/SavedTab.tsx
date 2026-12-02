@@ -30,7 +30,7 @@
  * @module ui/results/SavedTab
  */
 
-import { For, Show, createMemo, createSignal, createTrackedEffect } from 'solid-js';
+import { For, Show, createEffect, createMemo, createSignal } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
 import { appendLog } from '../../store';
@@ -56,8 +56,10 @@ import {
 export interface SavedTabProps {
   /** Saved-run metadata for the focused script (already loaded by the parent). */
   runs: () => ResultMeta[];
-  /** True while the parent's resource is fetching. */
+  /** True while a refetch is in flight (the previous rows stay visible). */
   loading: boolean;
+  /** True until the first list answer lands. */
+  firstLoad: boolean;
   /** Load error message, or `null`. */
   error: () => string | null;
   /** Script id the list is keyed on, or `null` when no script is focused. */
@@ -109,14 +111,17 @@ export function SavedTab(props: SavedTabProps): JSX.Element {
   };
 
   /** Drop selections that are no longer in the list (after reload/delete). */
-  createTrackedEffect(() => {
-    const present = new Set(props.runs().map(runKey));
-    setSelectedRuns((prev) => {
-      if (!prev.size) return prev;
-      const next = new Set([...prev].filter((k) => present.has(k)));
-      return next.size === prev.size ? prev : next;
-    });
-  });
+  createEffect(
+    () => props.runs(),
+    (runs) => {
+      const present = new Set(runs.map(runKey));
+      setSelectedRuns((prev) => {
+        if (!prev.size) return prev;
+        const next = new Set([...prev].filter((k) => present.has(k)));
+        return next.size === prev.size ? prev : next;
+      });
+    },
+  );
 
   const deleteSelectedRuns = async () => {
     const keys = selectedRuns();
@@ -211,7 +216,7 @@ export function SavedTab(props: SavedTabProps): JSX.Element {
             data-testid="axis-results-saved-refresh"
             onClick={props.onRefresh}
           >
-            <Icons.refresh class={props.loading ? 'animate-spin' : ''} />
+            <Icons.refresh class={props.loading || props.firstLoad ? 'animate-spin' : ''} />
             Refresh
           </button>
         </div>
@@ -223,9 +228,12 @@ export function SavedTab(props: SavedTabProps): JSX.Element {
                 type="checkbox"
                 checked={allVisibleSelected()}
                 ref={(el) => {
-                  createTrackedEffect(() => {
-                    el.indeterminate = selectedRuns().size > 0 && !allVisibleSelected();
-                  });
+                  createEffect(
+                    () => [selectedRuns().size, allVisibleSelected()] as const,
+                    ([size, all]) => {
+                      el.indeterminate = size > 0 && !all;
+                    },
+                  );
                 }}
                 onChange={toggleSelectAll}
                 data-testid="axis-results-saved-selectall"
@@ -255,7 +263,7 @@ export function SavedTab(props: SavedTabProps): JSX.Element {
           </div>
         </Show>
 
-        <Show when={props.loading && props.runs().length === 0}>
+        <Show when={(props.firstLoad || props.loading) && props.runs().length === 0}>
           <div class="ax-empty">
             <Spinner />
             Loading saved runs…
@@ -273,7 +281,9 @@ export function SavedTab(props: SavedTabProps): JSX.Element {
           </div>
         </Show>
 
-        <Show when={!props.loading && !props.error() && props.runs().length === 0}>
+        <Show
+          when={!props.firstLoad && !props.loading && !props.error() && props.runs().length === 0}
+        >
           <div class="ax-empty axis-empty-state" data-testid="axis-results-saved-empty">
             <div>
               No saved runs

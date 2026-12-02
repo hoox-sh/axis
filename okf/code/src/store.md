@@ -7,7 +7,7 @@ tags: [code, store]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:33:26Z
+  at: 2026-12-02T05:03:55Z
 sources:
   - id: tree
     resource: "src/store"
@@ -20,7 +20,6 @@ okf_lock: generated
 
 * `cleanup-collector.ts` — CleanupCollector, cleanupCollector
 * `index.ts` — AppendLogOpts, BarAppendResult, DEFAULTS, DEFAULT_NOTIFICATIONS, EDITOR_DOC_KEY, EDITOR_RUN_KEY, HISTORY_BARS_DEFAULT, HISTORY_BARS_MAX, HISTORY_BARS_MIN, LEGACY_STORAGE_KEYS, NotifyOpts, PERSIST_SCHEMA_VERSION
-* `legacy-resource.ts` — LegacyResource, LegacyResourceState, createResource
 * `legacy-setter.ts` — LegacyStoreSetter, legacyStoreSetter
 * `live-frame.ts` — _setLiveFrameSchedulerForTests, scheduleLiveFrame
 * `types.ts` — AccountTier, ActivePlugins, AppState, AppStatus, Bar, ChartThemeState, CompareState, ConnState, Drawing, DrawingPrefs, DrawingToolId, DrawingUi
