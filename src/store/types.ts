@@ -873,7 +873,7 @@ export interface TickerState {
   opacity: number;
   /** Show drag handle for vertical repositioning. */
   draggable: boolean;
-  /** Drag offset from the natural layout position (px). Clamped 0–160. */
+  /** Drag offset from the natural layout position (px). Reserved header space. */
   offsetY: number;
 }
 

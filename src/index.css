@@ -2471,36 +2471,67 @@ button.axis-status-capsule {
 }
 /* Extra widgets: ticker marquee band */
 .axis-extra-ticker {
-  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* Reserved header space, never an overlay: the band pushes the chart down. */
+  margin-top: var(--ticker-offset, 0);
+  /* Gutter keeps the pause control outside the scrolling content. */
+  padding-right: var(--ticker-gutter, 32px);
+  overflow: visible;
   white-space: nowrap;
   border-bottom: 1px solid var(--color-border);
   /* Reads as its own strip rather than loose text on the frame. */
   background: color-mix(in srgb, var(--color-bg-panel) 55%, transparent);
+}
+/* Opacity belongs to the content viewport, not the band: the pause control
+ * must stay legible at 20% ticker opacity. */
+.axis-extra-ticker-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: clip;
+  opacity: var(--ticker-opacity, 1);
   /* Dissolve items at both edges instead of hard-clipping them. */
   mask-image: linear-gradient(
     to right,
     transparent 0,
-    #000 28px,
-    #000 calc(100% - 28px),
+    #000 clamp(16px, 3vw, 28px),
+    #000 calc(100% - 12px),
     transparent 100%
   );
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0,
-    #000 28px,
-    #000 calc(100% - 28px),
+    #000 clamp(16px, 3vw, 28px),
+    #000 calc(100% - 12px),
     transparent 100%
   );
-  opacity: var(--ticker-opacity, 1);
-  transition: opacity 0.2s ease;
-  position: relative;
 }
 .axis-extra-ticker-track {
   display: flex;
   align-items: center;
+  /* Content width, not the band width: -50% then moves exactly one set. */
+  width: max-content;
   height: var(--ticker-band-height, 22px);
-  animation: axis-ticker-scroll var(--ticker-speed, 30s) linear infinite;
+  animation: axis-ticker-scroll var(--ticker-duration, 30s) linear infinite;
+}
+/* Promote only while the marquee actually animates. */
+.axis-extra-ticker:not(.is-static) .axis-extra-ticker-track {
   will-change: transform;
+}
+.axis-extra-ticker.is-static .axis-extra-ticker-track {
+  animation: none;
+  will-change: auto;
+}
+/* Reduced motion / fits / item focus: a plain, scrollable single set. */
+.axis-extra-ticker.is-static .axis-extra-ticker-viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  scroll-behavior: auto;
+}
+.axis-extra-ticker.is-static .axis-extra-ticker-viewport::-webkit-scrollbar {
+  display: none;
 }
 /* One loop period is exactly one set. Spacing lives here (not a flex `gap` on
  * the track) — a gap between 2N items makes the -50% half a gap-width short,
@@ -2511,20 +2542,29 @@ button.axis-status-capsule {
   flex: none;
   padding-right: var(--ticker-item-gap, 1.5rem);
 }
-/* Hover pauses so a reader can read a row. Keyboard focus pauses too, but only
- * when focus lands on a tick item — the pause/play toggle itself must stay
- * operable, or `:focus-within` would pin the track while the button reads ⏸. */
-.axis-extra-ticker:hover .axis-extra-ticker-track,
-.axis-extra-ticker:focus-within:has(.axis-extra-tick:focus) .axis-extra-ticker-track {
-  animation-play-state: paused;
+/* Hover pauses so a reader can read a row. Scope it to devices that can hover:
+ * a sticky :hover after a tap would leave a touch band frozen. */
+@media (hover: hover) {
+  .axis-extra-ticker:hover .axis-extra-ticker-track {
+    animation-play-state: paused;
+  }
+  .axis-extra-tick:hover .axis-extra-tick-sym {
+    color: var(--color-text-dim);
+  }
 }
 /* Marquee direction (Extra menu) — right reverses travel. */
 .axis-extra-ticker[data-ticker-dir='right'] .axis-extra-ticker-track {
   animation-direction: reverse;
 }
-/* Explicit toggle — always wins over hover/focus above. */
-.axis-extra-ticker.is-paused .axis-extra-ticker-track {
+/* Explicit pause / drag / press-and-hold win over hover. */
+.axis-extra-ticker.is-paused .axis-extra-ticker-track,
+.axis-extra-ticker.is-dragging .axis-extra-ticker-track,
+.axis-extra-ticker.is-touch-frozen .axis-extra-ticker-track {
   animation-play-state: paused;
+}
+.axis-extra-ticker.is-dragging {
+  z-index: 3;
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 35%, transparent);
 }
 @keyframes axis-ticker-scroll {
   from {
@@ -2537,39 +2577,88 @@ button.axis-status-capsule {
 /* Per-part styling: symbol recedes, price carries the weight, change colors.
  * Tabular figures keep live ticks from re-flowing the band mid-scroll. */
 .axis-extra-tick {
+  position: relative;
   display: inline-flex;
   align-items: baseline;
-  gap: 0.4em;
-  font-size: var(--ticker-font-size, var(--ui-label, 11px));
+  gap: 0.45em;
+  font-family: var(--font-figure);
+  font-variant-numeric: var(--ui-figure-variant, tabular-nums lining-nums);
   line-height: 1;
+  /* Never taller than the band: 16px in an 18px band must not clip. */
+  font-size: min(
+    var(--ticker-font-size, var(--ui-label, 11px)),
+    calc(var(--ticker-band-height, 22px) - 6px)
+  );
   color: var(--color-text-dim);
-  font-variant-numeric: tabular-nums lining-nums;
   background: none;
-  border: none;
+  border: 0;
   padding: 0;
   cursor: pointer;
-  transition: opacity 0.15s ease;
+  transition: color 0.12s ease-out;
 }
-.axis-extra-tick:hover {
-  opacity: 0.8;
+.axis-extra-tick:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: var(--ui-focus-ring-inset);
+}
+/* Always-reserved dot slot: active fills it, stale rings it, pending leaves it
+ * empty. Activation never changes the set width. */
+.axis-extra-tick::before {
+  content: '';
+  position: relative;
+  z-index: 1;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  flex: none;
+  align-self: center;
+  background: transparent;
+}
+/* N4 — 1px separator between items, never on the first. Absolutely
+ * positioned so it contributes no width to the set. */
+.axis-extra-tick + .axis-extra-tick::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 1em;
+  transform: translateY(-50%);
+  background: var(--color-border);
+  pointer-events: none;
+}
+.axis-extra-tick.is-stale::before {
+  box-shadow: inset 0 0 0 1px var(--color-text-faint);
+}
+/* Priority when states collide: active > stale > pending. */
+.axis-extra-tick.is-active::before {
+  background: var(--color-accent);
+  box-shadow: none;
 }
 .axis-extra-tick-sym {
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   color: var(--color-text-faint);
 }
 .axis-extra-tick-price {
+  font-weight: var(--ui-type-price-weight);
   color: var(--color-text);
 }
 .axis-extra-tick-change {
   display: inline-flex;
   align-items: baseline;
   gap: 0.25em;
-  font-size: 0.94em;
+  /* Reserved slot: a change arriving must not move the set width. */
+  min-width: 5.5ch;
+  text-align: right;
+  font-size: 0.92em;
 }
 .axis-extra-tick-arrow {
   font-size: 0.8em;
   line-height: 1;
+}
+.axis-extra-tick-arrow.is-hidden {
+  visibility: hidden;
 }
 .axis-extra-tick.is-up .axis-extra-tick-change {
   color: var(--color-accent-2);
@@ -2577,37 +2666,87 @@ button.axis-status-capsule {
 .axis-extra-tick.is-down .axis-extra-tick-change {
   color: var(--color-red);
 }
-/* Waiting on the REST seed / first tick. */
-.axis-extra-tick.is-pending .axis-extra-tick-price {
+.axis-extra-tick.is-flat .axis-extra-tick-change,
+.axis-extra-tick.is-unknown .axis-extra-tick-change {
   color: var(--color-text-faint);
 }
-.axis-extra-tick.is-pinned .axis-extra-tick-sym {
+/* Waiting on the REST seed / first tick. */
+.axis-extra-tick.is-pending .axis-extra-tick-price,
+.axis-extra-tick.is-pending .axis-extra-tick-change {
+  color: var(--color-text-faint);
+}
+/* No update for 15s while the connection is live. */
+.axis-extra-tick.is-stale .axis-extra-tick-price,
+.axis-extra-tick.is-stale .axis-extra-tick-change {
+  color: var(--color-text-dim);
+}
+/* Trust states dim the content, never the controls. */
+.axis-extra-ticker[data-conn='snapshot'] .axis-extra-ticker-viewport {
+  opacity: calc(var(--ticker-opacity, 1) * 0.85);
+}
+.axis-extra-ticker[data-conn='offline'] .axis-extra-ticker-viewport {
+  opacity: calc(var(--ticker-opacity, 1) * 0.7);
+}
+.axis-extra-ticker[data-conn='snapshot'] .axis-extra-tick-price,
+.axis-extra-ticker[data-conn='offline'] .axis-extra-tick-price,
+.axis-extra-ticker[data-conn='snapshot'] .axis-extra-tick-change,
+.axis-extra-ticker[data-conn='offline'] .axis-extra-tick-change {
+  color: var(--color-text-dim);
+}
+.axis-extra-ticker-pause {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-bg-panel) 88%, transparent);
+  color: var(--color-text-dim);
+  font-size: calc(10px * var(--ui-scale));
+  line-height: 1;
+  cursor: pointer;
+  /* Idle legibility is a control property, independent of ticker opacity. */
+  opacity: 0.7;
+  z-index: 2;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease;
+}
+.axis-extra-ticker-pause:hover {
+  opacity: 1;
   color: var(--color-text);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+}
+.axis-extra-ticker-pause:focus-visible {
+  opacity: 1;
+  outline: none;
+  box-shadow: var(--ui-focus-ring-inset);
 }
 .axis-extra-ticker-handle {
   position: absolute;
   left: 50%;
-  top: 0;
-  transform: translateX(-50%);
-  width: 40px;
-  height: 4px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
   cursor: grab;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
-  opacity: 0;
+  z-index: 3;
+  opacity: 0.35;
   transition: opacity 0.15s ease;
 }
 .axis-extra-ticker:hover .axis-extra-ticker-handle,
 .axis-extra-ticker:focus-within .axis-extra-ticker-handle {
-  opacity: 1;
+  opacity: 0.9;
 }
-.axis-extra-ticker.is-dragging {
-  /* Lift above the chart while the band is dragged over it. */
-  z-index: 3;
+.axis-extra-ticker.is-dragging .axis-extra-ticker-handle {
+  opacity: 1;
+  cursor: grabbing;
 }
 .axis-extra-ticker-handle:active {
   cursor: grabbing;
@@ -2624,30 +2763,50 @@ body.axis-ticker-dragging {
   border-radius: 2px;
   background: var(--color-text-faint);
 }
-.axis-extra-ticker-pause {
+/* N2 — transient touch-freeze confirmation. Absolute + pointer-events:none,
+ * so it never shifts the band or intercepts the next tap. */
+.axis-extra-ticker-paused-chip {
   position: absolute;
-  right: 8px;
+  left: 50%;
   top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  color: var(--color-text-faint);
-  cursor: pointer;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  pointer-events: none;
+  padding: 2px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-bg-panel) 92%, transparent);
+  color: var(--color-text-dim);
+  font-family: var(--font-figure);
   font-size: calc(10px * var(--ui-scale));
-  padding: 2px 4px;
-  border-radius: 3px;
-  z-index: 2;
-  opacity: 0;
-  transition: opacity 0.15s ease;
+  line-height: 1.2;
+  white-space: nowrap;
 }
-.axis-extra-ticker:hover .axis-extra-ticker-pause,
-.axis-extra-ticker:focus-within .axis-extra-ticker-pause {
-  opacity: 1;
+/* Coarse pointers get a 44px band, a 44px pause target, and no drag handle:
+ * dragging is a precision task; touch gets the menu reset instead. */
+@media (pointer: coarse) {
+  .axis-extra-ticker {
+    --ticker-gutter: 48px;
+    min-height: 44px;
+  }
+  .axis-extra-ticker-track {
+    height: max(var(--ticker-band-height, 22px), 44px);
+  }
+  /* Every tick is a tap target, not just the pause control. */
+  .axis-extra-tick {
+    min-height: 44px;
+    align-items: center;
+  }
+  .axis-extra-ticker-pause {
+    right: 2px;
+    width: 44px;
+    height: 44px;
+  }
+  .axis-extra-ticker-handle {
+    display: none;
+  }
 }
-.axis-extra-ticker-pause:hover {
-  color: var(--color-text);
-  background: color-mix(in srgb, var(--color-bg-panel) 80%, transparent);
-}
+/* CSS belt-and-braces; the JS `staticMode` removes the clone and pause. */
 @media (prefers-reduced-motion: reduce) {
   .axis-extra-ticker-track {
     animation: none;
@@ -3966,22 +4125,14 @@ body.axis-ticker-dragging {
   color: var(--color-text);
   border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-border));
   background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-text) 4%, transparent),
-      transparent 58%
-    ),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-text) 4%, transparent), transparent 58%),
     color-mix(in srgb, var(--color-accent) 9%, var(--color-bg-elev));
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 7%, transparent);
 }
 .axis-mcp-chip.is-connect:hover {
   border-color: color-mix(in srgb, var(--color-accent) 72%, var(--color-border));
   background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-text) 5%, transparent),
-      transparent 58%
-    ),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-text) 5%, transparent), transparent 58%),
     color-mix(in srgb, var(--color-accent) 14%, var(--color-bg-elev));
 }
 .axis-mcp-glyph {

@@ -33,6 +33,7 @@ import { store, setStore, persist, isPanelOpen, setPanelOpen } from '../../store
 import { Icons } from '../icons';
 import { Popover } from '../Popover';
 import { StudioColorInput, StudioField, StudioRange, StudioToggle } from '../studio';
+import { pointerCoarse } from '../responsive';
 import { anyExtraEnabled, defaultTickerSymbols, resetTickerOptions } from './state';
 
 function toggleTickerSymbol(sym: string, on: boolean): void {
@@ -47,7 +48,7 @@ function toggleTickerSymbol(sym: string, on: boolean): void {
 }
 
 /** Module-bar Extra button + dropdown panel. */
-export const ExtraMenu: Component = () : JSX.Element => {
+export const ExtraMenu: Component = (): JSX.Element => {
   const [open, setOpen] = createSignal(false);
   let btnEl: HTMLButtonElement | undefined;
 
@@ -68,9 +69,9 @@ export const ExtraMenu: Component = () : JSX.Element => {
         onClick={() => setOpen((o) => !o)}
         title="Extra — price card, ticker, fullscreen alerts"
         aria-label="Extra"
-        aria-expanded={(open()) ? 'true' : 'false'}
+        aria-expanded={open() ? 'true' : 'false'}
         aria-haspopup="dialog"
-        aria-pressed={(anyExtraEnabled(store.extras)) ? 'true' : 'false'}
+        aria-pressed={anyExtraEnabled(store.extras) ? 'true' : 'false'}
         data-testid="axis-btn-extra"
       >
         <Icons.zap />
@@ -159,10 +160,8 @@ export const ExtraMenu: Component = () : JSX.Element => {
                   format={(v) => `${v.toFixed(1)}×`}
                   ariaLabel="Ticker speed"
                   testId="axis-extra-ticker-speed"
-                  onInput={(value) => {
-                    setStore('extras', 'ticker', 'speed', value);
-                    persist();
-                  }}
+                  onInput={(value) => setStore('extras', 'ticker', 'speed', value)}
+                  onChange={() => persist()}
                 />
               </StudioField>
               <StudioField label="Marquee direction" for="axis-extra-ticker-dir">
@@ -173,7 +172,7 @@ export const ExtraMenu: Component = () : JSX.Element => {
                       <button
                         type="button"
                         class={`ax-chip${store.extras.ticker.direction === dir ? ' is-on' : ''}`}
-                        aria-pressed={(store.extras.ticker.direction === dir) ? 'true' : 'false'}
+                        aria-pressed={store.extras.ticker.direction === dir ? 'true' : 'false'}
                         data-testid={`axis-extra-ticker-dir-${dir}`}
                         onClick={() => {
                           setStore('extras', 'ticker', 'direction', dir);
@@ -197,17 +196,19 @@ export const ExtraMenu: Component = () : JSX.Element => {
                   persist();
                 }}
               />
-              <StudioToggle
-                id="axis-extra-ticker-draggable"
-                checked={store.extras.ticker.draggable}
-                label="Draggable handle"
-                hint="Show drag handle to reposition"
-                testId="axis-extra-ticker-draggable"
-                onChange={(v) => {
-                  setStore('extras', 'ticker', 'draggable', v);
-                  persist();
-                }}
-              />
+              <Show when={!pointerCoarse()}>
+                <StudioToggle
+                  id="axis-extra-ticker-draggable"
+                  checked={store.extras.ticker.draggable}
+                  label="Draggable handle"
+                  hint="Show drag handle to reposition"
+                  testId="axis-extra-ticker-draggable"
+                  onChange={(v) => {
+                    setStore('extras', 'ticker', 'draggable', v);
+                    persist();
+                  }}
+                />
+              </Show>
               <Show when={store.extras.ticker.offsetY !== 0}>
                 <button
                   type="button"
@@ -231,10 +232,8 @@ export const ExtraMenu: Component = () : JSX.Element => {
                   format={(v) => `${v.toFixed(1)}rem`}
                   ariaLabel="Ticker item spacing"
                   testId="axis-extra-ticker-spacing"
-                  onInput={(value) => {
-                    setStore('extras', 'ticker', 'itemSpacing', value);
-                    persist();
-                  }}
+                  onInput={(value) => setStore('extras', 'ticker', 'itemSpacing', value)}
+                  onChange={() => persist()}
                 />
               </StudioField>
               <StudioField label="Band height" for="axis-extra-ticker-height">
@@ -247,10 +246,8 @@ export const ExtraMenu: Component = () : JSX.Element => {
                   format={(v) => `${v}px`}
                   ariaLabel="Ticker band height"
                   testId="axis-extra-ticker-height"
-                  onInput={(value) => {
-                    setStore('extras', 'ticker', 'bandHeight', value);
-                    persist();
-                  }}
+                  onInput={(value) => setStore('extras', 'ticker', 'bandHeight', value)}
+                  onChange={() => persist()}
                 />
               </StudioField>
               <StudioField label="Font size" for="axis-extra-ticker-fontsize">
@@ -263,10 +260,8 @@ export const ExtraMenu: Component = () : JSX.Element => {
                   format={(v) => `${v}px`}
                   ariaLabel="Ticker font size"
                   testId="axis-extra-ticker-fontsize"
-                  onInput={(value) => {
-                    setStore('extras', 'ticker', 'fontSize', value);
-                    persist();
-                  }}
+                  onInput={(value) => setStore('extras', 'ticker', 'fontSize', value)}
+                  onChange={() => persist()}
                 />
               </StudioField>
               <StudioField label="Opacity" for="axis-extra-ticker-opacity">
@@ -279,10 +274,8 @@ export const ExtraMenu: Component = () : JSX.Element => {
                   format={(v) => `${Math.round(v * 100)}%`}
                   ariaLabel="Ticker opacity"
                   testId="axis-extra-ticker-opacity"
-                  onInput={(value) => {
-                    setStore('extras', 'ticker', 'opacity', value);
-                    persist();
-                  }}
+                  onInput={(value) => setStore('extras', 'ticker', 'opacity', value)}
+                  onChange={() => persist()}
                 />
               </StudioField>
               <Show

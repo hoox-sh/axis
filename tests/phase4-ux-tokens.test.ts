@@ -28,22 +28,27 @@ function ruleBody(css: string, selector: string): string {
   return css.slice(open + 1, close);
 }
 
-/** Brace-matched body of the first `@media (query)` block. */
-function mediaBlock(css: string, query: string): string {
-  const re = new RegExp(`@media\\s*\\(\\s*${query}\\s*\\)\\s*\\{`);
-  const m = css.match(re);
-  if (!m || m.index == null) return '';
-  const open = m.index + m[0].length - 1;
-  let depth = 0;
-  for (let i = open; i < css.length; i++) {
-    const ch = css[i];
-    if (ch === '{') depth++;
-    else if (ch === '}') {
-      depth--;
-      if (depth === 0) return css.slice(open + 1, i);
+/** Brace-matched bodies of every `@media (query)` block. */
+function mediaBlocks(css: string, query: string): string[] {
+  const re = new RegExp(`@media\\s*\\(\\s*${query}\\s*\\)\\s*\\{`, 'g');
+  const out: string[] = [];
+  for (const m of css.matchAll(re)) {
+    if (m.index == null) continue;
+    const open = m.index + m[0].length - 1;
+    let depth = 0;
+    for (let i = open; i < css.length; i++) {
+      const ch = css[i];
+      if (ch === '{') depth++;
+      else if (ch === '}') {
+        depth--;
+        if (depth === 0) {
+          out.push(css.slice(open + 1, i));
+          break;
+        }
+      }
     }
   }
-  return '';
+  return out;
 }
 
 describe('ChartScaleControls theme tokens', () => {
@@ -100,8 +105,8 @@ describe('index.css Phase 4 tokens', () => {
   });
 
   it('sizes coarse-pointer topbar buttons', () => {
-    const coarse = mediaBlock(css, 'pointer:\\s*coarse');
-    expect(coarse).toContain('.axis-command-bar .sc-btn');
+    const coarse = mediaBlocks(css, 'pointer:\\s*coarse');
+    expect(coarse.some((block) => block.includes('.axis-command-bar .sc-btn'))).toBe(true);
   });
 
   it('keeps .axis-draw-rail transition compositor-only', () => {
@@ -190,7 +195,7 @@ describe('shared chrome control feedback', () => {
   });
 
   it('collapses interactive chrome transitions under reduced motion', () => {
-    const reduce = mediaBlock(css, 'prefers-reduced-motion:\\s*reduce');
+    const reduce = mediaBlocks(css, 'prefers-reduced-motion:\\s*reduce')[0] ?? '';
     expect(reduce).toContain('--ui-motion-duration-fast: 0.01ms');
     expect(reduce).toContain('.sc-btn:active');
     expect(reduce).toContain('transform: none');

@@ -7,7 +7,7 @@ tags: [code, extras, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:08:12Z
+  at: 2026-12-02T14:42:26Z
 sources:
   - id: tree
     resource: "src/ui/extras"
@@ -22,7 +22,7 @@ okf_lock: generated
 * `ExtraMenu.tsx` — ExtraMenu
 * `FullscreenAlert.tsx` — AlertDirection, FullscreenAlert, alertDirection
 * `PriceTicker.tsx` — PriceTicker, formatTickerRow
-* `format.ts` — TickerQuote, TickerRow, buildTickerRows, formatExtraPrice, formatTickerRow
+* `format.ts` — TICKER_STALE_MS, TickerDirection, TickerQuote, TickerRow, TickerRowOpts, buildTickerRow, buildTickerRows, changeDirection, formatChangePct, formatExtraPrice, formatTickerRow, isTickerQuoteStale
 * `quote.ts` — QuoteInput, QuoteRow, QuoteStats, buildQuoteRows, formatCompactVolume, formatTickTime, quoteStats
 * `state.ts` — TICKER_DEFAULTS, TickerOptionDefaults, anyExtraEnabled, defaultTickerSymbols, resetTickerOptions
 * `timebadge.ts` — barCloseAtMs, barCloseRemainingMs, barProgress, formatClockLocal, formatClockUtc, formatCountdown, intervalToMs
@@ -35,6 +35,7 @@ okf_lock: generated
 # Depends on
 
 * [src/alerts](/code/src/alerts.md)
+* [src/chart](/code/src/chart.md)
 * [src/data](/code/src/data.md)
 * [src/market](/code/src/market.md)
 * [src/store](/code/src/store.md)

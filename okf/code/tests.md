@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "tests"
-description: "tests contains a11y-chrome.test.ts, alerts-engine.test.ts, alerts-form.test.ts, and 395 more files."
+description: "tests contains a11y-chrome.test.ts, alerts-engine.test.ts, alerts-form.test.ts, and 396 more files."
 resource: "tests"
 tags: [code, tests]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-02T12:53:35Z
+  at: 2026-12-02T14:42:26Z
 sources:
   - id: tree
     resource: "tests"
@@ -158,6 +158,7 @@ okf_lock: generated
 * `extras-price-card.test.ts`
 * `extras-quote.test.ts`
 * `extras-store.test.ts`
+* `extras-ticker.render.tsx`
 * `extras-ticker.test.ts`
 * `extras-timebadge.test.ts`
 * `extras-trend.test.ts`

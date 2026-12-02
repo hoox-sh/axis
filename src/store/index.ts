@@ -39,7 +39,6 @@
  * Types: {@link ./types.ts}. Panel chrome shapes: `ui/panels/types`.
  */
 
-
 import { createStore, reconcile, snapshot } from 'solid-js';
 import { legacyStoreSetter } from './legacy-setter';
 import { scheduleLiveFrame } from './live-frame';
@@ -418,8 +417,8 @@ export function hydrateWatchlistState(raw: unknown): WatchlistState {
   };
 }
 
-/** Max ticker drag offset (px). Keeps the band reachable but not off-screen. */
-export const TICKER_OFFSET_Y_MAX = 160;
+/** Max ticker drag offset (px). One max-height band: never an overlay. */
+export const TICKER_OFFSET_Y_MAX = 40;
 
 /** Restore Extra chrome prefs; unknown shapes fall back to defaults. */
 export function hydrateExtras(raw: unknown): ExtrasState {

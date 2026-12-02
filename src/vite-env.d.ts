@@ -31,4 +31,6 @@ interface ImportMetaEnv {
   readonly VITE_PYNE_API?: string;
   readonly VITE_ALLOW_REMOTE_PLUGINS?: string;
   readonly VITE_PLUGIN_REMOTE_ALLOW?: string;
+  /** Playwright-only tick hook; never set in a product build. */
+  readonly VITE_E2E?: string;
 }
