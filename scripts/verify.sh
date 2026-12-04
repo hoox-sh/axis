@@ -32,6 +32,26 @@ OKF_CMD='okn --no-telemetry validate --spec 0.2 okf'
 # oo:custom — project-specific gate logic. Everything between the markers is
 # preserved verbatim on regeneration; keep hand-written checks here rather
 # than editing the runner below.
+# Prettier is the formatting SSOT (biome.json is lint-only; opencode.json wires
+# Prettier). The tree carries pre-existing drift, tracked by
+# fix-repo-wide-prettier-drift-822-5a479eae, so the pre-commit gate checks only
+# the files this commit stages. A repo-wide `--check .` here fails on files the
+# author did not touch. pre-push/all keep the full-tree check until that drift
+# card is settled.
+format_staged() {
+  local files status=0
+  files="$(mktemp 2>/dev/null || mktemp -t oo-format)"
+  git diff --cached --name-only --diff-filter=ACMR -z >"$files"
+  if [ -s "$files" ]; then
+    xargs -0 bunx prettier --check --ignore-unknown <"$files"
+    status=$?
+  fi
+  rm -f "$files"
+  return "$status"
+}
+if [ "$MODE" = "pre-commit" ]; then
+  FORMAT_CMD='format_staged'
+fi
 # /oo:custom
 # All checks detected.
 
