@@ -29,6 +29,8 @@ _Generated/updated: 2026-12-04 · 1127 commits · describe-tag: `v2.32.1`_
 
 - **Minor dependency refresh.** CodeMirror 6 (autocomplete, commands, language, search, state, theme-one-dark, view), the three Tauri JS packages (`@tauri-apps/api`, `@tauri-apps/cli`, `@tauri-apps/plugin-dialog`), `lightweight-charts` 5.3, Vite 8.4.1, Tailwind 4.3.5 (`tailwindcss` and `@tailwindcss/vite`), Biome 2.6.10 (from 2.5.12), Playwright 1.65.2 (from 1.51), Prettier 3.10.2, `ws` 8.23.1, `isomorphic-git` 1.45.1, `ccxt` 4.5.96, and `ansis` 4.5.0. Biome 2.6 turns on recommended a11y rules: the product findings were a decorative `tabindex` on the equity SVG (removed) and two scrollable table regions that must stay keyboard-focusable (`noNoninteractiveTabindex` scoped off for `StrategyReport` / `TablesPanel`); agent-asset directories (`.grok`, `.opencode`) are excluded from lint.
 
+- **Dependency audit follow-up (2026-12-04).** `bun audit` is clean in all four packages. `packages/datafeed` overrides the `ws` pin that `ccxt@4.5.96` hard-codes at 8.21.0 to `^8.23.1`, closing GHSA-37g9-w4hg-h9qr (high, memory-exhaustion DoS in `ws` <8.23.0); ccxt stays on 4.5.96 (latest) and loads under the patched `ws`. `@types/bun` moves from 1.3.14 to 1.4.5 in the app, CLI, and datafeed (the manifest range was already `latest`). Storybook 11.0.2, Vite 8.4.1, TypeScript 7.0.2, nanoid 3.3.20, and source-map-js 1.2.2 are the current resolved versions and audit clean; no major bumps were needed or taken.
+
 ### Removed
 
 - **Unused dependencies.** `zod` is removed from `worker/` (no imports remain) and `protobufjs` from `packages/datafeed/` (the ccxt path never imported it), so neither is installed or bundled by its package.

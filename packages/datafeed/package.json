@@ -24,6 +24,9 @@
     "@types/bun": "latest",
     "typescript": "^7.0.2"
   },
+  "overrides": {
+    "ws": "^8.23.1"
+  },
   "engines": {
     "bun": ">=1.2"
   },
