@@ -81,7 +81,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
-    "@playwright/test": "^1.51.0",
+    "@playwright/test": "^1.65.2",
     "@solidjs/h": "^2.0.3",
     "@solidjs/vite-plugin": "^3.0.1",
     "@storybook/addon-docs": "^10.6.7",
