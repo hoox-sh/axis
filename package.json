@@ -76,7 +76,7 @@
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "lightweight-charts": "^5.3.0",
-    "lucide-solid": "^1.27.0",
+    "lucide-solid": "^1.87.0",
     "solid-js": "^2.0.4"
   },
   "devDependencies": {
@@ -134,6 +134,6 @@
     "source-map-js": "^1.2.2"
   },
   "patchedDependencies": {
-    "lucide-solid@1.27.0": "patches/lucide-solid@1.27.0.patch"
+    "lucide-solid@1.87.0": "patches/lucide-solid@1.87.0.patch"
   }
 }

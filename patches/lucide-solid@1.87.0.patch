@@ -1,0 +1,194 @@
+diff --git a/dist/esm/Icon.mjs b/dist/esm/Icon.mjs
+index e7a1602f95410d1ba26eff8b8f14a9a02c8c2927..1f475370a042cc5c38729d88b0063b8630c32981 100644
+--- a/dist/esm/Icon.mjs
++++ b/dist/esm/Icon.mjs
+@@ -5,8 +5,8 @@
+  * See the LICENSE file in the root directory of this source tree.
+  */
+ 
+-import { createComponent, Dynamic, mergeProps, spread, insert, template } from 'solid-js/web';
+-import { splitProps, useContext, createMemo, For } from 'solid-js';
++import { Dynamic, insert, spread, template } from '@solidjs/web';
++import { createComponent, merge, createMemo, For, omit, useContext } from 'solid-js';
+ import buildLucideIconNode from './shared/src/build/buildLucideIconNode.mjs';
+ import { hasA11yProp } from './shared/src/utils/hasA11yProp.mjs';
+ import { mergeClasses } from './shared/src/utils/mergeClasses.mjs';
+@@ -14,7 +14,8 @@ import { LucideContext } from './context.mjs';
+ 
+ var _tmpl$ = /*#__PURE__*/template(`<svg>`);
+ const Icon = props => {
+-  const [localProps, rest] = splitProps(props, ['color', 'size', 'width', 'height', 'strokeWidth', 'children', 'class', 'icon', 'iconNode', 'absoluteStrokeWidth', 'nonScalingStroke']);
++  const localProps = props;
++  const rest = omit(props, 'color', 'size', 'width', 'height', 'strokeWidth', 'children', 'class', 'icon', 'iconNode', 'absoluteStrokeWidth', 'nonScalingStroke');
+   const globalProps = useContext(LucideContext);
+   const icon = createMemo(() => localProps.icon ?? {
+     node: localProps.iconNode ?? [],
+@@ -37,14 +38,14 @@ const Icon = props => {
+       return builtIcon()[2] ?? [];
+     },
+     children: ([elementName, attrs]) => {
+-      return createComponent(Dynamic, mergeProps({
++      return createComponent(Dynamic, merge({
+         component: elementName
+       }, attrs));
+     }
+   });
+   return (() => {
+     var _el$ = _tmpl$();
+-    spread(_el$, mergeProps(() => builtIcon()[1]), true, true);
++    spread(_el$, merge(() => builtIcon()[1]), true, true);
+     insert(_el$, () => [paths, localProps.children]);
+     return _el$;
+   })();
+diff --git a/dist/esm/context.mjs b/dist/esm/context.mjs
+index 01b060b960ccab00fe44662b68cf114863a34938..5ebe51dd71074582ea404c3077ca24d3d2dec752 100644
+--- a/dist/esm/context.mjs
++++ b/dist/esm/context.mjs
+@@ -5,8 +5,7 @@
+  * See the LICENSE file in the root directory of this source tree.
+  */
+ 
+-import { createComponent } from 'solid-js/web';
+-import { createContext, splitProps } from 'solid-js';
++import { createComponent, createContext, omit } from 'solid-js';
+ 
+ const LucideContext = createContext({
+   size: 24,
+@@ -17,8 +16,9 @@ const LucideContext = createContext({
+   class: ''
+ });
+ function LucideProvider(props) {
+-  const [value, rest] = splitProps(props, ['size', 'color', 'strokeWidth', 'absoluteStrokeWidth', 'nonScalingStroke', 'class']);
+-  return createComponent(LucideContext.Provider, {
++  const value = props;
++  const rest = omit(props, 'size', 'color', 'strokeWidth', 'absoluteStrokeWidth', 'nonScalingStroke', 'class');
++  return createComponent(LucideContext, {
+     value: value,
+     get children() {
+       return rest.children;
+diff --git a/dist/source/Icon.jsx b/dist/source/Icon.jsx
+index c4c72993108c03a46708f6e4941f0cbeca9eb49c..661f5809b29f4c4fc955789917e28cdc7aa3cf1b 100644
+--- a/dist/source/Icon.jsx
++++ b/dist/source/Icon.jsx
+@@ -6,8 +6,8 @@
+ */
+ 
+ // src/Icon.tsx
+-import { createMemo, For, splitProps, useContext } from "solid-js";
+-import { Dynamic } from "solid-js/web";
++import { createMemo, For, omit, useContext } from "solid-js";
++import { Dynamic } from "@solidjs/web";
+ 
+ // ../shared/src/build/defaultAttributes.ts
+ var defaultAttributes = {
+@@ -109,19 +109,8 @@ var hasA11yProp = (props) => {
+ // src/Icon.tsx
+ import { LucideContext } from "./context";
+ var Icon = (props) => {
+-  const [localProps, rest] = splitProps(props, [
+-    "color",
+-    "size",
+-    "width",
+-    "height",
+-    "strokeWidth",
+-    "children",
+-    "class",
+-    "icon",
+-    "iconNode",
+-    "absoluteStrokeWidth",
+-    "nonScalingStroke"
+-  ]);
++  const localProps = props;
++  const rest = omit(props, "color", "size", "width", "height", "strokeWidth", "children", "class", "icon", "iconNode", "absoluteStrokeWidth", "nonScalingStroke");
+   const globalProps = useContext(LucideContext);
+   const icon = createMemo(
+     () => localProps.icon ?? {
+diff --git a/dist/source/context.jsx b/dist/source/context.jsx
+index 5de9d8a420a2c81581a89d847735941e7750b793..54d919b291e7d32d3a3819423bc2f094173a15cf 100644
+--- a/dist/source/context.jsx
++++ b/dist/source/context.jsx
+@@ -6,7 +6,7 @@
+ */
+ 
+ // src/context.tsx
+-import { createContext, splitProps } from "solid-js";
++import { createContext, omit } from "solid-js";
+ var LucideContext = createContext({
+   size: 24,
+   color: "currentColor",
+@@ -16,15 +16,9 @@ var LucideContext = createContext({
+   class: ""
+ });
+ function LucideProvider(props) {
+-  const [value, rest] = splitProps(props, [
+-    "size",
+-    "color",
+-    "strokeWidth",
+-    "absoluteStrokeWidth",
+-    "nonScalingStroke",
+-    "class"
+-  ]);
+-  return <LucideContext.Provider value={value}>{rest.children}</LucideContext.Provider>;
++  const value = props;
++  const rest = omit(props, "size", "color", "strokeWidth", "absoluteStrokeWidth", "nonScalingStroke", "class");
++  return <LucideContext value={value}>{rest.children}</LucideContext>;
+ }
+ export {
+   LucideContext,
+diff --git a/dist/types/types.d.mts b/dist/types/types.d.mts
+index 93e6a3fe1b20503e4035eb45336264f6ee52be21..ff5d3b3f47c4fdb85d1393beb2dc8651dc25c87d 100644
+--- a/dist/types/types.d.mts
++++ b/dist/types/types.d.mts
+@@ -1,4 +1,4 @@
+-import { JSX } from 'solid-js/jsx-runtime';
++import { JSX } from '@solidjs/web/jsx-runtime';
+ import { LucideIconData as LucideIconData$1, LucideIconNode as LucideIconNode$1 } from './shared/src/build/types.mjs';
+ 
+ type SVGAttributes = Partial<JSX.SvgSVGAttributes<SVGSVGElement>>;
+diff --git a/dist/types/types.d.ts b/dist/types/types.d.ts
+index 32abd43b69f0b85b17180ef6cdc760013f118e57..2a397121337c35037a5cfa227a6b9d36d262726e 100644
+--- a/dist/types/types.d.ts
++++ b/dist/types/types.d.ts
+@@ -1,4 +1,4 @@
+-import { JSX } from 'solid-js/jsx-runtime';
++import { JSX } from '@solidjs/web/jsx-runtime';
+ import { LucideIconData as LucideIconData$1, LucideIconNode as LucideIconNode$1 } from './shared/src/build/types.js';
+ 
+ type SVGAttributes = Partial<JSX.SvgSVGAttributes<SVGSVGElement>>;
+diff --git a/package.json b/package.json
+index d841bb4022fd6c784291d26fe7de389cca1606cd..e8074a1fe982000fcb3cf38db79508f3277c1056 100644
+--- a/package.json
++++ b/package.json
+@@ -37,8 +37,8 @@
+         "default": "./dist/types/lucide-solid.d.ts"
+       },
+       "solid": "./dist/source/lucide-solid.jsx",
+-      "import": "./dist/esm/lucide-solid.mjs",
+-      "browser": "./dist/esm/lucide-solid.mjs",
++      "import": "./dist/source/lucide-solid.jsx",
++      "browser": "./dist/source/lucide-solid.jsx",
+       "require": "./dist/cjs/lucide-solid.js"
+     },
+     "./icons": {
+@@ -47,8 +47,8 @@
+         "default": "./dist/types/lucide-solid.d.ts"
+       },
+       "solid": "./dist/source/lucide-solid.jsx",
+-      "import": "./dist/esm/lucide-solid.mjs",
+-      "browser": "./dist/esm/lucide-solid.mjs",
++      "import": "./dist/source/lucide-solid.jsx",
++      "browser": "./dist/source/lucide-solid.jsx",
+       "require": "./dist/cjs/lucide-solid.js"
+     },
+     "./icons/*": {
+@@ -57,8 +57,8 @@
+         "default": "./dist/types/icons/*.d.ts"
+       },
+       "solid": "./dist/source/icons/*.jsx",
+-      "import": "./dist/esm/icons/*.mjs",
+-      "browser": "./dist/esm/icons/*.mjs",
++      "import": "./dist/source/icons/*.jsx",
++      "browser": "./dist/source/icons/*.jsx",
+       "require": "./dist/cjs/icons/*.js"
+     }
+   },
