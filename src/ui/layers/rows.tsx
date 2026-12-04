@@ -101,7 +101,7 @@ export const VisibilityToggle: Component<{
   return (
     <button
       type="button"
-      class={["ax-layers-eye", { 'is-on': props.visible, 'is-locked': props.locked }]}
+      class={["ax-layers-eye", { 'is-off': !props.visible, 'is-locked': props.locked }]}
       disabled={props.locked}
       aria-pressed={(props.visible) ? 'true' : 'false'}
       aria-label={name()}

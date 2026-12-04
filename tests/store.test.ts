@@ -70,6 +70,8 @@ import {
   deleteBarColorTheme,
   setChartThemeToken,
   setChartThemePreset,
+  resetChartThemeToken,
+  resetChartThemeGroup,
   setActiveChartSlot,
   setEditorWidth,
   defaultEditorWidthPx,
@@ -772,6 +774,33 @@ describe('layout helpers', () => {
     expect(store.theme).not.toBe(before);
     toggleTheme();
     expect(store.theme).toBe(before);
+  });
+
+  it('resets a single token and a token group without touching peers', () => {
+    setChartThemePreset('void-dark');
+    setChartThemeToken('chart.bg_color', '#112233');
+    setChartThemeToken('bar.up.color', '#abcdef');
+    setChartThemeToken('grid.vert', '#101010');
+    expect(store.chartTheme.overrides['chart.bg_color']).toBe('#112233');
+    expect(store.chartTheme.overrides['bar.up.color']).toBe('#abcdef');
+    expect(store.chartTheme.overrides['grid.vert']).toBe('#101010');
+
+    resetChartThemeToken('chart.bg_color');
+    expect(store.chartTheme.overrides['chart.bg_color']).toBeUndefined();
+    expect(store.chartTheme.overrides['bar.up.color']).toBe('#abcdef');
+    expect(store.chartTheme.overrides['grid.vert']).toBe('#101010');
+
+    resetChartThemeGroup('bar');
+    expect(store.chartTheme.overrides['bar.up.color']).toBeUndefined();
+    expect(store.chartTheme.overrides['grid.vert']).toBe('#101010');
+
+    // No-op when the group is already clean.
+    resetChartThemeGroup('bar');
+    expect(store.chartTheme.overrides['grid.vert']).toBe('#101010');
+
+    resetChartThemeToken('grid.vert');
+    expect(store.chartTheme.presetId).toBe('void-dark');
+    expect(Object.keys(store.chartTheme.overrides)).toHaveLength(0);
   });
 
   it('saves a named theme with a separate bar coloring inside it', () => {

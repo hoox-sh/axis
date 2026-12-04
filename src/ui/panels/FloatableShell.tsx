@@ -69,6 +69,7 @@ import {
   dockHostElement,
   dockStackCount,
   dockStackCssOrder,
+  indexInDockStack,
   overlayDockHostElement,
   overlayPanelsOnDock,
   panelsOnDock,
@@ -210,6 +211,18 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
     return dockStackCount(d);
   };
   const stacked = () => stackN() > 1;
+  /**
+   * Visual position within the dock stack. Side docks are a row ordered by
+   * {@link dockStackCssOrder}; bottom docks are a column. Used to paint the
+   * shared edge between neighbouring shells (index > 0) — CSS sibling
+   * selectors cannot see it because portals mount shells as direct children
+   * and CSS `order` may differ from DOM order.
+   */
+  const stackIndex = () => {
+    const d = dock();
+    if (d === 'float' || d === 'window' || isEdgeOverlay()) return -1;
+    return indexInDockStack(props.id, d);
+  };
 
   const [menuOpen, setMenuOpen] = createSignal(false);
   /** Viewport point when the dock menu was opened from a right-click. */
@@ -1119,6 +1132,7 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
             'is-hover-collapsed': hoverCollapsed(),
             'is-hover-expanded': hoverSlideOn() && hoverExpanded(),
             'is-chart-overlay': isEdgeOverlay(),
+            'is-dock-stack-divider': stackIndex() > 0,
           }]}
           style={shellStyle()}
           data-panel-id={props.id}

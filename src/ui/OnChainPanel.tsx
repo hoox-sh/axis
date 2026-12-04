@@ -738,7 +738,7 @@ export const OnChainPanel: Component = (): JSX.Element => {
                             .join(' · ')}
                         >
                           <label
-                            class={["ax-oc-eye", { 'is-on': s.visible }]}
+                            class={["ax-oc-eye", { 'is-off': !s.visible }]}
                             title={s.visible ? 'Hide series' : 'Show series'}
                           >
                             <input

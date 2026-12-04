@@ -9,21 +9,31 @@ humans **must keep it updated** on every release (see `AGENTS.md` § Changelog &
 Format roughly follows [Keep a Changelog](https://keepachangelog.com/) with
 commit SHAs for traceability.
 
-_Generated/updated: 2026-11-23 · 1119 commits · describe-tag: `v2.30.0`_
+_Generated/updated: 2026-12-04 · 1126 commits · describe-tag: `v2.32.0`_
 
 ---
 
 ## [Unreleased]
 
+## [2.32.0] — 2026-12-04
+
+Tag `v2.32.0` · 2026-12-04.
+
+### Added
+
+- **Expandable telemetry deck under the chart.** The status chevron now opens a drawer above the scanline (same grammar as System Logs: fixed header, scrolling body, viewport-clamped) with four measured cards. **Signal path** is an inline SVG flow — `SOURCE → STREAM → ENGINE → CHART`, orthogonal track, per-hop state colour and masked labels (`WS`, engine latency, paint p95) — so a slow or broken hop is visible at a glance. **Latency** plots the rolling run and tick→frame windows as sparklines with last/p50/p95/worst and a p95-vs-16.7ms frame-budget bar. **Data depth** splits the dataset into visible window vs backfill and shows tick/bar freshness. **Last run** reports script, duration, series/events/errors/bars and, for strategies, an equity sparkline with trades, win rate, max DD and profit factor. A copy button emits a stable plain-text snapshot for bug reports; Escape closes the deck after any open inspector. New pure model in `src/ui/status/status-metrics.ts` (pinned by `tests/status-deck.test.ts`), components in `src/ui/status/`, and a `Toggle Telemetry Deck` command-palette entry. The deck opens from `store.statusPanel.open` (height persisted, open state always boots closed).
+
+- **Cross-test pack for the Script Library.** New importable `examples/script-library-cross-tests.json` (8 entries, `//@version=6`): an `AxisCrossKit` library (`user/AxisCrossKit/1` after publishing from the Library panel — exported `BULL`/`BEAR` colors, `CrossDir` enum, `crossUp` / `crossDown` / `crossDir` / `spreadPct`), four indicators (EMA ribbon, MACD signal, RSI midline, price-vs-SMA), a library-consumer indicator (`user/AxisCrossKit/1` import proof), and two strategies (MA / MACD cross, long-flat) — every entry prints the same green `triangleup` / red `triangledown` `plotshape` markers so the three Pine declaration kinds can be visually verified in one chart pass. Verified against the local PYNE engine: `/lsp/diagnostics` clean on all sources, `/run` returns `status=success`, marker series fire (5–6 crosses per side on the reference waveform), and strategy events emit. Note: PYNE does not carry history references (`[1]`) or `ta.*` state across the library boundary, so `AxisCrossKit` tracks previous values with `var` state instead of `ta.crossover`.
+
 ### Changed
+
+- **Theme studio.** Settings → Theme is now a three-tab studio instead of one long token form. **Design** pairs a visual preset shelf (catalog mini-charts, All/Brand/Boutique/Community filters, custom-mix card) with a sticky live preview (canvas, chrome sample, contrast/override stats, Pine host colors) and a searchable token workspace: a group rail with per-group override counts, all 37 fields mounted for search, per-group reset, and per-token reset that only appears while a token is overridden. **Saved themes** and **Bar palettes** keep their existing libraries but gain live previews, candle thumbnails, counts, and a two-column layout. Preset, token, and group resets now normalize a custom theme back to its void base when the last override is removed, and bar resets clear the linked palette. New `theme-panel.css`, shared `ThemeChartPreview`, keyboard-navigable tablists, and `tests/theme-panel.render.tsx` / `tests/store.test.ts` coverage.
 
 - **Price ticker marquee.** The band now scrolls one measured set instead of half a viewport (`width:max-content`), and drops to a static, scrollable single set when one set fits, when `prefers-reduced-motion` is on, or while an item has focus — so the clone and pause control leave the DOM and the tab order. Quotes moved from a rebuilt `Record` signal to a symbol-keyed store with stable `<For>` keys: one BTC tick now mutates two text nodes, keeps node identity and keyboard focus, and touches no other row (Playwright: 0 childList / 2 characterData). Prices use symbol/bars/magnitude-aware decimals with a cached `Intl.NumberFormat`; change is rounded half away from zero and prints `0.0%` (never `-0.0%`) as a neutral flat state. Pin is retired in favour of click-to-select (`store.symbol` + `loadSymbolData`, `aria-current`), the band reports `live` / `snapshot` / `offline` from the mux status with 15s per-item staleness, and the drag offset is reserved `margin-top` (clamped to 40px) instead of a transform overlay. Coarse pointers get a 44px band and pause target, no drag handle, and press-and-hold freeze. Pinned by `tests/extras-ticker.test.ts`, `tests/extras-ticker.render.tsx`, and `e2e/price-ticker.spec.ts`.
 
 - **Ticker NICE polish.** A speed change now seeks the CSS animation to its previous travel fraction instead of restarting at 0, so the band does not jump when the duration changes. A touch press-and-hold shows a transient `Paused` chip for 1.5s after release (`aria-hidden`, `pointer-events:none`, absolute — no layout shift, never on desktop hover), and items get a 1px separator via an absolutely positioned pseudo-element on every item except the first, so the set width is unchanged and the hairline is not announced. Covered by the speed-phase, hover-chip, hairline, and coarse-chip cases in `e2e/price-ticker.spec.ts`.
 
-### Changed
-
-- **SolidJS 2.0.** The app now runs on `solid-js@2.0.4` with the split renderer package `@solidjs/web@2.0.4`, `vite-plugin-solid@3.0.0-next.27`, and Vite 8 (the 3.x plugin requires it). The migration follows the 2.0 model rather than renaming calls: JSX types come from `@solidjs/web`, store APIs come from `solid-js`, single-callback effects moved to the deprecated `createTrackedEffect` 1.x bridge pending intent-by-intent splitting, `onMount` became `onSettled`, `Suspense`/`ErrorBoundary` became `Loading`/`Errored`, `splitProps`/`mergeProps` became `omit`/`merge`, `classList` is the `class` object/array form, context providers are the context itself, and native attributes/events use the 2.0 lowercase/camelCase spelling (`tabindex`, `inputmode`, `maxlength`, `onClick`). `aria-*` pseudo-booleans and `data-*` flags that tests or CSS compare as `"true"` now render string tokens.
+- **SolidJS 2.0.** The app now runs on `solid-js@2.0.4` with the split renderer package `@solidjs/web@2.0.4`, `@solidjs/vite-plugin@3.0.1` (the deprecated `vite-plugin-solid` 3 prerelease only re-exported it), and Vite 8 (the 3.x plugin requires it). The migration follows the 2.0 model rather than renaming calls: JSX types come from `@solidjs/web`, store APIs come from `solid-js`, single-callback effects moved to the deprecated `createTrackedEffect` 1.x bridge pending intent-by-intent splitting, `onMount` became `onSettled`, `Suspense`/`ErrorBoundary` became `Loading`/`Errored`, `splitProps`/`mergeProps` became `omit`/`merge`, `classList` is the `class` object/array form, context providers are the context itself, and native attributes/events use the 2.0 lowercase/camelCase spelling (`tabindex`, `inputmode`, `maxlength`, `onClick`). `aria-*` pseudo-booleans and `data-*` flags that tests or CSS compare as `"true"` now render string tokens.
 
 - **Store writes commit synchronously for 1.x call sites.** Solid 2.0 batches store writes on a microtask, so a loop that patched one row and immediately re-read the store (`patchDrawing` over `store.drawings`, bulk hide/show) saw stale data and undid earlier patches. `src/store/legacy-setter.ts` keeps the 1.x path-setter surface (nested paths, updaters, deletes, one-level merges, array indices, filter/range segments) and flushes after each write, matching 1.x timing. It is a migration bridge: new code should use the native draft setter.
 
@@ -31,23 +41,11 @@ _Generated/updated: 2026-11-23 · 1119 commits · describe-tag: `v2.30.0`_
 
 - **Per-panel loading boundaries.** The two wide `<Loading fallback={null}>` groups in `src/app.tsx` are split into `PanelBoundary` at every lazy panel call site (Alerts, Library, Data Source Manager, On-Chain, Editor, Studio, Script Settings, Command Palette, About; Watchlist and Results already owned theirs). A pending chunk now blanks only its own slot instead of holding its siblings. Regression: `tests/loading-boundaries.render.tsx` mounts a never-resolving `lazy()` beside a ready sibling, keeps a wide-boundary control that proves the test detects the regression, and locks every lazy call site to its own boundary.
 
-### Fixed
-
-- **Docked panels keep their box.** Solid 2.0's `Portal` mounts panel shells directly into the dock column (1.x inserted a wrapper), so the `.axis-dock-col > * { display: contents }` rule collapsed every docked panel to 0×0. The rule and its chart-overlay twin now exclude `.axis-panel-shell`; this was the root cause of the Layers, Scripts, and Script Settings e2e failures.
-
-- **Context menus keep their state classes.** The shared `ContextMenu` passed `classList` through a spread object, which 2.0 treats as a plain attribute; it now uses the `class` array form so `is-active` / `is-danger` still paint.
-
-### Added
-
-- **Expandable telemetry deck under the chart.** The status chevron now opens a drawer above the scanline (same grammar as System Logs: fixed header, scrolling body, viewport-clamped) with four measured cards. **Signal path** is an inline SVG flow — `SOURCE → STREAM → ENGINE → CHART`, orthogonal track, per-hop state colour and masked labels (`WS`, engine latency, paint p95) — so a slow or broken hop is visible at a glance. **Latency** plots the rolling run and tick→frame windows as sparklines with last/p50/p95/worst and a p95-vs-16.7ms frame-budget bar. **Data depth** splits the dataset into visible window vs backfill and shows tick/bar freshness. **Last run** reports script, duration, series/events/errors/bars and, for strategies, an equity sparkline with trades, win rate, max DD and profit factor. A copy button emits a stable plain-text snapshot for bug reports; Escape closes the deck after any open inspector. New pure model in `src/ui/status/status-metrics.ts` (pinned by `tests/status-deck.test.ts`), components in `src/ui/status/`, and a `Toggle Telemetry Deck` command-palette entry. The deck opens from `store.statusPanel.open` (height persisted, open state always boots closed).
-
-### Changed
-
 - **MCP bridge chip.** The command-bar **Connect MCP** button is now a compact port capsule instead of a bordered text button: an 18px cable plate, a split `Connect │ MCP` label behind a hairline, an accent wash and a 2.4s ping ring while it waits for a link. Once the bridge is open the same shell drops to quiet status (`MCP │ 1 tab`, state LED on the plate, activity dot only while an agent invoke is in flight), so the topbar keeps one clear primary action. `McpChip` is shared by the topbar HUD and the boot CTA; the `Chrome/McpChip` story covers connect / open / connecting / error. The chip is sized for the 1440px command-bar edge, and the trailing rail is sticky so the connect action stays visible when the bar scrolls at narrower widths.
 
 - **Status bar relayout: one scanline, one drawer.** The footer no longer swaps its right-hand counts for inline perf capsules. Live / Last / Compose stay on a fixed one-row scanline, the status message and closed-trade figure sit beside them, and bars · Dataset · Scripts / Panes plus a health dot and the Telemetry chevron stay on the right at every width. `telemetry.hud.compact` now means **chip density only** — compact shows Compose; off (or `hud.diagnostics`) shows the raw ENG / RUN / MODE / PATH / SRC / STR / STO chips — while measured latency and plane health live in the deck. Settings copy and the Storybook `TelemetryExpanded` story match; `e2e/statusbar.spec.ts` covers expand, close and Escape without losing the scanline.
 
-- **Pane chrome and chart HUD polish.** Pane script badges are frosted (`backdrop-filter: blur`) with a plot-color dot, visibility first and destructive last (`eye → settings → source → re-run → tables → remove`); the eye is red while a script is visible. Every pane keeps a controls chip — up/down reorder (`PaneManager.movePane` via LWC `swapPanes`, price pinned), inner-chart maximize (`setPaneMaximized`, others collapse to LWC's 2px floor), and hide for sub-panes. The price-scale HUD (`A L $ N T . ⚙`) now portals into the **price pane's plot cell** (bottom-right of the price chart, not above the time axis under the last sub-pane) and is borderless. The active chart-slot ring and the workspace `gap-2px bg-border` separator are removed. Visibility eyes are red when on in the Layers panel, On-Chain series list, and the drawing rail too. Pinned by `tests/pane-badge.test.ts` and the new reorder/maximize cases in `tests/pane-manager.test.ts`.
+- **Pane chrome and chart HUD polish.** Pane script badges are frosted (`backdrop-filter: blur`) with a plot-color dot, visibility first and destructive last (`eye → settings → source → re-run → tables → remove`); the eye is red while a script is hidden. Every pane keeps a controls chip — up/down reorder (`PaneManager.movePane` via LWC `swapPanes`, price pinned), inner-chart maximize (`setPaneMaximized`, others collapse to LWC's 2px floor), and hide for sub-panes. The price-scale HUD (`A L $ N T . ⚙`) now portals into the **price pane's plot cell** (bottom-right of the price chart, not above the time axis under the last sub-pane) and is borderless. The active chart-slot ring and the workspace `gap-2px bg-border` separator are removed. Visibility eyes are red when hidden in the Layers panel, On-Chain series list, and the drawing rail too. Pinned by `tests/pane-badge.test.ts` and the new reorder/maximize cases in `tests/pane-manager.test.ts`.
 
 - **Theme tokens.** Prices, volume, and timestamps use one tabular figure scale. Spacing sits on 4/8. Up, down, warn, and info clear 4.5:1 on every preset without leaving their hue. Each preset gets a six-step series ramp. Void-dark candle colors stay `#3DDC97` / `#F07178`.
 
@@ -61,11 +59,15 @@ _Generated/updated: 2026-11-23 · 1119 commits · describe-tag: `v2.30.0`_
 
 - **Motion.** Shared contract in `src/ui/motion.css`: 120/200/480ms, no-overshoot easings, opacity and translate only. Reduced motion drops travel and slows the spinner to 6s. Applied to the spinner, toasts, first-run hint, error fallback, side rays, and the slogan typewriter.
 
-### Added
-
-- **Cross-test pack for the Script Library.** New importable `examples/script-library-cross-tests.json` (8 entries, `//@version=6`): an `AxisCrossKit` library (`user/AxisCrossKit/1` after publishing from the Library panel — exported `BULL`/`BEAR` colors, `CrossDir` enum, `crossUp` / `crossDown` / `crossDir` / `spreadPct`), four indicators (EMA ribbon, MACD signal, RSI midline, price-vs-SMA), a library-consumer indicator (`user/AxisCrossKit/1` import proof), and two strategies (MA / MACD cross, long-flat) — every entry prints the same green `triangleup` / red `triangledown` `plotshape` markers so the three Pine declaration kinds can be visually verified in one chart pass. Verified against the local PYNE engine: `/lsp/diagnostics` clean on all sources, `/run` returns `status=success`, marker series fire (5–6 crosses per side on the reference waveform), and strategy events emit. Note: PYNE does not carry history references (`[1]`) or `ta.*` state across the library boundary, so `AxisCrossKit` tracks previous values with `var` state instead of `ta.crossover`.
-
 ### Fixed
+
+- **Visibility eyes read red only when hidden.** Layer rows, chart pane badges, and on-chain series painted the eye red while the item was visible (and the layer row also red while hidden), so the icon read as a permanent warning. They now use the same `is-off` contract as Scripts panel cards and plot rows: neutral when visible, red only when hidden. Pinned by `tests/visibility-eye.test.ts` and the pane-badge render test.
+
+- **Docked panel separators.** Solid 2.0 portals mount shells directly into the dock column, so the `> * + * .axis-panel-shell` selectors never matched and adjacent panels lost their shared hairline (watchlist beside layers, indicators beside editor, stacked bottom panels). Each shell now carries its visual stack index (`is-dock-stack-divider`) and owns the shared edge — left in a side-by-side row, top in the bottom stack — so the divider no longer depends on DOM order matching CSS `order`. Pinned by `tests/dock-layout.test.ts`.
+
+- **Docked panels keep their box.** Solid 2.0's `Portal` mounts panel shells directly into the dock column (1.x inserted a wrapper), so the `.axis-dock-col > * { display: contents }` rule collapsed every docked panel to 0×0. The rule and its chart-overlay twin now exclude `.axis-panel-shell`; this was the root cause of the Layers, Scripts, and Script Settings e2e failures.
+
+- **Context menus keep their state classes.** The shared `ContextMenu` passed `classList` through a spread object, which 2.0 treats as a plain attribute; it now uses the `class` array form so `is-active` / `is-danger` still paint.
 
 - **Multi-chart grids load every cell, not just the focused one.** A persisted 4/6/8 layout restores its symbols but not the in-memory slot bars, and nothing hydrated the siblings at boot — every non-focused cell showed “Empty chart · Focus this chart to load it” until clicked, and clicking was the only thing that ran `loadSymbolData`. `ChartWorkspace` now hydrates every sibling on mount (`hydrateSiblingSlots`, no-op for a single chart and skipped on phone viewports where only one cell renders), on top of the existing grid-grow / layout-restore triggers. The inactive paint effect also had a first-paint bug: panes are created with an empty `series` map, and the effect bailed on a missing `series['candle']`, so a hydrated or newly grown cell painted nothing even after its bars arrived. It now paints the first bars (with `fit` so the hydrated cell opens on its recent range), and `setDataToChart` takes a `chartType` so each cell renders its own type instead of the focused cell’s. Hydration is market-aware: a slot whose `symbol|interval` changed in place (a layout recipe rewrites cell markets after the grid exists) is refetched instead of keeping the previous market’s candles. Pinned by `tests/hydrate-slots.test.ts` (mount hydrate for a 4-grid, single-chart no-op, in-place market refetch), `tests/manager-access.test.ts` (first paint into a never-painted pane + per-slot chart type), and `tests/chart-boot.test.ts` (inactive first paint + workspace mount).
 
@@ -2801,12 +2803,27 @@ Security and performance release from the multi-agent **harden-perf** audit
 
 ---
 
+---
+
 ## Full history (recursive)
 
-### 2026-11 (239 commits)
+### 2026-12 (4 commits)
 
 #### Features
 
+- `9366a215` (2026-12-02) — feat(ui): refine the price ticker marquee
+- `2f48a503` (2026-12-02) — feat(ui): adopt Solid 2 async resources and split panel loading boundaries
+- `220e815c` (2026-12-01) — feat: telemetry deck, MCP port chip, and chart hold hardening
+
+#### Chores
+
+- `e2140bff` (2026-12-02) — chore(deps)!: upgrade to SolidJS 2.0
+
+### 2026-11 (242 commits)
+
+#### Features
+
+- `5f4dd8fb` (2026-11-27) — feat(ui): world-class refinement pass across chrome, theme, and motion
 - `53b79621` (2026-11-18) — feat(builtins): first-party AxisMa/AxisOsc libraries with OOP chain API
 - `7411086f` (2026-11-16) — feat(studio): drop mock-walk and split Source, Workers, and Runtime
 - `7c3b8022` (2026-11-16) — feat(studio): polish settings, runtime, wire, and inputs (#8)
@@ -2886,6 +2903,7 @@ Security and performance release from the multi-agent **harden-perf** audit
 
 #### Fixes
 
+- `7f599ca9` (2026-11-23) — fix(ui): keep the selected chip ring token on one line
 - `3720a973` (2026-11-19) — fix(streams): use the OKX business WS text heartbeat
 - `67ff55bd` (2026-11-19) — fix(streams): keep the OKX live socket alive
 - `b98f219e` (2026-11-19) — fix(engine): keep the live engine key off the WebSocket URL
@@ -3028,6 +3046,7 @@ Security and performance release from the multi-agent **harden-perf** audit
 
 #### Chores
 
+- `b98aa864` (2026-11-23) — chore(release): v2.31.0
 - `7c1eb231` (2026-11-23) — chore(pyodide): bump vendored pynescript wheel 0.7.0 → 0.7.6
 - `3a018a2a` (2026-11-22) — chore: keep local agent context out of git
 - `bcb6f3a3` (2026-11-18) — chore(oo): commit OpenOrchestrate hook and state migration
@@ -3124,7 +3143,7 @@ Security and performance release from the multi-agent **harden-perf** audit
 - `ab974f14` (2026-10-20) — feat(data): flush the engine's own copy of the venue data
 - `10b88f78` (2026-10-19) — feat(ci): GitHub Release notes from CHANGELOG version section
 - `6efb6967` (2026-10-19) — feat(chart): topbar market select for spot vs USDT-M / COIN-M
-- `0984b889` (2026-10-17) — feat(mcp): live-plane capabilities — chart.lag/bars, engine._, stream._
+- `0984b889` (2026-10-17) — feat(mcp): live-plane capabilities — chart.lag/bars, engine.*, stream.*
 - `5be393e1` (2026-10-16) — feat(engine): three-tier close verification with strength surfacing (F-28)
 - `490051fe` (2026-10-16) — feat(engine): engine-owned stream data plane (F-01–F-20)
 - `035d9659` (2026-10-16) — feat(maintenance): build-time maintenance mode page (VITE_MAINTENANCE_MODE)
@@ -4105,3 +4124,4 @@ python3 scripts/generate-changelog.py
 
 3. Commit changelog with the release; then tag, push, publish, sync
    (see `AGENTS.md` § Changelog & releases).
+

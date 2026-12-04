@@ -252,7 +252,8 @@
   color: var(--color-text);
   border-color: var(--color-border);
 }
-.ax-layers-eye.is-on {
+.ax-layers-eye.is-off,
+.ax-layers-eye.is-off:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--color-red) 42%, var(--color-border));
   background: color-mix(in srgb, var(--color-red) 13%, transparent);
   color: var(--color-red);
@@ -601,11 +602,6 @@
 }
 .ax-layers-row.is-selected {
   box-shadow: inset 2px 0 0 var(--color-accent);
-}
-.ax-layers-row.is-hidden .ax-layers-eye:not(.is-on):not(.is-locked) {
-  border-color: color-mix(in srgb, var(--color-red) 42%, var(--color-border));
-  background: color-mix(in srgb, var(--color-red) 12%, transparent);
-  color: var(--color-red);
 }
 .ax-layers-eye:focus-visible,
 .ax-layers-icon:focus-visible,

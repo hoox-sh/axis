@@ -268,11 +268,18 @@ Script `log.*` output and editor line-timing live on a separate path — see [De
 
 ## Theming
 
-<img src="/images/app/theme-panel.png" alt="Settings → Theme: Void Dark preset and chart color tokens" />
+<img src="/images/app/theme-panel.png" alt="Settings → Theme studio: preset shelf, live preview, and token workspace" />
 
 <img src="/images/gifs/theme-switch.gif" alt="Switching chart theme presets" />
 
-`store.theme` → `document.documentElement data-theme` (`dark` \| `light`). Void dark is default product aesthetic. Settings → **Theme** picks a curated preset (void / classic / mono / boutique) and edits chart tokens live.
+`store.theme` → `document.documentElement data-theme` (`dark` \| `light`). Void dark is default product aesthetic. Settings → **Theme** opens the Theme studio:
+
+- **Design** — a visual preset shelf (AXIS Void, Void Light, PYNE Volt, HOOX Signal, boutique and community packs) with All / Brand / Boutique / Community filters and a custom-mix card. A sticky live preview paints the resolved token bag (candles, grid, scales, crosshair, volume, chrome accents) and reports canvas contrast and override count.
+- **Chart tokens** — a group rail for canvas, bars, grid, scales, crosshair, volume, line, area, baseline, and UI accents. Search matches labels, keys, descriptions, and Pine names. Each group has a reset, and each overridden token has its own reset that appears only while the override exists.
+- **Saved themes** — name the live chart colors; each save embeds the current bar coloring and can be applied, updated, renamed, or deleted.
+- **Bar palettes** — built-in and saved candle sets with thumbnails. Applying one writes it into the live chart (and the selected saved theme); updating a linked palette rewrites every theme that points at it.
+
+`tests/theme-panel.render.tsx` pins the preset pressed state, token labels, per-token reset, and library tabs. `tests/store.test.ts` covers single-token and group resets, including the custom → void normalization when the last override is removed.
 
 ## Accessibility / test hooks
 

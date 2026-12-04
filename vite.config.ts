@@ -6,7 +6,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig } from 'vite';
-import solid from 'vite-plugin-solid';
+import solid from '@solidjs/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import { HP_ISOLATION_HEADERS } from './src/hp/isolation-headers';
 import { readGitStamp, versionJsonBody } from './scripts/git-stamp.mjs';

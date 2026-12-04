@@ -5,10 +5,11 @@
 
 /**
  * ThemePanel mount: preset pressed state, override count, labeled color and
- * switch tokens, and the reset control. Uses the mini DOM — no testing-library.
+ * switch tokens, per-token reset, and library tabs. Uses the mini DOM — no
+ * testing-library.
  */
 
-import { beforeEach, describe, expect, it, mock } from 'bun:test';
+import { beforeEach, describe, expect, it } from 'bun:test';
 import { installMiniDom, type MiniElement } from './helpers/mini-dom';
 
 installMiniDom();
@@ -17,7 +18,8 @@ installMiniDom();
 // on the server build; this alias only affects modules imported below.
 const { render } = await import('@solidjs/web');
 const { ThemePanel } = await import('../src/ui/ThemePanel');
-const { resetChartTheme, setChartThemeToken } = await import('../src/store');
+const { resetChartTheme, setChartThemeToken, resetChartThemeToken, store } =
+  await import('../src/store');
 
 function text(el: MiniElement | null): string {
   return (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -45,7 +47,8 @@ describe('ThemePanel', () => {
     const view = mount();
     const pressed = view.host.querySelectorAll('button[aria-pressed="true"]');
     expect(pressed.length).toBe(1);
-    expect(text(pressed[0] ?? null)).toBe('AXIS Void');
+    expect(text(pressed[0] ?? null)).toContain('AXIS Void');
+    expect(text(pressed[0] ?? null)).toContain('Brand');
     expect(text(view.host.querySelector('[data-testid="axis-theme-active-preset"]'))).toBe(
       'AXIS Void',
     );
@@ -66,7 +69,7 @@ describe('ThemePanel', () => {
       'Custom',
     );
     const pressed = view.host.querySelectorAll('button[aria-pressed="true"]');
-    expect(pressed.some((b) => text(b) === 'Custom')).toBe(true);
+    expect(pressed.some((b) => text(b).includes('Custom'))).toBe(true);
     view.dispose();
   });
 
@@ -89,6 +92,23 @@ describe('ThemePanel', () => {
     expect(toggle.querySelector('input[type="checkbox"]')).not.toBeNull();
 
     expect(view.host.querySelector('[data-testid="axis-theme-reset"]')).not.toBeNull();
+    view.dispose();
+  });
+
+  it('exposes a per-token reset and the library tabs', () => {
+    setChartThemeToken('chart.bg_color', '#112233');
+    const view = mount();
+    const field = view.host.querySelector('[data-testid="axis-theme-token-chart-bg_color"]');
+    expect(field?.getAttribute('data-overridden')).toBe('true');
+    expect(
+      view.host.querySelector('[data-testid="axis-theme-token-reset-chart-bg_color"]'),
+    ).not.toBeNull();
+
+    resetChartThemeToken('chart.bg_color');
+    expect(store.chartTheme.overrides['chart.bg_color']).toBeUndefined();
+
+    expect(view.host.querySelector('[data-testid="axis-theme-tab-saved"]')).not.toBeNull();
+    expect(view.host.querySelector('[data-testid="axis-theme-tab-bars"]')).not.toBeNull();
     view.dispose();
   });
 });

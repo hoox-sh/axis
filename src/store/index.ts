@@ -137,6 +137,8 @@ import {
   applyThemeToDocument,
   getThemeManager,
   getTokenDef,
+  canonicalTokenKey,
+  tokensForGroup,
   attachBarTheme,
   barTokensEqual,
   barTokensFromState,
@@ -154,6 +156,7 @@ import {
   type BarColorTheme,
   type ChartThemeState,
   type SavedCustomTheme,
+  type ThemeGroupId,
   type ThemeTokenValue,
 } from '../theme';
 import { beginRunEpoch, releaseRunStatus } from '../indicators/run-helpers';
@@ -4541,6 +4544,54 @@ export function setChartThemeState(state: ChartThemeState): void {
 /** Reset overrides by re-applying the void preset for the current chrome theme. */
 export function resetChartTheme(): void {
   setChartThemePreset(store.theme === 'light' ? 'void-light' : 'void-dark');
+}
+
+/**
+ * Drop one token override, restoring the active preset / base value.
+ * No-op when the token has no override.
+ */
+export function resetChartThemeToken(key: string): void {
+  const canon = canonicalTokenKey(key);
+  const state = store.chartTheme || defaultChartThemeState();
+  const overrides = state.overrides || {};
+  if (!(canon in overrides)) return;
+  const next = { ...overrides };
+  delete next[canon];
+  const emptyCustom = state.presetId === 'custom' && Object.keys(next).length === 0;
+  const barEdit = getTokenDef(canon)?.group === 'bar';
+  if (barEdit) setStore('activeBarThemeId', null);
+  setChartThemeState({
+    ...state,
+    presetId: emptyCustom ? (state.base === 'light' ? 'void-light' : 'void-dark') : state.presetId,
+    overrides: next,
+    ...(barEdit ? { barThemeId: null } : {}),
+  });
+}
+
+/**
+ * Drop every override in a catalog group, restoring preset values.
+ * No-op when the group has no overrides.
+ */
+export function resetChartThemeGroup(group: ThemeGroupId): void {
+  const state = store.chartTheme || defaultChartThemeState();
+  const overrides = state.overrides || {};
+  const keys = new Set(tokensForGroup(group).map((def) => def.key));
+  const next: typeof overrides = {};
+  let changed = false;
+  for (const [key, value] of Object.entries(overrides)) {
+    if (keys.has(key)) changed = true;
+    else next[key] = value;
+  }
+  if (!changed) return;
+  const emptyCustom = state.presetId === 'custom' && Object.keys(next).length === 0;
+  const barEdit = group === 'bar';
+  if (barEdit) setStore('activeBarThemeId', null);
+  setChartThemeState({
+    ...state,
+    presetId: emptyCustom ? (state.base === 'light' ? 'void-light' : 'void-dark') : state.presetId,
+    overrides: next,
+    ...(barEdit ? { barThemeId: null } : {}),
+  });
 }
 
 /**

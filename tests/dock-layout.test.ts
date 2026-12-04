@@ -7,11 +7,14 @@
  */
 
 import { describe, expect, it, beforeEach } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   DOCK_STACK_ORDER,
   dockColumnWidth,
   dockStackCount,
   dockStackCssOrder,
+  indexInDockStack,
   isLastInDockStack,
   overlayPanelsOnDock,
   panelsOnDock,
@@ -110,6 +113,32 @@ describe('panelsOnDock / stack order', () => {
     for (const id of Object.keys(store.panelChrome)) {
       expect(DOCK_STACK_ORDER.includes(id as (typeof DOCK_STACK_ORDER)[number])).toBe(true);
     }
+  });
+});
+
+describe('dock stack divider ownership', () => {
+  it('marks the visual second panel, not the second DOM child', () => {
+    setPanelDock('indicators', 'right');
+    setPanelOpen('indicators', true);
+    setPanelDock('editor', 'right');
+    setPanelOpen('editor', true);
+
+    // Indicators sit left of editor even though the editor mounts first.
+    expect(indexInDockStack('indicators', 'right')).toBe(0);
+    expect(indexInDockStack('editor', 'right')).toBe(1);
+  });
+
+  it('keeps the shell marker and CSS selectors in sync', () => {
+    const root = join(import.meta.dir, '..');
+    const css = readFileSync(join(root, 'src/index.css'), 'utf-8');
+    const shell = readFileSync(join(root, 'src/ui/panels/FloatableShell.tsx'), 'utf-8');
+
+    expect(shell).toContain("'is-dock-stack-divider': stackIndex() > 0");
+    expect(css).toContain('.axis-dock-col .axis-panel-shell.is-dock-stack-divider');
+    expect(css).toContain('.axis-dock-col-bottom .axis-panel-shell.is-dock-stack-divider');
+    // Solid 2 portals mount shells directly, so sibling/descendant selectors
+    // cannot reach them; the class owns the shared edge instead.
+    expect(css).not.toContain('> * + * .axis-panel-shell');
   });
 });
 

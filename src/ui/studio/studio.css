@@ -3235,65 +3235,7 @@ span.ax-json-twist {
   gap: 1rem 1.5rem;
   align-items: start;
 }
-.ax-theme-panel .ax-section-head {
-  flex-wrap: wrap;
-  align-items: center;
-}
-.ax-theme-status {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-}
-.ax-theme-bands {
-  display: flex;
-  flex-direction: column;
-  gap: 0.95rem;
-  min-width: 0;
-}
-.ax-theme-band {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  min-width: 0;
-}
-.ax-theme-band-label,
-.ax-token-kind-label {
-  margin: 0;
-  font-size: var(--ax-kicker);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-text-faint);
-}
-.ax-theme-panel .ax-chip:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-.ax-token-kinds {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  min-width: 0;
-}
-.ax-token-kind + .ax-token-kind {
-  margin-top: 0.15rem;
-  padding-top: 0.85rem;
-  border-top: var(--border-w) solid var(--color-border-soft);
-}
-.ax-token-kind[data-kind='boolean'] .ax-token-grid {
-  grid-template-columns: 1fr;
-  gap: 0.35rem 1.25rem;
-}
-.ax-token-field {
-  min-width: 0;
-}
 /* Spatial press only. Color transitions stay on the shared chip and swatch rules. */
-.ax-theme-panel .ax-chip:active:not(:disabled) {
-  @media (prefers-reduced-motion: no-preference) {
-    scale: 0.98;
-  }
-}
 .ax-theme-panel .ax-color-input-swatch:active .ax-color-input-fill {
   @media (prefers-reduced-motion: no-preference) {
     scale: 0.96;
@@ -3306,10 +3248,6 @@ span.ax-json-twist {
 }
 .ax-theme-library form {
   margin: 0;
-}
-.ax-theme-library + .ax-token-grid,
-.ax-theme-library + .ax-token-kinds {
-  margin-top: 1.25rem;
 }
 .ax-theme-swatches {
   display: inline-flex;

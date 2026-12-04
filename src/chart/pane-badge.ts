@@ -105,8 +105,20 @@ function paintBadgeLabel(el: HTMLElement): void {
 
 /** Minimal-DOM-safe class toggle (unit stubs omit classList). */
 function toggleClass(el: Element | null | undefined, cls: string, on: boolean): void {
+  const node = el as HTMLElement | null | undefined;
   try {
-    el?.classList?.toggle(cls, on);
+    if (node?.classList?.toggle) {
+      node.classList.toggle(cls, on);
+      return;
+    }
+    // Minimal DOM stubs only expose the className string.
+    const current = String(node?.className || '')
+      .split(/\s+/)
+      .filter(Boolean);
+    const has = current.includes(cls);
+    if (on && !has) current.push(cls);
+    if (!on && has) current.splice(current.indexOf(cls), 1);
+    if (node) node.className = current.join(' ');
   } catch {
     /* ignore */
   }
@@ -390,7 +402,7 @@ export function mountPaneBadge(
       const chip = document.createElement('div');
       chip.className = 'axis-pane-badge-chip';
       chip.dataset['scriptId'] = script.id;
-      if (!script.visible) chip.classList.add('is-hidden-script');
+      toggleClass(chip, 'is-hidden-script', !script.visible);
 
       const dot = scriptDotColor(script);
       if (dot) {
@@ -430,8 +442,8 @@ export function mountPaneBadge(
         `axis-pane-eye-${script.id}`,
       );
       eye.setAttribute('aria-pressed', script.visible ? 'true' : 'false');
-      // Red while the script is visible (the eye is "on").
-      toggleClass(eye, 'is-on', script.visible);
+      // Red only while the script is hidden (the eye is "off").
+      toggleClass(eye, 'is-off', !script.visible);
       chip.appendChild(eye);
       chip.appendChild(
         btn(

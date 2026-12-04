@@ -1,6 +1,6 @@
 {
   "name": "axis",
-  "version": "2.31.0",
+  "version": "2.32.0",
   "packageManager": "bun@1.4.3",
   "private": true,
   "license": "AGPL-3.0-only",
@@ -83,6 +83,7 @@
     "@biomejs/biome": "^2.5.12",
     "@playwright/test": "^1.51.0",
     "@solidjs/h": "^2.0.3",
+    "@solidjs/vite-plugin": "^3.0.1",
     "@storybook/addon-docs": "^10.6.7",
     "@tailwindcss/vite": "^4.1.0",
     "@tauri-apps/cli": "^2.11.4",
@@ -94,7 +95,6 @@
     "tailwindcss": "^4.1.0",
     "typescript": "^5.8.0",
     "vite": "^8.4.0",
-    "vite-plugin-solid": "^3.0.0-next.27",
     "ws": "^8.22.0"
   },
   "description": "AXIS — open charting PWA: CEX OHLCV, drawings, on-chain overlays, and Pine Script™ via PYNE (local API, Cloudflare Worker, or Pyodide). Part of HOOX: hoox.sh/axis",

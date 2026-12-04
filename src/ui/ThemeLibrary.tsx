@@ -31,6 +31,7 @@ import {
   barTokensFromState,
   defaultChartThemeState,
   isBuiltinBarThemeId,
+  resolveTokens,
   serializeTheme,
   themesEqual,
   type BarColorTheme,
@@ -45,6 +46,7 @@ import {
   StudioRow,
   useMicrofeedback,
 } from './studio';
+import { ThemeChartPreview } from './theme-panel/ThemePreview';
 
 function Swatches(props: { up: string; down: string }) {
   return (
@@ -137,6 +139,9 @@ export function SavedThemeLibrary(): JSX.Element {
               return (
                 <StudioRow testId={`axis-theme-saved-${theme.id}`}>
                   <div class="ax-entity">
+                    <span class="ax-theme-library-thumb" aria-hidden="true">
+                      <ThemeChartPreview tokens={resolveTokens(theme.theme)} compact />
+                    </span>
                     <div class="ax-entity-body">
                       <Show
                         when={renamingId() === theme.id}
@@ -268,9 +273,13 @@ function BarThemeRow(props: {
   onDelete?: () => void;
 }) {
   const swatch = () => barSwatches(props.bar.tokens);
+  const previewTokens = () => ({ ...resolveTokens(store.chartTheme), ...props.bar.tokens });
   return (
     <StudioRow testId={`axis-bar-theme-${props.bar.id}`}>
       <div class="ax-entity">
+        <span class="ax-theme-library-thumb" aria-hidden="true">
+          <ThemeChartPreview tokens={previewTokens()} compact />
+        </span>
         <div class="ax-entity-body">
           <Show
             when={!props.builtin && props.renamingId === props.bar.id}
@@ -307,7 +316,12 @@ function BarThemeRow(props: {
               <AppButton design="soft" tone="primary" size="sm" type="submit">
                 Save
               </AppButton>
-              <AppButton design="soft" tone="ghost" size="sm" onClick={() => props.onRenameCancel?.()}>
+              <AppButton
+                design="soft"
+                tone="ghost"
+                size="sm"
+                onClick={() => props.onRenameCancel?.()}
+              >
                 Cancel
               </AppButton>
             </form>
@@ -424,7 +438,8 @@ export function BarColorLibrary(): JSX.Element {
         when={activeTheme()}
         fallback={
           <StudioHint>
-            No saved theme selected. Built-in candle packs and saved palettes can be applied anytime.
+            No saved theme selected. Built-in candle packs and saved palettes can be applied
+            anytime.
           </StudioHint>
         }
       >

@@ -251,7 +251,25 @@ describe('mountPaneBadge', () => {
         'axis-pane-max-indicator',
         'axis-pane-hide-indicator',
       ]);
+      const eye = host.querySelector(`[data-testid="axis-pane-eye-${id}"]`);
+      expect(String(eye?.className)).not.toContain('is-off');
+      expect(String(eye?.className)).not.toContain('is-on');
       expect(store.scripts.some((s) => s.id === id)).toBe(true);
+    } finally {
+      restore();
+      removeIndicator(id);
+    }
+  });
+
+  it('reds the pane eye only when the script is hidden', () => {
+    const id = addIndicator('RSI', 'plot(close)', 'indicator', { plot: { color: '#fff' } });
+    setStore('scripts', (list) => list.map((s) => (s.id === id ? { ...s, visible: false } : s)));
+    const { host, restore } = makeHost();
+    try {
+      mountPaneBadge(host, 'indicator', 'indicator', 'RSI');
+      const eye = host.querySelector(`[data-testid="axis-pane-eye-${id}"]`);
+      expect(String(eye?.className)).toContain('is-off');
+      expect(String(eye?.className)).not.toContain('is-on');
     } finally {
       restore();
       removeIndicator(id);

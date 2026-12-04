@@ -5081,10 +5081,9 @@ body.axis-ticker-dragging {
 }
 
 /*
- * SolidJS <Portal> mounts each panel inside a bare wrapper <div> with no styles.
- * That wrapper was the containing block for height:100% shells → editor collapsed
- * to ~header height (~78px) so CodeMirror lines were invisible / uneditable.
- * display:contents makes the shell a direct flex child of the dock column.
+ * Solid 2 <Portal> mounts shells directly. A 1.x portal inserted a bare
+ * wrapper <div> with no styles; if one appears (compat), display:contents
+ * keeps the shell a direct flex child instead of collapsing height:100%.
  */
 .axis-dock-col > *:not(.axis-panel-shell) {
   display: contents;
@@ -5282,16 +5281,17 @@ body.axis-panel-dragging {
   border: none;
 }
 
-/* Vertical stack (bottom dock): separator between portal-wrapped shells */
-.axis-dock-col-bottom > * + * .axis-panel-shell {
-  border-top: var(--border-w) solid var(--color-border);
-}
-
-/* Side-by-side (2+ left/right): vertical separator between portal-wrapped shells */
-.axis-dock-col-left[data-dock-count]:not([data-dock-count='1']) > * + * .axis-panel-shell,
-.axis-dock-col-right[data-dock-count]:not([data-dock-count='1']) > * + * .axis-panel-shell {
-  border-top: none;
+/* Multi-panel dock separators.
+ * Portals mount shells as direct children (Solid 2), so `> * + * shell` never
+ * matched, and CSS `order` can differ from DOM order (editor/indicators).
+ * FloatableShell marks every shell with stack index > 0; that shell owns the
+ * shared edge: left edge in a side-by-side row, top edge in the bottom stack. */
+.axis-dock-col .axis-panel-shell.is-dock-stack-divider {
   border-left: var(--border-w) solid var(--color-border);
+}
+.axis-dock-col-bottom .axis-panel-shell.is-dock-stack-divider {
+  border-left: none;
+  border-top: var(--border-w) solid var(--color-border);
 }
 
 /* Editor: always fill available height (dock column or float chrome) */
@@ -6490,9 +6490,9 @@ body.axis-panel-dragging {
 .axis-pane-badge-btn:active {
   transform: scale(0.94);
 }
-/* Visibility is "on": red eye, not accent — matches the layer / on-chain eyes. */
-.axis-pane-badge-btn.is-on,
-.axis-pane-badge-btn.is-on:hover {
+/* Visibility is "off" (hidden): red eye, matching the layer / on-chain eyes. */
+.axis-pane-badge-btn.is-off,
+.axis-pane-badge-btn.is-off:hover {
   color: var(--color-red, #f07178);
   background: color-mix(in srgb, var(--color-red, #f07178) 15%, transparent);
 }

@@ -3,15 +3,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * One theme token control. Reads only that token's preset id, base, and
- * override so a sibling edit does not hand the field a new value.
+ * One theme token control.
+ *
+ * Reads only that token's preset id, base, and override so a sibling edit does
+ * not hand the field a new value. The reset control appears only while the
+ * token differs from the active preset.
  *
  * @module ui/theme-panel/TokenField
  */
 
 import { Show, createMemo } from 'solid-js';
-import { store, setChartThemeToken } from '../../store';
+import { resetChartThemeToken, setChartThemeToken, store } from '../../store';
 import { getToken, type ThemeTokenDef, type ThemeTokenValue } from '../../theme';
+import { Icons } from '../icons';
 import { StudioColorInput, StudioField, StudioInput, StudioToggle } from '../studio';
 
 /** Official Pine alias note under bg/fg tokens. */
@@ -49,8 +53,9 @@ function readTokenValue(def: ThemeTokenDef): ThemeTokenValue {
  * Color, number, or switch for a single catalog token.
  * The field subscribes to its own value; the grid parent does not.
  */
-export function TokenField(props: { def: ThemeTokenDef }) {
+export function TokenField(props: { def: ThemeTokenDef; hidden?: boolean }): JSX.Element {
   const value = createMemo(() => readTokenValue(props.def));
+  const overridden = createMemo(() => store.chartTheme?.overrides?.[props.def.key] !== undefined);
   const id = () => `axis-theme-${props.def.key.replace(/\./g, '-')}`;
   const pineAlias = () => pineAliasFor(props.def.key);
   const pineHint = () => {
@@ -65,19 +70,38 @@ export function TokenField(props: { def: ThemeTokenDef }) {
       </span>
     );
   };
+  const reset = () => resetChartThemeToken(props.def.key);
 
   return (
     <div
-      class="ax-field ax-token-field"
+      class="ax-theme-token-field"
       data-kind={props.def.type}
+      data-overridden={overridden() ? 'true' : undefined}
       data-testid={tokenTestId(props.def.key)}
+      hidden={props.hidden}
     >
+      <div class="ax-theme-token-meta">
+        <span class="ax-theme-token-key">{props.def.key}</span>
+        <Show when={overridden()}>
+          <button
+            type="button"
+            class="ax-theme-token-reset"
+            title={`Reset ${props.def.label} to the preset value`}
+            aria-label={`Reset ${props.def.label} to the preset value`}
+            data-testid={`axis-theme-token-reset-${props.def.key.replace(/\./g, '-')}`}
+            onClick={reset}
+          >
+            <Icons.reset size={11} />
+          </button>
+        </Show>
+      </div>
+
       <Show when={props.def.type === 'boolean'}>
         <StudioToggle
           id={id()}
           checked={!!value()}
           label={props.def.label}
-          hint={pineHint()}
+          hint={props.def.description}
           onChange={(checked) => setChartThemeToken(props.def.key, checked)}
         />
       </Show>
