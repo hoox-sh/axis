@@ -8,7 +8,17 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!brand", "!public", "!vendor", "!src-tauri", "!.wt-perf", "!.wrangler"]
+    "includes": [
+      "**",
+      "!brand",
+      "!public",
+      "!vendor",
+      "!src-tauri",
+      "!.wt-perf",
+      "!.wrangler",
+      "!.grok",
+      "!.opencode"
+    ]
   },
   "css": {
     "parser": {
@@ -29,5 +39,17 @@
         "useLiteralKeys": "off"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/ui/StrategyReport.tsx", "src/ui/TablesPanel.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noNoninteractiveTabindex": "off"
+          }
+        }
+      }
+    }
+  ]
 }

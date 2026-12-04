@@ -162,7 +162,6 @@ export const EquityChart: Component<{ steps: EquityStep[] }> = (props): JSX.Elem
         class="ax-equity-svg"
         preserveAspectRatio="none"
         role="img"
-        tabindex="0"
         aria-label="Cumulative PnL equity curve"
         onMouseMove={onMove}
         onMouseLeave={() => setHover(null)}

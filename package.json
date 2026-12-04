@@ -80,7 +80,7 @@
     "solid-js": "^2.0.4"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.12",
+    "@biomejs/biome": "^2.6.10",
     "@playwright/test": "^1.51.0",
     "@solidjs/h": "^2.0.3",
     "@solidjs/vite-plugin": "^3.0.1",
