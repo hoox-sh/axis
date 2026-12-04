@@ -1,0 +1,2 @@
+check:versions EXIT=0
+okf:check EXIT=0
