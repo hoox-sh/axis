@@ -1,6 +1,6 @@
 {
   "name": "@hoox-sh/axis-cli",
-  "version": "0.3.6",
+  "version": "0.4.0",
   "description": "AXIS CLI — install, doctor, worker setup (D1/KV), keys, secrets, deploy, health, and MCP for the charting PWA",
   "type": "module",
   "license": "AGPL-3.0-only",
@@ -23,14 +23,14 @@
   },
   "dependencies": {
     "ansis": "^4.5.0",
-    "commander": "^13.1.0"
+    "commander": "^15.1.0"
   },
   "devDependencies": {
     "@types/bun": "latest",
     "typescript": "^7.0.2"
   },
   "engines": {
-    "node": ">=20",
+    "node": ">=22.12",
     "bun": ">=1.2"
   },
   "publishConfig": {
