@@ -23,7 +23,7 @@ ARG BUN_VERSION=1.3.14
 ARG PYTHON_VERSION=3.12
 ARG NGINX_VERSION=1.27-alpine
 ARG GIT_SHA=dev
-ARG VERSION=2.32.0
+ARG VERSION=2.32.1
 
 # ---------------------------------------------------------------------------
 # deps — install JS toolchain
@@ -37,6 +37,9 @@ WORKDIR /app
 # git, which is not installed here — and no dep needs lifecycle scripts
 # (native binaries ship as platform optionalDeps).
 COPY package.json bun.lock ./
+# bun `patchedDependencies` resolves from the repo root; the patch files must
+# exist before `bun install` runs inside the image.
+COPY patches ./patches
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile --ignore-scripts
 
@@ -46,7 +49,7 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
 FROM deps AS build
 
 ARG GIT_SHA=dev
-ARG VERSION=2.32.0
+ARG VERSION=2.32.1
 
 COPY index.html vite.config.ts tsconfig.json bunfig.toml VERSION ./
 # sync:versions (runs with `bun run build`) stamps these — keep them in context
@@ -83,7 +86,7 @@ RUN AXIS_V="$(tr -d '[:space:]' < VERSION)" \
 FROM python:${PYTHON_VERSION}-slim AS pwa
 
 ARG GIT_SHA=dev
-ARG VERSION=2.32.0
+ARG VERSION=2.32.1
 
 LABEL org.opencontainers.image.title="AXIS PWA" \
       org.opencontainers.image.description="HOOX AXIS charting PWA (static dist)" \
@@ -133,7 +136,7 @@ CMD ["python", "axis_pwa_server.py"]
 FROM nginx:${NGINX_VERSION} AS pwa-nginx
 
 ARG GIT_SHA=dev
-ARG VERSION=2.32.0
+ARG VERSION=2.32.1
 
 LABEL org.opencontainers.image.title="AXIS PWA (nginx)" \
       org.opencontainers.image.description="HOOX AXIS static dist behind nginx" \

@@ -9,11 +9,19 @@ humans **must keep it updated** on every release (see `AGENTS.md` § Changelog &
 Format roughly follows [Keep a Changelog](https://keepachangelog.com/) with
 commit SHAs for traceability.
 
-_Generated/updated: 2026-12-04 · 1126 commits · describe-tag: `v2.32.0`_
+_Generated/updated: 2026-12-04 · 1127 commits · describe-tag: `v2.32.1`_
 
 ---
 
 ## [Unreleased]
+
+## [2.32.1] — 2026-12-04
+
+Tag `v2.32.1` · 2026-12-04.
+
+### Fixed
+
+- **Container builds include the Bun patch set.** The `deps` stage copied `package.json` / `bun.lock` but not `patches/`, so `bun install --frozen-lockfile` failed on the `lucide-solid@1.27.0` patched dependency before any image could build. The patch directory is now copied before install; GHCR `pwa` / `pwa-nginx` release images can build from the tag again.
 
 ## [2.32.0] — 2026-12-04
 
@@ -2805,12 +2813,15 @@ Security and performance release from the multi-agent **harden-perf** audit
 
 ---
 
+---
+
 ## Full history (recursive)
 
-### 2026-12 (4 commits)
+### 2026-12 (5 commits)
 
 #### Features
 
+- `98ddd3ce` (2026-12-04) — feat(theme): rebuild the theme studio for v2.32.0
 - `9366a215` (2026-12-02) — feat(ui): refine the price ticker marquee
 - `2f48a503` (2026-12-02) — feat(ui): adopt Solid 2 async resources and split panel loading boundaries
 - `220e815c` (2026-12-01) — feat: telemetry deck, MCP port chip, and chart hold hardening
