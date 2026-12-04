@@ -7,7 +7,7 @@ tags: [doc, docs, ui, ui-shell]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:08:12Z
+  at: 2026-12-04T16:54:04Z
 sources:
   - id: tree
     resource: "docs/ui/ui-shell.mdx"
@@ -57,3 +57,4 @@ Repo path `docs/ui/ui-shell.mdx`.
 * [src/theme](/code/src/theme.md)
 * [src/ui](/code/src/ui.md)
 * [src/ui/mobile](/code/src/ui/mobile.md)
+* [tests](/code/tests.md)

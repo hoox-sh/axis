@@ -15,6 +15,24 @@ _Generated/updated: 2026-12-04 · 1127 commits · describe-tag: `v2.32.1`_
 
 ## [Unreleased]
 
+### Changed
+
+- **TypeScript 7.0.2 in all four packages.** The app, `worker/`, `packages/cli/`, and `packages/datafeed/` move to the native 7.0.2 compiler (the app, CLI, and datafeed were on 5.8; the worker was on 6.0.3). `tsc` is now a native binary, so the per-package `bunx tsc --noEmit` runs are the authoritative full check; `bun check` stays the fast multi-threaded path and its behaviour is unchanged. TypeScript 7 no longer ships the compiler API or `tsserver`, so tools that need the JS API keep their own copy: Storybook's Solid docgen resolves `@typescript/typescript6` (6.0.2, aliased to `typescript@6.0.3`) and is unaffected by the root pin.
+
+- **Storybook 11.** `storybook` and `@storybook/addon-docs` go from 10.6.7 to 11.0.2, and `storybook-solidjs-vite` from 10.7.4 to 11.0.1. The 11 line drops the old builder dependency tree, compiles for a Node 22.12 target, and still builds the existing stories (`bun run build-storybook`).
+
+- **Worker tooling.** `@cloudflare/workers-types` moves to 5.20261202.1 and `wrangler` to 4.171.0, so the Worker is typed against the current runtime surface and deployed with a matching Wrangler. Wrangler 4.171 declares Node >=22.12.
+
+- **CLI 0.4.0 — commander 15 and a Node 22.12 floor (breaking for Node 20).** `commander` 15 is ESM-only, and `@hoox-sh/axis-cli` now declares `engines.node >= 22.12` (Bun >= 1.2). Node 20 users must upgrade Node before installing or running CLI 0.4.0. All 111 CLI tests pass, and `axis --help` / `axis --version` (0.4.0) run under Bun.
+
+- **lucide-solid 1.87 with a regenerated Solid 2 patch.** The patched dependency moves from 1.27.0 to 1.87.0. The patch now follows the Solid 2 API: `splitProps` becomes `omit`, providers are the context itself (`LucideContext` rather than `LucideContext.Provider`), and JSX types import from `@solidjs/web/jsx-runtime`. The old `lucide-solid@1.27.0.patch` is deleted and `patchedDependencies` points at the new file.
+
+- **Minor dependency refresh.** CodeMirror 6 (autocomplete, commands, language, search, state, theme-one-dark, view), the three Tauri JS packages (`@tauri-apps/api`, `@tauri-apps/cli`, `@tauri-apps/plugin-dialog`), `lightweight-charts` 5.3, Vite 8.4.1, Tailwind 4.3.5 (`tailwindcss` and `@tailwindcss/vite`), Biome 2.6.10 (from 2.5.12), Playwright 1.65.2 (from 1.51), Prettier 3.10.2, `ws` 8.23.1, `isomorphic-git` 1.45.1, `ccxt` 4.5.96, and `ansis` 4.5.0. Biome 2.6 turns on recommended a11y rules: the product findings were a decorative `tabindex` on the equity SVG (removed) and two scrollable table regions that must stay keyboard-focusable (`noNoninteractiveTabindex` scoped off for `StrategyReport` / `TablesPanel`); agent-asset directories (`.grok`, `.opencode`) are excluded from lint.
+
+### Removed
+
+- **Unused dependencies.** `zod` is removed from `worker/` (no imports remain) and `protobufjs` from `packages/datafeed/` (the ccxt path never imported it), so neither is installed or bundled by its package.
+
 ## [2.32.1] — 2026-12-04
 
 Tag `v2.32.1` · 2026-12-04.

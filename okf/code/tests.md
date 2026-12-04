@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "tests"
-description: "tests contains a11y-chrome.test.ts, alerts-engine.test.ts, alerts-form.test.ts, and 396 more files."
+description: "tests contains a11y-chrome.test.ts, alerts-engine.test.ts, alerts-form.test.ts, and 397 more files."
 resource: "tests"
 tags: [code, tests]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-02T14:42:26Z
+  at: 2026-12-04T16:54:04Z
 sources:
   - id: tree
     resource: "tests"
@@ -401,6 +401,7 @@ okf_lock: generated
 * `venue-picker.test.ts`
 * `venue-sign.test.ts`
 * `version.test.ts`
+* `visibility-eye.test.ts`
 * `volume-profile.test.ts`
 * `watchlist-daily.test.ts`
 * `watchlist-live.test.ts`

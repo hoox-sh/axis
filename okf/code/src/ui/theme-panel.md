@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "src/ui/theme-panel"
-description: "Chart Theme Manager — presets, saved themes, and per-token editors."
+description: "Chart Theme studio — presets, live preview, token workspace, and libraries."
 resource: "src/ui/theme-panel"
 tags: [code, theme-panel, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-23T19:28:52Z
+  at: 2026-12-04T16:54:04Z
 sources:
   - id: tree
     resource: "src/ui/theme-panel"
@@ -18,10 +18,16 @@ okf_lock: generated
 
 # Files
 
-* `PresetColumn.tsx` — PresetColumn
+* `PresetGallery.tsx` — PresetGallery
 * `ThemePanel.tsx` — ThemePanel, ThemePanelProps
+* `ThemePreview.tsx` — ThemeChartPreview, ThemePreview
 * `TokenField.tsx` — TokenField
-* `TokenGroups.tsx` — TokenGroups
+* `TokenWorkspace.tsx` — TokenWorkspace
+* `theme-meta.ts` — GROUP_ICONS, PRESETS, PRESET_BAND_LABEL, PresetBand, activePresetName, presetBand, presetDescription
+
+# Other files
+
+* `theme-panel.css`
 
 # Packages
 
