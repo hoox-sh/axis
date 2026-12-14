@@ -12,12 +12,12 @@ import { describe, expect, it } from 'bun:test';
 import {
   deriveHud,
   feedChipMeta,
+  feedChipNeedsAttention,
   feedChipView,
   feedStatusLabel,
   feedStatusTone,
   isLocalEndpoint,
   isWorkerEndpoint,
-  composeCaption,
   liveBadgeLabel,
   liveBadgeTone,
   liveBadgeWord,
@@ -50,12 +50,6 @@ describe('liveBadgeLabel / liveBadgeTone', () => {
         detail: 'attempt 1/8 in 1000ms',
       }),
     ).toBe('Reconnecting · attempt 1/8 in 1000ms — click to stop');
-  });
-
-  it('names the compose chip in words', () => {
-    expect(composeCaption({ run: 'server' })).toBe('Server');
-    expect(composeCaption({ run: 'browser' })).toBe('Pyodide');
-    expect(composeCaption({ run: 'worker' })).toBe('Worker');
   });
 
   it('shows Offline when armed but disconnected or in error', () => {
@@ -415,6 +409,72 @@ describe('feedChipView — the chip says what the data path is', () => {
         .value,
     ).toBe('degraded · close mismatch');
     expect(feedChipView({ status: 'error', message: 'boom' }).value).toBe('error · boom');
+  });
+
+  it('reports how long an in-flight feed has been running', () => {
+    const fresh = feedChipView({ status: 'connecting', updatedAt: 1000, now: 4000 });
+    expect(fresh.stuckMs).toBe(3000);
+    const stuck = feedChipView({ status: 'connecting', updatedAt: 1000, now: 46_000 });
+    expect(stuck.stuckMs).toBe(45_000);
+    expect(
+      feedChipView({ status: 'live', verified: 'venue', updatedAt: 1000, now: 2000 }).stuckMs,
+    ).toBeNull();
+  });
+});
+
+describe('feedChipNeedsAttention — the signal line stays quiet when healthy', () => {
+  it('hides a healthy, independently verified feed', () => {
+    const v = feedChipView({ status: 'live', verified: 'venue', updatedAt: 1000, now: 2000 });
+    expect(feedChipNeedsAttention(v)).toBe(false);
+  });
+
+  it('shows an unverified live feed and a degraded one', () => {
+    const unverified = feedChipView({
+      status: 'live',
+      verified: 'engine',
+      updatedAt: 1000,
+      now: 2000,
+    });
+    expect(feedChipNeedsAttention(unverified)).toBe(true);
+    const degraded = feedChipView({
+      status: 'degraded',
+      message: 'close mismatch',
+      updatedAt: 1000,
+      now: 2000,
+    });
+    expect(feedChipNeedsAttention(degraded)).toBe(true);
+  });
+
+  it('shows a failed feed', () => {
+    expect(feedChipNeedsAttention(feedChipView({ status: 'error', message: 'boom' }))).toBe(true);
+  });
+
+  it('hides a fresh in-flight feed and shows one stuck for 5s or more', () => {
+    const fresh = feedChipView({ status: 'connecting', updatedAt: 1000, now: 4000 });
+    expect(feedChipNeedsAttention(fresh)).toBe(false);
+    const loading = feedChipView({
+      status: 'datafeed-loading',
+      have: 200,
+      need: 10_000,
+      updatedAt: 1000,
+      now: 4000,
+    });
+    expect(feedChipNeedsAttention(loading)).toBe(false);
+    const stuck = feedChipView({ status: 'connecting', updatedAt: 1000, now: 6000 });
+    expect(feedChipNeedsAttention(stuck)).toBe(true);
+    const stuckBackfill = feedChipView({
+      status: 'datafeed-loading',
+      have: 200,
+      need: 10_000,
+      updatedAt: 1000,
+      now: 46_000,
+    });
+    expect(feedChipNeedsAttention(stuckBackfill)).toBe(true);
+  });
+
+  it('hides settled idle/ready states', () => {
+    expect(feedChipNeedsAttention(feedChipView({ status: 'idle' }))).toBe(false);
+    expect(feedChipNeedsAttention(feedChipView({ status: 'datafeed-ready' }))).toBe(false);
   });
 });
 

@@ -105,7 +105,10 @@ export async function stubAppNetwork(
       body: JSON.stringify(runBody),
     });
   });
-  const fulfillKlines = (route: { request: () => { url: () => string }; fulfill: (opts: object) => Promise<void> }) =>
+  const fulfillKlines = (route: {
+    request: () => { url: () => string };
+    fulfill: (opts: object) => Promise<void>;
+  }) =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -216,14 +219,12 @@ export async function applyBuiltinPanes(page: Page, ids: readonly string[]): Pro
     });
     await expect(apply).toBeEnabled();
   }
-  // Assert on the stable test ids, not the label formatting: the status bar
-  // renders "3 Scripts" / "5 Panes" as separate cells, so a combined
-  // "3 scripts · 5 panes" string has not existed since the v2 status bar.
-  await expect(page.getByTestId('axis-statusbar-scripts')).toHaveText(
-    new RegExp(`^${ids.length} Scripts?$`),
-    { timeout: 10_000 },
-  );
-  await expect(page.getByTestId('axis-statusbar-panes')).toHaveText(/^\d+ Panes?$/);
+  // The status bar no longer carries script/pane counts (signal line);
+  // verify the applied panes on the chart itself — one Lightweight Charts
+  // table plus the indicator pane chrome each builtin created.
+  const clock = await paneTimeTicks(page);
+  expect(clock.charts).toBe(1);
+  expect(clock.paneChrome).toBeGreaterThanOrEqual(ids.length + 2);
   if ((await libBtn.getAttribute('aria-pressed')) === 'true') {
     await libBtn.click();
   }

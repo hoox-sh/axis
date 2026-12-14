@@ -951,7 +951,6 @@ describe('layout helpers', () => {
     expect(store.watchlist.open).toBe(false);
     expect(store.panelChrome.logs.open).toBe(false);
     expect(store.panelChrome.statusbar.open).toBe(true);
-    expect(store.telemetry.hud.diagnostics).toBe(false);
     expect(store.editor.width).toBe(defaultEditorWidthPx());
     expect(store.editor.mode).toBe('docked');
     expect(getPanelChrome('editor').dock).toBe('right');
@@ -1090,9 +1089,11 @@ describe('persist', () => {
     expect(parsed.selectedDrawingId).toBeUndefined();
     expect(parsed.crosshair).toBeUndefined();
     expect(parsed.scriptSettings).toBeUndefined();
-    // Only HUD layout from telemetry
+    // Only the share-on-error pref persists from telemetry — no hud layout
+    // slice, no planes.
     expect(parsed.telemetry?.source).toBeUndefined();
-    expect(parsed.telemetry?.hud).toBeDefined();
+    expect(parsed.telemetry?.hud).toBeUndefined();
+    expect(parsed.telemetry?.shareOnError).toBe(false);
     // In-memory still holds ephemeral data
     expect(store.bars.length).toBe(5);
     expect(store.logs.length).toBeGreaterThan(0);
@@ -1211,7 +1212,9 @@ describe('parsePersistedState / corrupt hydrate', () => {
     expect(overlay!.selectedDrawingId).toBeNull();
     expect(overlay!.indicatorSeries).toEqual({});
     expect(overlay!.chartDataGen).toBe(0);
-    expect(overlay!.telemetry?.hud?.compact).toBe(true);
+    // Stale hud prefs from an older payload are ignored, not restored.
+    expect((overlay!.telemetry as Record<string, unknown>)['hud']).toBeUndefined();
+    expect(overlay!.telemetry?.shareOnError).toBe(false);
     // Full plane telemetry is not restored from disk
     expect(overlay!.telemetry?.source?.state).not.toBe('open');
   });
@@ -1383,7 +1386,9 @@ describe('QuotaExceededError handling', () => {
     expect(overlay!.selectedDrawingId).toBeNull();
     expect(overlay!.indicatorSeries).toEqual({});
     expect(overlay!.chartDataGen).toBe(0);
-    expect(overlay!.telemetry?.hud?.compact).toBe(true);
+    // Stale hud prefs from an older payload are ignored, not restored.
+    expect((overlay!.telemetry as Record<string, unknown>)['hud']).toBeUndefined();
+    expect(overlay!.telemetry?.shareOnError).toBe(false);
     expect(overlay!.telemetry?.source?.state).not.toBe('open');
   });
 

@@ -41,6 +41,7 @@ import type { FeedSubscription, PlaneTelemetry, TelemetryState } from '../../sto
 import type { PaintLatencyStats } from '../../chart/paint-latency';
 import type { RunResult } from '../../indicators/runner';
 import type { StrategyStats } from '../../results/strategy';
+import type { HudSnapshot } from '../hud-model';
 import { formatMoney, formatPct } from '../../results/strategy';
 import { formatBarCount } from '../bar-count';
 import { formatLatency, formatTickAge, latencySampleStats, transportLabel } from '../telemetry';
@@ -133,6 +134,25 @@ export interface FeedMetrics {
   ageMs: number | null;
 }
 
+/**
+ * Engine compose facts cut from the scanline — deck-only detail. What the
+ * old ENG / RUN / MODE / PATH / Compose chips said, in plain words.
+ */
+export interface ComposeFacts {
+  /** Product implementing Pine (`pyne Pro API (CPython)`, `pyodide (in-tab Wasm)`). */
+  product: string;
+  /** Runtime class: browser | server | worker. */
+  run: string;
+  /** Where calculation lives: local | remote. */
+  topology: string;
+  /** Execution mode: interpret | compile | auto. */
+  mode: string;
+  /** Run hop: WS | REST, or `in tab` for browser runs. */
+  hop: string;
+  /** Storage plane (`local · open`). */
+  storage: string;
+}
+
 /** Everything the deck renders. */
 export interface StatusMetrics {
   identity: StatusIdentity;
@@ -148,6 +168,8 @@ export interface StatusMetrics {
   lastRun: LastRunMetrics | null;
   strategy: StrategySummary | null;
   feed: FeedMetrics | null;
+  /** Engine compose facts, when the caller supplies a HUD snapshot. */
+  compose: ComposeFacts | null;
   health: SignalState;
 }
 
@@ -155,6 +177,8 @@ export interface StatusMetrics {
 export interface StatusMetricsInput {
   identity: StatusIdentity;
   telemetry?: TelemetryState;
+  /** Engine snapshot from `deriveHud` — the source of the compose facts. */
+  hud?: HudSnapshot | null;
   runLatencySamples?: readonly number[];
   lastRunMs?: number | null;
   paint?: PaintLatencyStats;
@@ -448,6 +472,19 @@ export function buildStatusMetrics(input: StatusMetricsInput): StatusMetrics {
       }
     : null;
 
+  const hud = input.hud ?? null;
+  const storage = telemetry?.storage;
+  const compose: ComposeFacts | null = hud
+    ? {
+        product: hud.product,
+        run: hud.run,
+        topology: hud.eng,
+        mode: hud.mode,
+        hop: hud.showPath ? hud.path : 'in tab',
+        storage: `${storage?.name || storage?.id || '—'} · ${connWord(storage?.state)}`,
+      }
+    : null;
+
   const appState: SignalState =
     input.appStatus === 'error'
       ? 'err'
@@ -473,6 +510,7 @@ export function buildStatusMetrics(input: StatusMetricsInput): StatusMetrics {
     lastRun,
     strategy: input.strategy ?? null,
     feed,
+    compose,
     health,
   };
 }
@@ -510,6 +548,11 @@ export function formatStatusSnapshot(m: StatusMetrics): string {
       m.depth.tickAgeMs,
     )} · bar ${formatAge(m.depth.lastBarAgeMs)}`,
   ];
+  if (m.compose) {
+    lines.push(
+      `engine    ${m.compose.product} · ${m.compose.run} · ${m.compose.topology} · ${m.compose.mode} · ${m.compose.hop} · storage ${m.compose.storage}`,
+    );
+  }
   if (m.lastRun) {
     lines.push(
       `run       ${m.lastRun.name} · ${m.lastRun.status} · ${formatLatency(

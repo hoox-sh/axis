@@ -20,15 +20,17 @@
 /**
  * Bottom instrument **scanline** + expandable telemetry deck.
  *
- * The scanline is always one fixed row: Live / Last / Compose chips on the
- * left, the app status message, the closed-trade figure, then bars · Dataset ·
- * Scripts / Panes and the telemetry chevron on the right. Chip density follows
- * `telemetry.hud.compact` / `telemetry.hud.diagnostics` (see ConnectionHud).
+ * The scanline is a minimal signal line: Live / Last chips and the app
+ * status message on the left, the strategy P&L figure, the chart bars
+ * count, then the telemetry chevron on the right. Attention chips (feed,
+ * on-chain, pair mismatch) appear only while something needs them (see
+ * ConnectionHud); everything else lives in the deck.
  *
  * The chevron expands a **deck above the row** — the same drawer grammar as
  * the System Logs strip: header row stays visible, body scrolls, viewport
  * clamped. The deck (`store.statusPanel.open`) carries the measured signal
- * path, run / paint latency, data depth and last-run / strategy cards.
+ * path (with the engine compose facts), run / paint latency, data depth
+ * and last-run / strategy cards, plus the Data and Studio shortcuts.
  * Inspectors still open by click or keyboard only — never hover.
  *
  * Visibility of the whole strip is gated by panel chrome `statusbar`.
@@ -55,11 +57,8 @@ import { windowAxisFromMeta } from '../results/window-axis';
 import { barPlane } from '../stores/bars';
 import { ConnectionHud } from './ConnectionHud';
 import { HooxLoader } from './HooxLoader';
-import { formatBarCount } from './bar-count';
-import { openStudioPage } from './studio/open-studio';
 import { TelemetryDeck } from './status/TelemetryDeck';
 import { overallHealth } from './status/status-metrics';
-import { useDatasetBarCount } from './status/use-dataset-bars';
 
 const STATUS_COLORS: Record<string, string> = {
   ready: 'text-accent-2',
@@ -72,16 +71,13 @@ const STATUS_COLORS: Record<string, string> = {
 
 /** Fixed footer chrome under the workspace (when Status pane is open). */
 export const StatusBar: Component = (): JSX.Element => {
-  const datasetBars = useDatasetBarCount();
   const color = () => STATUS_COLORS[store.status] || 'text-text-dim';
   const [editingChart, setEditingChart] = createSignal(false);
   const [draft, setDraft] = createSignal('');
   let inputEl: HTMLInputElement | undefined;
 
-  /** Deck open state — independent of chip density (`hud.compact`). */
+  /** Deck open state — the one toggle the row still owns. */
   const expanded = () => !!store.statusPanel?.open;
-  /** Compact chip set vs raw engine/path/source/stream/storage chips. */
-  const compact = () => !!store.telemetry?.hud?.compact;
   /** One dot for the whole footer: worst plane + app status. */
   const health = createMemo(() => overallHealth(store.telemetry, store.status));
 
@@ -90,15 +86,6 @@ export const StatusBar: Component = (): JSX.Element => {
     store.status === 'loading' ||
     store.status === 'running' ||
     (store.status === 'ready' && !!store.statusMessage);
-
-  const scriptLabel = () => {
-    const n = store.scripts.length;
-    return `${n} Script${n === 1 ? '' : 's'}`;
-  };
-  const paneLabel = () => {
-    const n = store.panes.length;
-    return `${n} Pane${n === 1 ? '' : 's'}`;
-  };
 
   const beginEdit = () => {
     setDraft(String(barPlane.length));
@@ -144,7 +131,7 @@ export const StatusBar: Component = (): JSX.Element => {
   return (
     <Show when={isPanelOpen('statusbar')}>
       <div
-        class={["axis-statusbar-shell", { 'is-expanded': expanded() }]}
+        class={['axis-statusbar-shell', { 'is-expanded': expanded() }]}
         data-expanded={expanded() ? '1' : '0'}
         data-testid="axis-statusbar-shell"
       >
@@ -155,7 +142,6 @@ export const StatusBar: Component = (): JSX.Element => {
         <div
           class="axis-statusbar flex-shrink-0"
           data-testid="axis-statusbar"
-          data-compact={compact() ? '1' : '0'}
           data-expanded={expanded() ? '1' : '0'}
           role="status"
         >
@@ -235,37 +221,13 @@ export const StatusBar: Component = (): JSX.Element => {
                 onBlur={() => commitEdit()}
               />
             </Show>
-            <span class="axis-statusbar-count-sep" aria-hidden="true">
-              ·
-            </span>
-            <button
-              type="button"
-              class="axis-statusbar-count hover:text-accent tabular-nums"
-              title="Bars in the Data Source Manager dataset — click to open the studio Data page"
-              data-testid="axis-statusbar-dataset"
-              onClick={() => openStudioPage('data')}
-            >
-              {formatBarCount(Math.max(datasetBars(), barPlane.length))} Dataset
-            </button>
-            <span class="axis-statusbar-count-sep" aria-hidden="true">
-              ·
-            </span>
-            <span class="axis-statusbar-count" data-testid="axis-statusbar-scripts">
-              {scriptLabel()}
-            </span>
-            <span class="axis-statusbar-count-sep" aria-hidden="true">
-              /
-            </span>
-            <span class="axis-statusbar-count" data-testid="axis-statusbar-panes">
-              {paneLabel()}
-            </span>
           </span>
 
           <button
             type="button"
             class="axis-statusbar-expand"
             data-testid="axis-statusbar-expand"
-            aria-expanded={(expanded()) ? 'true' : 'false'}
+            aria-expanded={expanded() ? 'true' : 'false'}
             aria-controls={expanded() ? 'axis-telemetry-deck' : undefined}
             aria-label={expanded() ? 'Collapse telemetry deck' : 'Expand telemetry deck'}
             title={

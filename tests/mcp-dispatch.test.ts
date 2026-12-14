@@ -348,7 +348,7 @@ describe('MCP settings', () => {
       autoload: false,
       'live.rerunOn': 'bar-close',
       'strategyUi.invertTradeLabels': true,
-      'telemetry.hudCompact': true,
+      'telemetry.shareOnError': true,
     })) as { ok: boolean; updated: string[] };
     expect(r.ok).toBe(true);
     expect(r.updated).toContain('refreshSec');
@@ -361,7 +361,7 @@ describe('MCP settings', () => {
       autoload: true,
       'live.rerunOn': 'every-tick',
       'strategyUi.invertTradeLabels': false,
-      'telemetry.hudCompact': false,
+      'telemetry.shareOnError': false,
     });
   });
 

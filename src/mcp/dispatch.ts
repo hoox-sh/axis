@@ -314,7 +314,6 @@ const SETTABLE_SETTINGS = new Set([
   'strategyUi.slippageNextOpen',
   'strategyUi.invertTradeLabels',
   'strategyUi.exactOnCandle',
-  'telemetry.hudCompact',
   'telemetry.shareOnError',
 ]);
 
@@ -1078,9 +1077,6 @@ export async function invokeCapability(
             });
             break;
           }
-          case 'telemetry.hudCompact':
-            setStore('telemetry', 'hud', 'compact', Boolean(v));
-            break;
           case 'telemetry.shareOnError':
             setStore('telemetry', 'shareOnError', Boolean(v));
             break;

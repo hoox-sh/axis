@@ -2,9 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * Status bar HUD inspector: click/keyboard only. Hover never opens a container.
- * The scanline keeps the chips + counts; the telemetry deck above it carries
- * the measured signal path, latency, data depth and last-run cards.
+ * Status bar v3 — the signal line.
+ *
+ * Always-on: Live, Last, chart bars, Telemetry chevron. Attention chips
+ * (feed · on-chain · pair mismatch) appear only while something needs
+ * them; the telemetry deck above the row carries the measured signal
+ * path, latency, data depth, last-run cards, and the engine compose
+ * facts that used to live in the row.
  */
 
 import { describe, expect, it } from 'bun:test';
@@ -30,7 +34,7 @@ describe('reduceHudInspector', () => {
   });
 
   it('close always clears', () => {
-    expect(reduceHudInspector('eng', { type: 'close' })).toBe(null);
+    expect(reduceHudInspector('feed', { type: 'close' })).toBe(null);
     expect(reduceHudInspector(null, { type: 'close' })).toBe(null);
   });
 });
@@ -57,22 +61,25 @@ describe('latencySampleStats', () => {
 });
 
 describe('status shell source contract', () => {
-  it('StatusBar keeps the scanline and adds an expandable deck', () => {
+  it('StatusBar keeps the signal line and adds an expandable deck', () => {
     const src = read('src/ui/StatusBar.tsx');
-    expect(src).toMatch(/scanline/i);
+    expect(src).toMatch(/signal line/i);
     expect(src).toContain('never hover');
     expect(src).toContain('data-testid="axis-statusbar"');
     expect(src).toContain('data-testid="axis-statusbar-bars"');
-    expect(src).toContain('data-testid="axis-statusbar-dataset"');
+    expect(src).toContain('data-testid="axis-statusbar-bars-input"');
     expect(src).toContain('data-testid="axis-statusbar-counts"');
     expect(src).toContain('data-testid="axis-statusbar-expand"');
     expect(src).toContain('data-testid="axis-statusbar-pnl"');
     expect(src).toContain('data-expanded');
     expect(src).toContain('TelemetryDeck');
     expect(src).toContain('toggleStatusDeck');
-    expect(src).toContain('Dataset');
-    // Chip density is ConnectionHud's job; the scanline no longer flips it.
-    expect(src).not.toContain("setStore('telemetry', 'hud', 'compact'");
+    // One density: no compact flag, no dataset/scripts/panes count cells.
+    expect(src).not.toContain('data-compact');
+    expect(src).not.toContain('axis-statusbar-dataset');
+    expect(src).not.toContain('axis-statusbar-scripts');
+    expect(src).not.toContain('axis-statusbar-panes');
+    expect(src).not.toContain("setStore('telemetry', 'hud'");
   });
 
   it('ConnectionHud has no hover-open inspector', () => {
@@ -105,6 +112,39 @@ describe('status shell source contract', () => {
   });
 });
 
+describe('signal line chip contract', () => {
+  it('ConnectionHud is Live + Last always-on, attention chips only', () => {
+    const src = read('src/ui/ConnectionHud.tsx');
+    expect(src).toContain('LiveBadge');
+    expect(src).toContain('TickPulse');
+    expect(src).toContain('FeedChip');
+    expect(src).toContain('PairMismatchFix');
+    expect(src).toContain('showOnchainPlane');
+    expect(src).toContain('feedChipNeedsAttention');
+    // Cut chips and density gates are gone.
+    expect(src).not.toContain('ComposeChip');
+    expect(src).not.toContain('hud?.compact');
+    expect(src).not.toContain('hud?.diagnostics');
+    expect(src).not.toContain('data-compact');
+    expect(src).not.toContain('data-mode');
+    expect(src).not.toContain('axis-hud-provider');
+    expect(src).not.toContain('axis-hud-compose');
+  });
+
+  it('no internal jargon labels survive on the row', () => {
+    const src = read('src/ui/ConnectionHud.tsx');
+    for (const acro of ['eng', 'run', 'mode', 'path', 'src', 'str', 'sto']) {
+      expect(src).not.toContain(`label="${acro}"`);
+    }
+  });
+
+  it('attention gates are pure and honest', () => {
+    const src = read('src/ui/hud-model.ts');
+    expect(src).toContain('export function feedChipNeedsAttention');
+    expect(src).toContain('FEED_STUCK_MS = 5_000');
+  });
+});
+
 describe('telemetry deck source contract', () => {
   it('deck renders the four measured cards', () => {
     const src = read('src/ui/status/TelemetryDeck.tsx');
@@ -118,6 +158,20 @@ describe('telemetry deck source contract', () => {
     expect(src).toContain('paintLatencyStats');
     expect(src).toContain('SignalPath');
     expect(src).toContain('Sparkline');
+  });
+
+  it('deck absorbs the cut facts: compose strip, provider identity, shortcuts', () => {
+    const src = read('src/ui/status/TelemetryDeck.tsx');
+    expect(src).toContain('useHudSnapshot');
+    expect(src).toContain('hud: hud()');
+    expect(src).toContain('data-testid="axis-telemetry-compose"');
+    expect(src).toContain('data-testid="axis-telemetry-data"');
+    expect(src).toContain('data-testid="axis-telemetry-studio"');
+    expect(src).toContain('setDataSourcePanelOpen');
+    expect(src).toContain("openStudioPage('wire')");
+    // Provider identity facts: venue · market · authMode in the header.
+    expect(src).toContain('identity.market');
+    expect(src).toContain('identity.authMode');
   });
 
   it('signal path is an accessible orthogonal SVG with masked labels', () => {
@@ -141,25 +195,6 @@ describe('telemetry deck source contract', () => {
   });
 });
 
-describe('chip density', () => {
-  it('ConnectionHud compact is Compose; raw chips otherwise', () => {
-    const src = read('src/ui/ConnectionHud.tsx');
-    expect(src).toContain('hud?.compact');
-    expect(src).toContain('rawChips');
-    expect(src).toContain('diagnostics');
-    expect(src).toContain('when={rawChips()}');
-    expect(src).toContain('ComposeChip');
-    expect(src).toContain('axis-hud-metric');
-    expect(src).toContain('metric="live"');
-    expect(src).toContain('metric="last"');
-    expect(src).toContain('kind="compose"');
-    // Measured perf moved to the deck — not the one-line rail.
-    expect(src).not.toContain('axis-hud-perf');
-    expect(src).not.toContain('paintLatencyStats');
-    expect(src).not.toContain('PerfMetrics');
-  });
-});
-
 describe('Popover can pin above the anchor', () => {
   it('supports top-side placement', () => {
     const src = read('src/ui/Popover.tsx');
@@ -168,26 +203,27 @@ describe('Popover can pin above the anchor', () => {
   });
 });
 
-describe('Settings labels match chips + deck', () => {
-  it('describes compact chips and the telemetry deck', () => {
+describe('Settings match the one-density signal line', () => {
+  it('has no chip-density toggles or hud persist writes', () => {
     const src = read('src/ui/settings/SettingsPage.tsx');
-    expect(src).toContain('Compact chips');
-    expect(src).toContain('raw engine · path · source · stream · storage chips');
+    expect(src).not.toContain('axis-settings-hud-compact');
+    expect(src).not.toContain('axis-settings-hud-diagnostics');
+    expect(src).not.toContain('hudCompact');
+    expect(src).not.toContain('hudDiagnostics');
+    expect(src).not.toContain("setStore('telemetry', 'hud'");
+    // The section still describes the one density it has.
+    expect(src).toContain('attention chips');
     expect(src).toContain('telemetry deck');
-    expect(src).toContain('axis-settings-hud-compact');
-    expect(src).toContain('axis-settings-hud-diagnostics');
-    expect(src).toContain('While compact, replace Compose');
-    expect(src).not.toContain('Collapse to Live + Last only');
-    expect(src).not.toContain('Classic scanline (Live, Last, Compose, bars)');
   });
 });
 
 describe('CSS metric glyphs and deck respect reduced motion', () => {
-  it('keeps the HUD glyphs and ships the deck styles', () => {
+  it('keeps the surviving glyphs and ships the deck styles', () => {
     const css = read('src/index.css');
     expect(css).toContain('axis-hud-metric--live');
     expect(css).toContain('axis-hud-metric--last');
-    expect(css).toContain('axis-hud-metric--compose');
+    expect(css).toContain('axis-hud-metric--plane');
+    expect(css).toContain('axis-tcompose');
     expect(css).toContain('axis-statusbar-expand');
     expect(css).toContain('axis-statusbar-counts');
     expect(css).toContain('axis-telemetry-deck');
@@ -197,13 +233,22 @@ describe('CSS metric glyphs and deck respect reduced motion', () => {
       /prefers-reduced-motion: reduce[\s\S]*axis-hud-metric--live[\s\S]*animation:\s*none/,
     );
   });
+
+  it('cuts the compose/diag glyphs and their animations', () => {
+    const css = read('src/index.css');
+    expect(css).not.toContain('axis-hud-metric--compose');
+    expect(css).not.toContain('axis-hud-metric--diag');
+    expect(css).not.toContain('axis-hud-metric--ready');
+    expect(css).not.toContain('axis-hud-eq');
+    expect(css).not.toContain('axis-statusbar-count-sep');
+  });
 });
 
 describe('store defaults', () => {
-  it('compact chips are on and the deck boots closed', () => {
+  it('no hud prefs ship; the deck boots closed', () => {
     const src = read('src/store/index.ts');
-    expect(src).toContain('hud: { compact: true, overlay: false, diagnostics: false }');
+    expect(src).not.toContain('hud: { compact');
+    expect(src).not.toContain("'telemetry', 'hud'");
     expect(src).toContain('statusPanel: { open: false, height: STATUS_DECK_HEIGHT_DEFAULT }');
-    expect(src).not.toContain('hud: { compact: false, overlay: false, diagnostics: false }');
   });
 });

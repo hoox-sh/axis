@@ -401,16 +401,6 @@ export function SettingsPage(props: {
       heavyBars: HEAVY_BARS_THRESHOLD,
       streamAuthenticated: String(getActiveEngineConfig()?.['apiKey'] || '').trim().length > 0,
     });
-  const [hudCompact, setHudCompact] = createSignal(!!store.telemetry?.hud?.compact);
-  const [hudDiagnostics, setHudDiagnostics] = createSignal(
-    store.telemetry?.hud?.diagnostics === true,
-  );
-  createTrackedEffect(() => {
-    setHudCompact(!!store.telemetry?.hud?.compact);
-  });
-  createTrackedEffect(() => {
-    setHudDiagnostics(store.telemetry?.hud?.diagnostics === true);
-  });
   const [shareOnError, setShareOnError] = createSignal(!!store.telemetry?.shareOnError);
   const [uiScale, setUiScaleLocal] = createSignal(clampUiScale(store.uiScale ?? 1));
   const [priceScaleLabels, setPriceScaleLabels] = createSignal(
@@ -492,8 +482,6 @@ export function SettingsPage(props: {
     setStore('live', 'preferAfterLoad', preferAfterLoad());
     setStore('live', 'rerunOn', rerunOn());
     syncLiveToPreference();
-    setStore('telemetry', 'hud', 'compact', hudCompact());
-    setStore('telemetry', 'hud', 'diagnostics', hudDiagnostics());
     setStore('telemetry', 'shareOnError', shareOnError());
     setStore('uiScale', nextUiScale);
     setStore('priceScaleLabelsVisible', priceScaleLabels());
@@ -593,7 +581,6 @@ export function SettingsPage(props: {
     void resetFb.run(async () => {
       resetUiLayout();
       setUiScaleLocal(1);
-      setHudCompact(false);
       await new Promise<void>((resolve) => {
         requestAnimationFrame(() => {
           try {
@@ -873,25 +860,9 @@ export function SettingsPage(props: {
 
               <StudioSection
                 title="Status HUD"
-                lead="Footer under the chart. The scanline keeps Live/Last/Compose chips and bars/Dataset/Script/Pane counts; the chevron opens the telemetry deck (signal path · latency · data depth · last run)."
+                lead="Footer under the chart. One density: Live and Last stay on the row; attention chips (feed, on-chain, pair mismatch) appear only while something needs them. The chevron opens the telemetry deck (signal path · latency · data depth · last run)."
               >
                 <div class="ax-toggle-grid">
-                  <StudioToggle
-                    id="axis-hud-compact"
-                    testId="axis-settings-hud-compact"
-                    checked={hudCompact()}
-                    onChange={setHudCompact}
-                    label="Compact chips"
-                    hint="Live/Last/Compose on the scanline. Off shows raw engine · path · source · stream · storage chips."
-                  />
-                  <StudioToggle
-                    id="axis-hud-diagnostics"
-                    testId="axis-settings-hud-diagnostics"
-                    checked={hudDiagnostics()}
-                    onChange={setHudDiagnostics}
-                    label="Connection diagnostics"
-                    hint="While compact, replace Compose with engine/path/source/stream/storage chips."
-                  />
                   <StudioToggle
                     id="axis-share-on-error"
                     testId="axis-settings-share-on-error"

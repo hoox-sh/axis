@@ -1,25 +1,44 @@
 # Copyright (c) 2026 HOOX · AXIS · hoox-sh (jango_blockchained)
+
 #
+
 # This file is part of axis.
+
 #
+
 # axis is free software: you can redistribute it and/or modify
+
 # it under the terms of the GNU Affero General Public License as published by
+
 # the Free Software Foundation, either version 3 of the License, or
+
 # (at your option) any later version.
+
 #
+
 # axis is distributed in the hope that it will be useful,
+
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+
 # GNU Affero General Public License for more details.
+
 #
+
 # You should have received a copy of the GNU Affero General Public License
-# along with axis.  If not, see <https://www.gnu.org/licenses/>.
+
+# along with axis. If not, see <https://www.gnu.org/licenses/>.
+
 #
+
 # SPDX-License-Identifier: AGPL-3.0-only
 
 ---
+
 title: "UI shell"
 description: "AXIS chrome: topbar, watchlist, status bar, settings, plugin manager, logs, and layout chrome around the chart."
+
 ---
 
 # UI shell
@@ -32,21 +51,21 @@ The shell is the non-canvas chrome: navigation of axes, market selection, modals
 
 ## Abstract
 
-| Component | Path | Role |
-| --- | --- | --- |
-| Topbar | `ui/Topbar.tsx` | Axes pickers, Run, Live, theme, modals |
-| Watchlist | `ui/Watchlist.tsx` | Symbols, quotes, folders, click-to-load |
-| StatusBar | `ui/StatusBar.tsx` | Status, engine/storage badges, trade snippet |
-| StudioHost | `ui/studio/StudioHost.tsx` | Full-page Runtime / Wire / Settings / Workers / Plugins / Debug |
-| SettingsPage | `ui/settings/SettingsPage.tsx` | Appearance, chart, live, keys, editor, theme |
-| PluginsPage | `ui/plugins/PluginsPage.tsx` | Catalog / install / library |
-| DebugPage | `ui/debug/DebugPage.tsx` | Logging switch, ring controls, live `[axis:*]` log view |
-| WirePage | `ui/wire/WirePage.tsx` | Compose-recipe wiring (source × stream × engine × storage × dataset) |
-| SystemLogs | `ui/SystemLogs.tsx` | Ring buffer of `store.logs` |
-| ResultsPanel | `ui/ResultsPanel.tsx` | Bottom drawer (see results doc) |
-| TablesPanel | `ui/TablesPanel.tsx` | Bottom **Tables** tab per script (`table.*` moved off-chart; see drawings guide) |
-| Icons | `ui/icons.tsx` | Lucide wrappers |
-| ResizeHandle | `ui/ResizeHandle.tsx` | Panel widths/heights |
+| Component    | Path                           | Role                                                                             |
+| ------------ | ------------------------------ | -------------------------------------------------------------------------------- |
+| Topbar       | `ui/Topbar.tsx`                | Axes pickers, Run, Live, theme, modals                                           |
+| Watchlist    | `ui/Watchlist.tsx`             | Symbols, quotes, folders, click-to-load                                          |
+| StatusBar    | `ui/StatusBar.tsx`             | Status, engine/storage badges, trade snippet                                     |
+| StudioHost   | `ui/studio/StudioHost.tsx`     | Full-page Runtime / Wire / Settings / Workers / Plugins / Debug                  |
+| SettingsPage | `ui/settings/SettingsPage.tsx` | Appearance, chart, live, keys, editor, theme                                     |
+| PluginsPage  | `ui/plugins/PluginsPage.tsx`   | Catalog / install / library                                                      |
+| DebugPage    | `ui/debug/DebugPage.tsx`       | Logging switch, ring controls, live `[axis:*]` log view                          |
+| WirePage     | `ui/wire/WirePage.tsx`         | Compose-recipe wiring (source × stream × engine × storage × dataset)             |
+| SystemLogs   | `ui/SystemLogs.tsx`            | Ring buffer of `store.logs`                                                      |
+| ResultsPanel | `ui/ResultsPanel.tsx`          | Bottom drawer (see results doc)                                                  |
+| TablesPanel  | `ui/TablesPanel.tsx`           | Bottom **Tables** tab per script (`table.*` moved off-chart; see drawings guide) |
+| Icons        | `ui/icons.tsx`                 | Lucide wrappers                                                                  |
+| ResizeHandle | `ui/ResizeHandle.tsx`          | Panel widths/heights                                                             |
 
 ## Conceptual model
 
@@ -67,27 +86,27 @@ flowchart LR
 
 Grouped left→right (`axis-tb-group`, `data-tb-group`):
 
-| Group | Contents |
-| --- | --- |
-| **brand** | Logo + AXIS |
-| **market** | Symbol, Interval, Type (`TopbarField`), Compare |
-| **data** | Source (+ CSV upload), Load, Reload (icon-only) |
-| **compute** | Engine, Stream, **Run**, Live, Replay |
-| **layout** | Multi-chart layouts + recipes |
-| **panels** | List, Editor, Library, **Data** (Data Source Manager), **Scripts**, Layers, Alerts, Data window, Inputs, Results |
-| **system** | Second-row trailing: theme, fullscreen, chart-only, **screenshot**, Studio |
+| Group       | Contents                                                                                                         |
+| ----------- | ---------------------------------------------------------------------------------------------------------------- |
+| **brand**   | Logo + AXIS                                                                                                      |
+| **market**  | Symbol, Interval, Type (`TopbarField`), Compare                                                                  |
+| **data**    | Source (+ CSV upload), Load, Reload (icon-only)                                                                  |
+| **compute** | Engine, Stream, **Run**, Live, Replay                                                                            |
+| **layout**  | Multi-chart layouts + recipes                                                                                    |
+| **panels**  | List, Editor, Library, **Data** (Data Source Manager), **Scripts**, Layers, Alerts, Data window, Inputs, Results |
+| **system**  | Second-row trailing: theme, fullscreen, chart-only, **screenshot**, Studio                                       |
 
-| Control | Effect |
-| --- | --- |
-| Symbol / interval | Store + Load (Enter / blur reload) |
-| Source / Stream / Engine | `setActivePlugin` + side effects |
-| Chart type | `setChartType` (candles, HA, …) |
-| Compare | Second-symbol overlay |
-| Load / Reload | One-shot historical fetch → chart |
-| **Data** panel | [Data Source Manager](/axis/docs/enduser/guides/data-source-manager) — background deep history |
-| **Scripts** panel | Applied indicators/strategies list |
-| Run | Editor doc → `runAndApply`; **accent only while `status === 'running'`** |
-| Live | multiplex start/stop (stops Replay) |
+| Control                  | Effect                                                                                         |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| Symbol / interval        | Store + Load (Enter / blur reload)                                                             |
+| Source / Stream / Engine | `setActivePlugin` + side effects                                                               |
+| Chart type               | `setChartType` (candles, HA, …)                                                                |
+| Compare                  | Second-symbol overlay                                                                          |
+| Load / Reload            | One-shot historical fetch → chart                                                              |
+| **Data** panel           | [Data Source Manager](/axis/docs/enduser/guides/data-source-manager) — background deep history |
+| **Scripts** panel        | Applied indicators/strategies list                                                             |
+| Run                      | Editor doc → `runAndApply`; **accent only while `status === 'running'`**                       |
+| Live                     | multiplex start/stop (stops Replay)                                                            |
 
 ### Chart themes
 
@@ -143,7 +162,7 @@ Dockable **Data Window** (`DataViewPanel.tsx` + `results/dataview.ts`) reads the
 The **Script settings** modal (`ScriptSettingsModal.tsx`) edits Pine `input.*` values and `strategy()` Properties for an applied script or the editor document.
 
 - **Filter** (`/` focuses, `Esc` clears) narrows groups by input label, id, or type; an empty result offers a **Clear filter** CTA. A copy button snapshots every input as `Label = value` lines.
-- **Summary** — `N inputs · M changed`, where *changed* counts values that differ from the Pine declaration default.
+- **Summary** — `N inputs · M changed`, where _changed_ counts values that differ from the Pine declaration default.
 - **Collapsible groups** — each Pine `group=` section folds from its heading with live counts (`M changed · N`); collapsed groups persist in `localStorage` (`axis.settings.collapsed`) across scripts, and groups holding changed values carry an amber rail.
 - **Per-field reset** — modified fields show an amber dot and a hover **↺** that restores the Pine default; the footer **Reset** still resets the whole tab.
 
@@ -155,10 +174,10 @@ The **Script settings** modal (`ScriptSettingsModal.tsx`) edits Pine `input.*` v
 
 Left/right docks with **2+ open panels** lay out **horizontally** (row), not stacked under each other:
 
-- Example: **Indicators** left of **Editor** on the right strip  
-- Column width = **sum** of panel widths (capped)  
-- Each panel keeps its own width (resize handle on chart-facing edge)  
-- Bottom dock still stacks vertically  
+- Example: **Indicators** left of **Editor** on the right strip
+- Column width = **sum** of panel widths (capped)
+- Each panel keeps its own width (resize handle on chart-facing edge)
+- Bottom dock still stacks vertically
 
 See `ui/panels/dock-layout.ts`, `FloatableShell.tsx`.
 
@@ -174,7 +193,10 @@ See `ui/panels/dock-layout.ts`, `FloatableShell.tsx`.
 
 ## Watchlist
 
-<img src="/images/app/watchlist.png" alt="Watchlist rail with BTCUSDT selected and live 24h quotes" />
+<img
+  src="/images/app/watchlist.png"
+  alt="Watchlist rail with BTCUSDT selected and live 24h quotes"
+/>
 
 - Default universe includes majors (`BTCUSDT`, …)
 - Named lists persist (`watchlist.lists` + `activeId`); legacy `symbols`-only state migrates to a **Main** list
@@ -205,34 +227,48 @@ Panel open/close runs a short ease-out height/opacity pass (`ui/effects/registry
 
 ## Status bar
 
-<img src="/images/app/statusbar.png" alt="AXIS status scanline with Live, Last, Compose chips and the expandable telemetry deck" />
+<img
+  src="/images/app/statusbar.png"
+  alt="AXIS status signal line with Live, Last chips and the expandable telemetry deck"
+/>
 
-Two parts: a fixed one-row **scanline** and an expandable **telemetry deck**
-above it. The deck uses the same drawer grammar as System Logs — a fixed
-header, a scrolling body, and a viewport clamp — and only mounts while open.
+Two parts: a fixed one-row **signal line** and an expandable **telemetry
+deck** above it. The deck uses the same drawer grammar as System Logs — a
+fixed header, a scrolling body, and a viewport clamp — and only mounts
+while open.
 
-### Scanline (always visible)
+### Signal line (always visible)
+
+One density — there is no compact/diagnostics setting anymore.
 
 - **Left — Connection HUD** (`ConnectionHud`, `data-testid="axis-connection-hud"`)
-  - Live control. The word stays Live. An amber dot means reconnecting; the tooltip carries attempt and backoff. Offline is the failure state.
-  - Tick pulse (fixed-width price + age)
-  - **Compose** chip — engine, source, stream, and storage. Opens Data or Studio.
-  - **Compact chips off** (or **Connection diagnostics** on) expands the raw eng / run / mode / path / src / str / sto chips. Both preferences persist (`telemetry.hud.compact`, `telemetry.hud.diagnostics`).
-  - Click (or keyboard) a HUD chip for the inspector dialog above the rail. Hover does not open it. Esc or a second click closes.
+  - **Live** control. The word stays Live. An amber dot means reconnecting; the tooltip carries attempt and backoff. Offline is the failure state.
+  - **Last** — live price for the current symbol, tick age in the tooltip.
+  - Attention chips appear only while something needs them, then disappear: a degraded · unverified or failed engine feed (or one stuck for 5s+), an on-chain proxy error, and a stream/source pair mismatch with a one-click **Fix**. A healthy feed, a matched pair and an idle on-chain plane show nothing.
+  - Click (or keyboard) a chip for the inspector dialog above the rail. Hover does not open it. Esc or a second click closes.
 - **Middle** — app status (`status` / `statusMessage`) and the closed-trade strategy figure (trades · net PnL; wins / losses / max DD in the tooltip).
-- **Right** — chart bars (click to edit the rolling window), dataset bars (opens Studio → Data), Scripts / Panes, then a health dot and the **Telemetry** chevron. The counts never disappear when the deck opens.
+- **Right** — chart bars (click to edit the rolling window), then a health dot and the **Telemetry** chevron. Neither disappears when the deck opens.
 
 ### Telemetry deck
 
 The chevron (or **Toggle Telemetry Deck** in the command palette) opens the
-drawer above the scanline:
+drawer above the signal line. It is the detail home for everything that no
+longer fits the row:
 
-| Card | Measured content |
-| --- | --- |
+- The header carries the provider identity — symbol · interval · venue,
+  plus the market when it is not spot and `key` when the session is
+  authenticated — and the **Data** / **Studio** shortcuts (Data opens the
+  Data Source Manager panel; Studio opens the Wire page).
+- The signal-path card adds the **engine compose strip**: Engine (product,
+  endpoint in the tooltip), Runtime (browser/server/worker · local/remote),
+  Execution (interpret/compile/auto · WS/REST/in tab) and Storage.
+
+| Card            | Measured content                                                                                                                                                                                                                 |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Signal path** | `SOURCE → STREAM → ENGINE → CHART` as an inline SVG track. Each station shows its transport and state; each hop shows its label (`WS`, engine latency, paint p95). Green open, amber connecting/degraded, red error, faint idle. |
-| **Latency** | Rolling run and tick→frame windows: last / p50 / p95 / worst, sparklines, and paint p95 against the 16.7 ms frame budget. Empty windows say so instead of drawing a trend. |
-| **Data depth** | Visible rolling window vs dataset backfill, plus tick age and last-bar age. |
-| **Last run** | Script, duration, series / events / errors / bars. Strategies add an equity sparkline with trades, win rate, max DD and profit factor. |
+| **Latency**     | Rolling run and tick→frame windows: last / p50 / p95 / worst, sparklines, and paint p95 against the 16.7 ms frame budget. Empty windows say so instead of drawing a trend.                                                       |
+| **Data depth**  | Visible rolling window vs dataset backfill, plus tick age and last-bar age.                                                                                                                                                      |
+| **Last run**    | Script, duration, series / events / errors / bars. Strategies add an equity sparkline with trades, win rate, max DD and profit factor.                                                                                           |
 
 The copy button emits a stable plain-text snapshot for bug reports. Escape
 closes the deck after any open inspector. `store.statusPanel.open` is
@@ -242,16 +278,15 @@ Connect MCP is a command-palette and mobile More action, not a status-bar chip.
 
 Routine “loaded N bars” and stream reconnect lines stay in System logs. A toast fires when retries are exhausted, or when the stream recovers from an outage longer than 8s.
 
-Telemetry planes are ephemeral (`store.telemetry`). Diagnostics, compact chips, and live prefs persist.
+Telemetry planes are ephemeral (`store.telemetry`). Share-on-error and live prefs persist.
 
 ### Live settings (Settings dialog)
 
-| Setting | Default | Effect |
-| --- | --- | --- |
-| Enable live stream | on | `live.preferAfterLoad` → multiplex after Load and on boot when bars exist |
-| Indicator re-run | every-tick | or `bar-close` only |
-| Compact chips | on | Scanline shows Live/Last/Compose; off shows raw engine · path · source · stream · storage chips |
-| Connection diagnostics | off | While compact, replace Compose with the raw chips |
+| Setting                | Default    | Effect                                                                    |
+| ---------------------- | ---------- | ------------------------------------------------------------------------- |
+| Enable live stream     | on         | `live.preferAfterLoad` → multiplex after Load and on boot when bars exist |
+| Indicator re-run       | every-tick | or `bar-close` only                                                       |
+| Ask to share on errors | off        | Telemetry prompt only · nothing uploads automatically                     |
 
 ## Logs
 
@@ -268,7 +303,10 @@ Script `log.*` output and editor line-timing live on a separate path — see [De
 
 ## Theming
 
-<img src="/images/app/theme-panel.png" alt="Settings → Theme studio: preset shelf, live preview, and token workspace" />
+<img
+  src="/images/app/theme-panel.png"
+  alt="Settings → Theme studio: preset shelf, live preview, and token workspace"
+/>
 
 <img src="/images/gifs/theme-switch.gif" alt="Switching chart theme presets" />
 
@@ -287,18 +325,18 @@ E2E selectors use `data-testid` on critical controls (`axis-btn-load`, `axis-man
 
 ## Invariants
 
-1. Shell never calls Python.  
-2. Plugin lists always come from registry facades (`listSources`, …).  
-3. Modal settings persist only on Save (not on every keystroke of endpoint field until save).  
+1. Shell never calls Python.
+2. Plugin lists always come from registry facades (`listSources`, …).
+3. Modal settings persist only on Save (not on every keystroke of endpoint field until save).
 4. Live off leaves historical bars intact.
 
 ## Failure modes
 
-| Symptom | Shell-side check |
-| --- | --- |
-| Pickers empty | Builtins not registered at boot |
-| Live ignores click | Live is off (`stream: null`) or a multiplex error is in the logs |
-| Settings probe fails | Network / CORS—not topbar bug |
+| Symptom              | Shell-side check                                                 |
+| -------------------- | ---------------------------------------------------------------- |
+| Pickers empty        | Builtins not registered at boot                                  |
+| Live ignores click   | Live is off (`stream: null`) or a multiplex error is in the logs |
+| Settings probe fails | Network / CORS—not topbar bug                                    |
 
 ## See also
 

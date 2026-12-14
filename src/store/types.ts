@@ -391,16 +391,8 @@ export interface TelemetryState {
   runLatencySamples: number[];
   lastTick: TickTelemetry | null;
   /**
-   * Layout prefs (persisted).
-   * `compact` (default true) = classic scanline (Live, Last, Compose, bars).
-   * `compact` false = expanded measured latency / network / app perf.
-   * `diagnostics` (classic only) shows raw ENG/RUN/PATH/SRC chips
-   * instead of Compose.
-   */
-  hud: { compact: boolean; overlay: boolean; diagnostics: boolean };
-  /**
    * When true, UI errors may prompt to copy/download a redacted diagnostic
-   * bundle. **Default false** — opt-in privacy. Persisted with hud.
+   * bundle. **Default false** — opt-in privacy. Persisted.
    */
   shareOnError: boolean;
 }
@@ -806,7 +798,7 @@ export interface AppState {
    */
   selectedDrawingId: string | null;
 
-  /** Connection / engine / datafeed telemetry (ephemeral planes; hud + shareOnError persist) */
+  /** Connection / engine / datafeed telemetry (ephemeral planes; shareOnError persists) */
   telemetry: TelemetryState;
   /**
    * Pending opt-in error diagnostic toast (ephemeral — never hydrated).

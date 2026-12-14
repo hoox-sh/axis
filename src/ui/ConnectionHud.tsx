@@ -18,72 +18,54 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * AXIS Connection HUD — scanline instruments (Live, Last, Compose, diagnostics).
+ * AXIS Connection HUD — the scanline's **signal line**.
  *
- * Derived via {@link deriveHud} from engine plugin + endpoint + telemetry.
- * Chips live in the status-bar scanline. `telemetry.hud.compact` (default)
- * keeps the short set (Live, Last, Compose). `compact` false — or
- * `telemetry.hud.diagnostics` while compact — expands it to the raw
- * ENG / RUN / MODE / PATH / SRC / STR / STO chips. Measured latency, the
- * signal path and app-plane health live in the expandable telemetry deck
- * (`ui/status/TelemetryDeck`), not in this row.
+ * Two chips are always on: the Live badge (stream-arm state word + tone)
+ * and Last (live price for the current symbol, tick age in the tooltip).
+ * Everything else appears only while it needs attention and disappears
+ * once healthy:
  *
- * Click or keyboard opens one inspector dialog above the rail — never hover.
+ * | Chip | Appears when |
+ * |------|--------------|
+ * | feed | engine feed degraded · unverified · failed, or stuck ≥5s |
+ * | Chain | on-chain proxy degraded or in error |
+ * | pair Fix | selected stream does not match the source |
  *
- * | Chip | Values |
- * |------|--------|
- * | ENG  | local \| remote |
- * | RUN  | browser \| server \| worker |
- * | MODE | interpret \| compile \| auto |
- * | PATH | WS \| REST (hidden for browser-local) |
- * | ONC  | on-chain proxy (only when probed / error / active) |
+ * A healthy feed, a matched pair and an idle on-chain plane render nothing.
+ * Compose facts (engine product, runtime, exec mode, hop, storage) and the
+ * provider identity live in the telemetry deck (`ui/status/TelemetryDeck`),
+ * not in this row. Click or keyboard opens one inspector dialog above the
+ * rail — never hover.
+ *
+ * Derived via {@link deriveHud} (see `ui/hud-snapshot`).
  */
 
 import { type Component, For, Show, createMemo, createSignal } from 'solid-js';
-import { store, setActivePlugin, setDataSourcePanelOpen } from '../store';
+import { store, setActivePlugin } from '../store';
 import { Popover } from './Popover';
 import type { FeedSubscription } from '../store/types';
 import { useNow } from './clock';
 import type { PlaneTelemetry } from '../store/types';
-import { formatLatency, formatTickAge } from './telemetry';
+import { formatTickAge } from './telemetry';
 import {
-  composeCaption,
-  deriveHud,
   feedChipMeta,
+  feedChipNeedsAttention,
   feedChipView,
   hudChipHelp,
   liveBadgeTone,
   liveBadgeWord,
   liveIndicatorTitle,
   reduceHudInspector,
+  type FeedChipView,
   type HudChipId,
   type HudSnapshot,
 } from './hud-model';
+import { useHudSnapshot } from './hud-snapshot';
 import { readLiveArm } from './live-arm';
 import { formatPrice, priceView } from '../market/price-object';
 import { defaultStreamForSource } from '../streams/catalog';
-import { getActiveEngineConfig } from '../plugins/active';
 import { currentSeriesKey } from '../engine/market-identity';
 import { FALLBACK_MAJORS } from '../data/symbol-catalog';
-
-function useHudSnapshot(): () => HudSnapshot {
-  return createMemo(() => {
-    const engineId = store.engine || store.activePlugins?.engine || 'server';
-    const cfg = getActiveEngineConfig();
-    const tel = store.telemetry?.engine;
-    return deriveHud({
-      engineId,
-      endpoint: store.endpoint || '',
-      modeRaw: cfg['mode'],
-      preferWs: cfg['preferWs'] !== false,
-      engineTransport: tel?.transport,
-      engineState: tel?.state,
-      latencyMs: tel?.latencyMs ?? store.lastRunMs,
-      detail: tel?.detail,
-      error: tel?.error,
-    });
-  });
-}
 
 // ── Click inspector (never hover) ─────────────────────────────────────
 
@@ -94,7 +76,7 @@ function HudInspectorPanel(props: {
   /** Chip-specific live rows (status, progress, tier) — the only per-chip facts here. */
   meta?: string[];
 }) {
-  const help = () => hudChipHelp(props.chip, props.snap);
+  const help = () => hudChipHelp(props.chip);
   return (
     <>
       <div class="flex items-start justify-between gap-2 mb-1.5">
@@ -148,7 +130,7 @@ function useHudInspector() {
 }
 
 /** CSS-only metric glyph keyed by instrument. */
-function HudMetricIcon(props: { kind: 'live' | 'last' | 'compose' | 'diag' | 'plane' }) {
+function HudMetricIcon(props: { kind: 'live' | 'last' | 'plane' }) {
   return <span class={`axis-hud-metric axis-hud-metric--${props.kind}`} aria-hidden="true" />;
 }
 
@@ -183,7 +165,7 @@ function ChipShell(props: {
   /** Chip-specific live rows for the inspector footer. */
   meta?: string[];
   /** CSS metric glyph; defaults to a state dot. */
-  metric?: 'live' | 'last' | 'compose' | 'diag' | 'plane';
+  metric?: 'live' | 'last' | 'plane';
 }) {
   const [anchor, setAnchor] = createSignal<HTMLButtonElement | undefined>();
   const dot = () => {
@@ -215,7 +197,7 @@ function ChipShell(props: {
         data-hud-chip={props.id}
         data-hud-state={props.state || 'idle'}
         title={props.title}
-        aria-expanded={(active()) ? 'true' : 'false'}
+        aria-expanded={active() ? 'true' : 'false'}
         aria-haspopup="dialog"
         onClick={(e) => {
           e.stopPropagation();
@@ -251,7 +233,7 @@ function ChipShell(props: {
         width={328}
         side="top"
         role="dialog"
-        label={hudChipHelp(props.id, props.snap()).title}
+        label={hudChipHelp(props.id).title}
         testId={active() ? 'axis-hud-info' : undefined}
         class="axis-hud-info w-[min(320px,calc(100vw-24px))] text-left"
       >
@@ -297,15 +279,11 @@ function PlaneChip(props: {
 }
 
 /**
- * Engine-owned feed status chip (F-18). Renders only while a subscription
- * exists for the current chart series — the default (no stream path) shows
- * nothing, so existing HUD behavior is unchanged.
- *
- * The chip answers *where the data comes from* and *how fresh it is*: a live
- * feed reads `live` (or `live·unverified` when only the engine's own copy
- * confirmed the close), and a feed that never came up keeps its state word
- * plus the time it has been stuck. The click inspector lists the facts
- * behind it — state, freshness, verification tier, engine hop and series.
+ * Engine-owned feed status chip (F-18) — attention-only. A healthy feed
+ * (live and independently verified) renders nothing; the chip appears for
+ * a degraded or unverified feed, a failed one, or one that never came up
+ * and has been stuck. The click inspector lists the facts behind it —
+ * state, freshness, verification tier, engine hop and series.
  */
 function FeedChip(props: {
   inspector: ReturnType<typeof useHudInspector>;
@@ -319,7 +297,21 @@ function FeedChip(props: {
       interval: store.interval || '',
       catalog: FALLBACK_MAJORS,
     });
-  const feed = () => store.live.feeds[key()];
+  /** Null when the subscription is absent or healthy — the row stays quiet. */
+  const attention = createMemo<{ view: FeedChipView; feed: FeedSubscription } | null>(() => {
+    const f = store.live.feeds[key()];
+    if (!f) return null;
+    const v = feedChipView({
+      status: f.status,
+      verified: f.verified,
+      have: f.have,
+      need: f.need,
+      message: f.message,
+      updatedAt: f.updatedAt,
+      now: now(),
+    });
+    return feedChipNeedsAttention(v) ? { view: v, feed: f } : null;
+  });
   /** Live rows for the info panel: state, freshness, verification tier. */
   const metaOf = (f: FeedSubscription) => {
     const tel = store.telemetry?.engine;
@@ -339,33 +331,21 @@ function FeedChip(props: {
     });
   };
   return (
-    <Show when={feed()}>
-      {(f) => {
-        const view = () =>
-          feedChipView({
-            status: f().status,
-            verified: f().verified,
-            have: f().have,
-            need: f().need,
-            message: f().message,
-            updatedAt: f().updatedAt,
-            now: now(),
-          });
-        return (
-          <ChipShell
-            id="feed"
-            label="feed"
-            value={view().value}
-            title={view().title}
-            state={chipStateFor(view().tone)}
-            metric="plane"
-            meta={metaOf(f())}
-            inspector={props.inspector}
-            snap={props.snap}
-            testId="axis-hud-feed"
-          />
-        );
-      }}
+    <Show when={attention()}>
+      {(a) => (
+        <ChipShell
+          id="feed"
+          label="feed"
+          value={a().view.value}
+          title={a().view.title}
+          state={chipStateFor(a().view.tone)}
+          metric="plane"
+          meta={metaOf(a().feed)}
+          inspector={props.inspector}
+          snap={props.snap}
+          testId="axis-hud-feed"
+        />
+      )}
     </Show>
   );
 }
@@ -389,18 +369,13 @@ function chipStateFor(
 }
 
 /**
- * Show optional onchain plane when present and active/error.
- * Classic scanline also shows open/degraded; idle/closed stay hidden.
+ * On-chain plane earns the signal line only when it needs attention
+ * (degraded or in error). Connecting probes are transient; an open or
+ * idle plane renders nothing.
  */
-function showOnchainPlane(
-  plane: PlaneTelemetry | undefined | null,
-  includeQuiet: boolean,
-): boolean {
+function showOnchainPlane(plane: PlaneTelemetry | undefined | null): boolean {
   if (!plane) return false;
-  const st = plane.state;
-  if (st === 'error' || st === 'connecting') return true;
-  if (st === 'open' || st === 'degraded') return includeQuiet;
-  return false;
+  return plane.state === 'error' || plane.state === 'degraded';
 }
 
 function TickPulse(props: {
@@ -480,7 +455,11 @@ function LiveBadge(props: {
   );
 }
 
-function PairingWarn() {
+/**
+ * Stream/source pair mismatch — the one action chip on the signal line.
+ * One click re-points the stream plugin at the source's expected stream.
+ */
+function PairMismatchFix() {
   const warn = createMemo(() => {
     const src = store.source;
     const expected = defaultStreamForSource(src);
@@ -492,254 +471,51 @@ function PairingWarn() {
       expected,
     };
   });
-  const provider = () => store.provider;
   return (
-    <>
-      <Show when={provider()}>
-        {(p) => (
-          <span
-            class="axis-status-capsule text-text-faint truncate max-w-[120px]"
-            title={`${p().venue} ${p().market} · ${p().authMode}`}
-            data-testid="axis-hud-provider"
-          >
-            <HudMetricIcon kind="plane" />
-            <span class="axis-status-capsule-val max-w-[7em]">
-              {p().venue}
-              {p().authMode === 'authenticated' ? '·key' : ''}
-            </span>
-          </span>
-        )}
-      </Show>
-      <Show when={warn()}>
-        {(w) => (
-          <button
-            type="button"
-            class="axis-status-capsule text-orange max-w-[160px]"
-            title={w().text}
-            data-testid="axis-hud-pair-fix"
-            onClick={() => setActivePlugin('stream', w().expected)}
-          >
-            <span class="axis-live-dot is-warn" aria-hidden="true" />
-            <span class="axis-status-capsule-code">pair</span>
-            <span class="axis-status-capsule-val">Fix</span>
-          </button>
-        )}
-      </Show>
-    </>
+    <Show when={warn()}>
+      {(w) => (
+        <button
+          type="button"
+          class="axis-status-capsule text-orange max-w-[160px]"
+          title={w().text}
+          data-testid="axis-hud-pair-fix"
+          onClick={() => setActivePlugin('stream', w().expected)}
+        >
+          <span class="axis-live-dot is-warn" aria-hidden="true" />
+          <span class="axis-status-capsule-code">pair</span>
+          <span class="axis-status-capsule-val">Fix</span>
+        </button>
+      )}
+    </Show>
   );
 }
 
-/** One chip for source × stream × engine × storage. Click opens the compose inspector. */
-function ComposeChip(props: { snap: () => HudSnapshot }) {
-  const [open, setOpen] = createSignal(false);
-  const [btn, setBtn] = createSignal<HTMLButtonElement | undefined>();
-
-  const close = () => setOpen(false);
-
-  const snap = () => props.snap();
-  const src = () => store.telemetry?.source;
-  const str = () => store.telemetry?.stream;
-  const sto = () => store.telemetry?.storage;
-  const warn = () => {
-    const expected = defaultStreamForSource(store.source);
-    const actual = store.live.streamId || store.activePlugins?.stream;
-    if (!actual || actual === expected) return '';
-    if (store.source === 'csv-upload') return '';
-    return `Stream ${actual} does not match ${expected}`;
-  };
-
-  const openData = () => {
-    close();
-    setDataSourcePanelOpen(true);
-  };
-  const openStudio = () => {
-    close();
-    window.dispatchEvent(new CustomEvent('axis-open-studio', { detail: { page: 'wire' } }));
-  };
-
-  return (
-    <>
-      <button
-        ref={setBtn}
-        type="button"
-        class={`axis-status-capsule ${open() ? 'is-active' : ''}`}
-        data-testid="axis-hud-compose"
-        title="Source, stream, engine, and storage. Open Data or Studio."
-        aria-expanded={(open()) ? 'true' : 'false'}
-        aria-haspopup="dialog"
-        onClick={() => setOpen((v) => !v)}
-      >
-        <HudMetricIcon kind="compose" />
-        <span class="axis-status-capsule-code is-word">Compose</span>
-        <span class="axis-status-capsule-val">{composeCaption(snap())}</span>
-      </button>
-      <Popover
-        open={open()}
-        anchor={btn()}
-        onClose={close}
-        width={280}
-        side="top"
-        role="dialog"
-        label="Compose"
-        testId="axis-compose-menu"
-        class="axis-hud-info w-[min(280px,calc(100vw-24px))] text-left"
-      >
-        <div class="text-[11px] font-medium text-text mb-1.5">Compose</div>
-        <div class="grid grid-cols-[5.5rem_1fr] gap-x-2 gap-y-0.5 text-[11px] font-mono">
-          <span class="text-text-faint">Engine</span>
-          <span class="truncate text-text-dim" title={snap().product}>
-            {composeCaption(snap())} · {snap().eng}
-          </span>
-          <span class="text-text-faint">Run</span>
-          <span class="truncate text-text-dim">{snap().mode}</span>
-          <span class="text-text-faint">Path</span>
-          <span class="text-text-dim">{snap().showPath ? snap().path : 'in tab'}</span>
-          <span class="text-text-faint">Source</span>
-          <span class="truncate text-text-dim" title={src()?.id}>
-            {src()?.name || src()?.id || '—'}
-          </span>
-          <span class="text-text-faint">Stream</span>
-          <span class="truncate text-text-dim" title={str()?.id}>
-            {str()?.name || str()?.id || '—'}
-          </span>
-          <span class="text-text-faint">Storage</span>
-          <span class="truncate text-text-dim" title={sto()?.id}>
-            {sto()?.name || sto()?.id || '—'}
-          </span>
-        </div>
-        <Show when={warn()}>
-          <p class="mt-1.5 text-[10px] text-orange">{warn()}</p>
-        </Show>
-        <Show when={snap().error}>
-          <p class="mt-1.5 text-[10px] text-red truncate">{snap().error}</p>
-        </Show>
-        <div class="mt-2 flex gap-1">
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost flex-1 text-[11px]"
-            data-testid="axis-compose-data"
-            onClick={openData}
-          >
-            Data
-          </button>
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost flex-1 text-[11px]"
-            data-testid="axis-compose-studio"
-            onClick={openStudio}
-          >
-            Studio
-          </button>
-        </div>
-      </Popover>
-    </>
-  );
-}
-
-/** Status-bar scanline chips + click inspector (never hover). */
+/** Status-bar signal line: always-on Live + Last, attention chips only. */
 export const ConnectionHud: Component = (): JSX.Element => {
   const snap = useHudSnapshot();
   const inspector = useHudInspector();
   const tel = () => store.telemetry;
-  /** Compact = Live/Last/Compose; otherwise the raw engine/path chips. */
-  const compact = () => !!tel()?.hud?.compact;
-  const diagnostics = () => tel()?.hud?.diagnostics === true;
-  /** Raw chips: diagnostics density, or compact turned off in Settings. */
-  const rawChips = () => diagnostics() || !compact();
-
-  const engState = () => {
-    const s = snap();
-    if (s.error) return 'err' as const;
-    if (s.loading) return 'load' as const;
-    if (s.engineState === 'open') return 'ok' as const;
-    if (s.engineState === 'connecting') return 'load' as const;
-    return 'idle' as const;
-  };
 
   return (
     <div
-      class={["axis-connection-hud flex items-center gap-1 flex-nowrap min-w-0 flex-shrink-0 overflow-hidden", { 'is-compact': !rawChips() }]}
+      class="axis-connection-hud flex items-center gap-1 flex-nowrap min-w-0 flex-shrink-0 overflow-hidden"
       data-testid="axis-connection-hud"
-      data-compact={compact() ? '1' : '0'}
-      data-mode={rawChips() ? 'chips' : 'compact'}
       role="status"
       aria-label="Connection status"
     >
       <LiveBadge inspector={inspector} snap={snap} />
       <TickPulse inspector={inspector} snap={snap} />
 
-      {/* Fine chips — Diagnostics density is Settings-gated (no Diagnostics button). */}
-      <Show
-        when={rawChips()}
-        fallback={
-          <>
-            <ComposeChip snap={snap} />
-            <Show when={showOnchainPlane(tel()?.onchain, true)}>
-              <Show when={tel()?.onchain}>
-                {(o) => (
-                  <PlaneChip label="Chain" plane={o()} id="onc" inspector={inspector} snap={snap} />
-                )}
-              </Show>
-            </Show>
-            <PairingWarn />
-          </>
-        }
-      >
-        <ChipShell
-          id="eng"
-          label="eng"
-          value={snap().eng}
-          state={engState()}
-          metric="plane"
-          inspector={inspector}
-          snap={snap}
-          testId="axis-hud-eng"
-        />
-        <ChipShell
-          id="run"
-          label="run"
-          value={snap().loading ? 'loading…' : snap().run}
-          state={snap().loading ? 'load' : engState()}
-          metric="plane"
-          inspector={inspector}
-          snap={snap}
-          testId="axis-hud-run"
-        />
-        <ChipShell
-          id="mode"
-          label="mode"
-          value={snap().mode}
-          state={engState()}
-          metric="plane"
-          extra={formatLatency(snap().latencyMs)}
-          inspector={inspector}
-          snap={snap}
-          testId="axis-engine-chip"
-        />
-        <Show when={snap().showPath}>
-          <ChipShell
-            id="path"
-            label="path"
-            value={snap().path}
-            state={snap().path === 'WS' ? 'ok' : 'idle'}
-            metric="plane"
-            inspector={inspector}
-            snap={snap}
-            testId="axis-hud-path"
-          />
+      {/* Attention chips — healthy planes render nothing. */}
+      <FeedChip inspector={inspector} snap={snap} />
+      <Show when={showOnchainPlane(tel()?.onchain)}>
+        <Show when={tel()?.onchain}>
+          {(o) => (
+            <PlaneChip label="Chain" plane={o()} id="onc" inspector={inspector} snap={snap} />
+          )}
         </Show>
-        <Show when={tel()?.source}>
-          {(p) => <PlaneChip label="src" plane={p()} id="src" inspector={inspector} snap={snap} />}
-        </Show>
-        <Show when={tel()?.stream}>
-          {(p) => <PlaneChip label="str" plane={p()} id="str" inspector={inspector} snap={snap} />}
-        </Show>
-        <Show when={tel()?.storage}>
-          {(p) => <PlaneChip label="sto" plane={p()} id="sto" inspector={inspector} snap={snap} />}
-        </Show>
-        <FeedChip inspector={inspector} snap={snap} />
-        <PairingWarn />
       </Show>
+      <PairMismatchFix />
     </div>
   );
 };

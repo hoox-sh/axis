@@ -1705,10 +1705,6 @@ button.sc-btn:focus-visible {
 button.axis-statusbar-count {
   cursor: pointer;
 }
-.axis-statusbar-count-sep {
-  opacity: 0.55;
-  user-select: none;
-}
 .axis-statusbar-expand {
   display: inline-flex;
   align-items: center;
@@ -1928,6 +1924,31 @@ button.axis-statusbar-count {
 }
 .axis-signal-path text {
   font-family: var(--font-mono);
+}
+/* Compose strip — engine facts cut from the scanline, deck-only. */
+.axis-tcompose {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  align-items: baseline;
+  gap: 2px 6px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--color-border-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.35;
+}
+.axis-tcompose-key {
+  color: var(--color-text-faint);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.axis-tcompose-val {
+  color: var(--color-text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .axis-spark {
   display: block;
@@ -2222,7 +2243,7 @@ button.axis-status-capsule {
   animation: axis-live-pulse 1.6s ease-out infinite;
 }
 
-/* CSS-only HUD metric glyphs (Live / Last / Compose / Diagnostics) */
+/* CSS-only HUD metric glyphs (Live / Last / plane) */
 .axis-hud-metric {
   position: relative;
   display: inline-block;
@@ -2231,13 +2252,11 @@ button.axis-status-capsule {
   height: 8px;
   box-sizing: border-box;
 }
-.axis-hud-metric--live,
-.axis-hud-metric--ready {
+.axis-hud-metric--live {
   border-radius: 50%;
   background: var(--color-text-faint);
 }
-.axis-live-btn.is-live .axis-hud-metric--live,
-.axis-hud-metric--ready {
+.axis-live-btn.is-live .axis-hud-metric--live {
   background: var(--color-accent-2);
   animation: axis-live-pulse 1.6s ease-out infinite;
 }
@@ -2271,36 +2290,6 @@ button.axis-status-capsule {
 .axis-hud-chip--last.is-fresh .axis-hud-metric--last {
   animation: axis-hud-metric-nudge 0.7s ease-out 1;
 }
-.axis-hud-metric--compose {
-  width: 9px;
-  height: 8px;
-  background:
-    linear-gradient(var(--color-text-faint), var(--color-text-faint)) 0 0 / 9px 2px no-repeat,
-    linear-gradient(var(--color-text-faint), var(--color-text-faint)) 0 3px / 7px 2px no-repeat,
-    linear-gradient(var(--color-text-faint), var(--color-text-faint)) 0 6px / 5px 2px no-repeat;
-}
-.axis-status-capsule.is-active .axis-hud-metric--compose {
-  background:
-    linear-gradient(var(--color-accent), var(--color-accent)) 0 0 / 9px 2px no-repeat,
-    linear-gradient(var(--color-accent), var(--color-accent)) 0 3px / 7px 2px no-repeat,
-    linear-gradient(var(--color-accent), var(--color-accent)) 0 6px / 5px 2px no-repeat;
-}
-.axis-hud-metric--diag {
-  width: 9px;
-  height: 8px;
-  background:
-    linear-gradient(var(--color-text-faint), var(--color-text-faint)) 0 4px / 2px 4px no-repeat,
-    linear-gradient(var(--color-text-faint), var(--color-text-faint)) 3.5px 1px / 2px 7px no-repeat,
-    linear-gradient(var(--color-text-faint), var(--color-text-faint)) 7px 2.5px / 2px 5.5px
-      no-repeat;
-}
-.axis-status-capsule.is-active .axis-hud-metric--diag {
-  background:
-    linear-gradient(var(--color-accent), var(--color-accent)) 0 4px / 2px 4px no-repeat,
-    linear-gradient(var(--color-accent), var(--color-accent)) 3.5px 1px / 2px 7px no-repeat,
-    linear-gradient(var(--color-accent), var(--color-accent)) 7px 2.5px / 2px 5.5px no-repeat;
-  animation: axis-hud-eq 1.4s ease-in-out infinite;
-}
 .axis-hud-metric--plane {
   border-radius: 50%;
   background: var(--color-text-faint);
@@ -2332,21 +2321,10 @@ button.axis-status-capsule {
     opacity: 1;
   }
 }
-@keyframes axis-hud-eq {
-  0%,
-  100% {
-    filter: brightness(1);
-  }
-  50% {
-    filter: brightness(1.25);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .axis-live-btn.is-live .axis-hud-metric--live,
   .axis-live-btn.is-reconnect .axis-hud-metric--live,
-  .axis-hud-metric--ready,
   .axis-hud-chip--last.is-fresh .axis-hud-metric--last,
-  .axis-status-capsule.is-active .axis-hud-metric--diag,
   .axis-status-capsule[data-hud-state='load'] .axis-hud-metric--plane {
     animation: none;
   }

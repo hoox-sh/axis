@@ -4,14 +4,15 @@
  */
 
 /**
- * Status-bar: HUD inspector opens on click, never on hover.
- * Scanline = Live/Last/Compose + bars/Dataset/Script/Pane; the chevron opens
- * the telemetry deck above it without replacing the scanline.
+ * Status-bar: the signal line. Live + Last + bars + Telemetry chevron are
+ * always on; attention chips (feed · on-chain · pair) stay hidden on a
+ * healthy session. The HUD inspector opens on click, never on hover, and
+ * the chevron opens the telemetry deck above the row without replacing it.
  */
 import { test, expect } from '@playwright/test';
 import { seedAxisStore, stubAppNetwork } from './charts';
 
-test.describe('status-bar scanline', () => {
+test.describe('status-bar signal line', () => {
   test.beforeEach(async ({ page }) => {
     await stubAppNetwork(page, {
       status: 'success',
@@ -21,20 +22,40 @@ test.describe('status-bar scanline', () => {
       meta: { script_name: 'statusbar', overlay: true, ms: 8 },
     });
     await seedAxisStore(page, {
-      telemetry: { hud: { compact: true, overlay: false, diagnostics: false } },
       panelChrome: { statusbar: { open: true } },
     });
+  });
+
+  test('always-on set: Live, Last, bars, Telemetry — attention chips hidden', async ({ page }) => {
+    await page.goto('/');
+    const bar = page.getByTestId('axis-statusbar');
+    await expect(bar).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('axis-connection-hud')).toBeVisible();
+
+    // Always-on set, nothing else on the left segment.
+    await expect(page.getByTestId('axis-hud-live')).toBeVisible();
+    await expect(page.getByTestId('axis-tick-indicator')).toBeVisible();
+    await expect(page.getByTestId('axis-statusbar-counts')).toBeVisible();
+    await expect(page.getByTestId('axis-statusbar-bars')).toBeVisible();
+    await expect(page.getByTestId('axis-statusbar-expand')).toBeVisible();
+
+    // Cut chips never render on a healthy session.
+    await expect(page.getByTestId('axis-hud-compose')).toHaveCount(0);
+    await expect(page.getByTestId('axis-hud-provider')).toHaveCount(0);
+    await expect(page.getByTestId('axis-hud-feed')).toHaveCount(0);
+    await expect(page.getByTestId('axis-hud-onc')).toHaveCount(0);
+    await expect(page.getByTestId('axis-hud-pair-fix')).toHaveCount(0);
+
+    // Cut right-hand counts are gone.
+    await expect(page.getByTestId('axis-statusbar-dataset')).toHaveCount(0);
+    await expect(page.getByTestId('axis-statusbar-scripts')).toHaveCount(0);
+    await expect(page.getByTestId('axis-statusbar-panes')).toHaveCount(0);
   });
 
   test('HUD inspector opens on click, not hover', async ({ page }) => {
     await page.goto('/');
     const bar = page.getByTestId('axis-statusbar');
     await expect(bar).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId('axis-connection-hud')).toBeVisible();
-    await expect(bar).toHaveAttribute('data-compact', '1');
-    await expect(page.getByTestId('axis-statusbar-counts')).toBeVisible();
-    await expect(page.getByTestId('axis-statusbar-bars')).toBeVisible();
-    await expect(page.getByTestId('axis-statusbar-dataset')).toBeVisible();
 
     const live = page.getByTestId('axis-hud-live');
     await expect(live).toBeVisible();
@@ -55,27 +76,13 @@ test.describe('status-bar scanline', () => {
     await expect(page.getByTestId('axis-hud-info')).toHaveCount(0);
   });
 
-  test('Compose inspector is click-open on compact chips', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.getByTestId('axis-statusbar')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId('axis-statusbar')).toHaveAttribute('data-compact', '1');
-    const compose = page.getByTestId('axis-hud-compose');
-    await expect(compose).toBeVisible();
-    await compose.hover();
-    await expect(page.getByTestId('axis-compose-menu')).toHaveCount(0);
-    await compose.click();
-    await expect(page.getByTestId('axis-compose-menu')).toBeVisible();
-    await expect(page.getByTestId('axis-compose-menu')).toHaveAttribute('role', 'dialog');
-    await page.keyboard.press('Escape');
-    await expect(page.getByTestId('axis-compose-menu')).toHaveCount(0);
-  });
-
-  test('telemetry deck expands above the scanline; counts stay put', async ({ page }) => {
+  test('telemetry deck expands above the signal line and absorbs the cut facts', async ({
+    page,
+  }) => {
     await page.goto('/');
     const bar = page.getByTestId('axis-statusbar');
     await expect(bar).toBeVisible({ timeout: 30_000 });
     await expect(bar).toHaveAttribute('data-expanded', '0');
-    await expect(page.getByTestId('axis-hud-compose')).toBeVisible();
     await expect(page.getByTestId('axis-statusbar-counts')).toBeVisible();
     await expect(page.getByTestId('axis-statusbar-bars')).toBeVisible();
     await expect(page.getByTestId('axis-telemetry-deck')).toHaveCount(0);
@@ -96,9 +103,14 @@ test.describe('status-bar scanline', () => {
     await expect(page.getByTestId('axis-telemetry-depth')).toBeVisible();
     await expect(page.getByTestId('axis-telemetry-run')).toBeVisible();
 
-    // The deck opens above the row — it never replaces the scanline.
+    // Cut facts live here now: engine compose strip + Data/Studio shortcuts.
+    await expect(page.getByTestId('axis-telemetry-compose')).toBeVisible();
+    await expect(page.getByTestId('axis-telemetry-data')).toBeVisible();
+    await expect(page.getByTestId('axis-telemetry-studio')).toBeVisible();
+
+    // The deck opens above the row — it never replaces the signal line.
     await expect(page.getByTestId('axis-statusbar-counts')).toBeVisible();
-    await expect(page.getByTestId('axis-hud-compose')).toBeVisible();
+    await expect(page.getByTestId('axis-hud-live')).toBeVisible();
 
     await page.getByTestId('axis-telemetry-close').click();
     await expect(page.getByTestId('axis-telemetry-deck')).toHaveCount(0);

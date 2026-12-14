@@ -134,7 +134,6 @@ export function buildSettingsSnapshot(): Record<string, unknown> {
       : null,
     telemetry: store.telemetry
       ? {
-          hudCompact: !!store.telemetry.hud?.compact,
           deckOpen: !!store.statusPanel?.open,
           shareOnError: !!store.telemetry.shareOnError,
         }

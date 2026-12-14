@@ -10,6 +10,7 @@ import { describe, expect, it } from 'bun:test';
 import type { FeedSubscription, PlaneTelemetry, TelemetryState } from '../src/store/types';
 import type { RunResult } from '../src/indicators/runner';
 import type { StrategyStats } from '../src/results/strategy';
+import { deriveHud } from '../src/ui/hud-model';
 import {
   buildStatusMetrics,
   clipLabel,
@@ -42,7 +43,6 @@ function telemetry(overrides: Partial<TelemetryState> = {}): TelemetryState {
     storage: plane('local', 'open', 'local'),
     runLatencySamples: [10, 20, 30],
     lastTick: { time: 0, price: 1, dir: 'up', at: NOW - 2000 },
-    hud: { compact: true, overlay: false, diagnostics: false },
     shareOnError: false,
     ...overrides,
   };
@@ -232,6 +232,47 @@ describe('buildStatusMetrics', () => {
   });
 });
 
+describe('compose facts — engine detail cut from the scanline', () => {
+  const HUD = deriveHud({
+    engineId: 'server',
+    endpoint: 'http://127.0.0.1:5002',
+    modeRaw: 'compile',
+    preferWs: true,
+    engineTransport: 'ws',
+  });
+
+  it('carries product, runtime, topology, execution, hop and storage', () => {
+    const m = buildStatusMetrics(input({ hud: HUD }));
+    expect(m.compose).toEqual({
+      product: 'pyne Pro API (CPython)',
+      run: 'server',
+      topology: 'local',
+      mode: 'compile',
+      hop: 'WS',
+      storage: 'local · open',
+    });
+  });
+
+  it('is null without a hud snapshot', () => {
+    expect(buildStatusMetrics(input()).compose).toBeNull();
+  });
+
+  it('names in-tab runs honestly instead of a network hop', () => {
+    const m = buildStatusMetrics(
+      input({ hud: deriveHud({ engineId: 'pyodide', endpoint: '', modeRaw: 'interpret' }) }),
+    );
+    expect(m.compose?.run).toBe('browser');
+    expect(m.compose?.hop).toBe('in tab');
+  });
+
+  it('enters the copy snapshot as one engine line', () => {
+    const text = formatStatusSnapshot(buildStatusMetrics(input({ hud: HUD })));
+    expect(text).toContain(
+      'engine    pyne Pro API (CPython) · server · local · compile · WS · storage local · open',
+    );
+  });
+});
+
 describe('formatting', () => {
   it('clips SVG labels instead of renaming the source', () => {
     expect(clipLabel('server')).toBe('server');
@@ -261,11 +302,12 @@ describe('formatting', () => {
     expect(text).toContain('feed      live · venue · 500/500 · now');
   });
 
-  it('omits optional blocks when a session has no run, strategy or feed', () => {
+  it('omits optional blocks when a session has no run, strategy, feed or hud', () => {
     const text = formatStatusSnapshot(
       buildStatusMetrics(input({ lastRun: null, strategy: null, feed: null })),
     );
     expect(text).not.toContain('strategy');
     expect(text).not.toContain('feed');
+    expect(text).not.toContain('storage');
   });
 });

@@ -29,6 +29,12 @@
  * | Data depth | How much history is loaded, how fresh is the tip? | bar plane + dataset mirror |
  * | Last run | What ran, how big, what did a strategy make? | `store.lastRun` + strategy report |
  *
+ * The deck is also the detail home for facts that no longer fit the
+ * signal line: the signal-path card carries the engine compose strip
+ * (product · runtime · execution · storage) and the header carries the
+ * provider identity (venue · market · key) plus the Data and Studio
+ * shortcuts.
+ *
  * Nothing here is synthetic: when a source has no samples the card says so
  * instead of drawing a fake trend. The deck only mounts while open, so the
  * 500ms paint-latency poll never runs in the background.
@@ -37,7 +43,7 @@
  */
 
 import { type Component, Show, createMemo, createSignal, untrack, onSettled } from 'solid-js';
-import { STATUS_DECK_HEIGHT_DEFAULT, store } from '../../store';
+import { STATUS_DECK_HEIGHT_DEFAULT, setDataSourcePanelOpen, store } from '../../store';
 import type { RunResult } from '../../indicators/runner';
 import {
   buildCumulativeEquity,
@@ -55,6 +61,8 @@ import { Icons } from '../icons';
 import { useNow } from '../clock';
 import { formatBarCount } from '../bar-count';
 import { formatLatency } from '../telemetry';
+import { useHudSnapshot } from '../hud-snapshot';
+import { openStudioPage } from '../studio/open-studio';
 import { Sparkline } from './Sparkline';
 import { SignalPath } from './SignalPath';
 import {
@@ -81,6 +89,7 @@ export interface TelemetryDeckProps {
 /** Four-card telemetry surface that expands above the status scanline. */
 export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element => {
   const now = useNow();
+  const hud = useHudSnapshot();
   const datasetBars = useDatasetBarCount();
   const [copied, setCopied] = createSignal(false);
   const [paint, setPaint] = createSignal({
@@ -158,6 +167,7 @@ export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element
         stream: store.live?.streamId || store.activePlugins?.stream || '',
       },
       telemetry: store.telemetry,
+      hud: hud(),
       runLatencySamples: store.telemetry?.runLatencySamples ?? [],
       lastRunMs: store.lastRunMs,
       paint: paint().stats,
@@ -222,9 +232,19 @@ export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element
     >
       <header class="axis-telemetry-head">
         <span class="axis-telemetry-eyebrow">Telemetry</span>
-        <span class="axis-telemetry-ident">
+        {/* Provider identity cut from the scanline row: venue · market · key. */}
+        <span
+          class="axis-telemetry-ident"
+          title={`${metrics().identity.venue || metrics().identity.exchange || '—'} ${
+            metrics().identity.market || 'spot'
+          } · ${metrics().identity.authMode || 'public'}`}
+        >
           {metrics().identity.symbol || '—'} · {metrics().identity.interval || '—'} ·{' '}
-          {metrics().identity.exchange || '—'}
+          {metrics().identity.venue || metrics().identity.exchange || '—'}
+          <Show when={metrics().identity.market && metrics().identity.market !== 'spot'}>
+            · {metrics().identity.market}
+          </Show>
+          <Show when={metrics().identity.authMode === 'authenticated'}> · key</Show>
         </span>
         <span class="axis-telemetry-live" data-state={metrics().health}>
           <i aria-hidden="true" />
@@ -249,6 +269,30 @@ export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element
             <Icons.check size={11} /> Copied
           </span>
         </Show>
+        <button
+          type="button"
+          class="sc-btn sc-btn-ghost axis-telemetry-head-btn"
+          title="Open the Data Source Manager"
+          data-testid="axis-telemetry-data"
+          onClick={() => {
+            props.onClose();
+            setDataSourcePanelOpen(true);
+          }}
+        >
+          Data
+        </button>
+        <button
+          type="button"
+          class="sc-btn sc-btn-ghost axis-telemetry-head-btn"
+          title="Open Studio — Wire"
+          data-testid="axis-telemetry-studio"
+          onClick={() => {
+            props.onClose();
+            openStudioPage('wire');
+          }}
+        >
+          Studio
+        </button>
         <button
           type="button"
           class="sc-btn sc-btn-ghost axis-telemetry-head-btn"
@@ -281,6 +325,26 @@ export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element
               </span>
             </header>
             <SignalPath nodes={metrics().path.nodes} hops={metrics().path.hops} />
+            <Show when={metrics().compose}>
+              {(c) => (
+                <div class="axis-tcompose" data-testid="axis-telemetry-compose">
+                  <span class="axis-tcompose-key">Engine</span>
+                  <span class="axis-tcompose-val" title={`${c().product} — ${hud().endpoint}`}>
+                    {c().product}
+                  </span>
+                  <span class="axis-tcompose-key">Runtime</span>
+                  <span class="axis-tcompose-val">
+                    {c().run} · {c().topology}
+                  </span>
+                  <span class="axis-tcompose-key">Execution</span>
+                  <span class="axis-tcompose-val">
+                    {c().mode} · {c().hop}
+                  </span>
+                  <span class="axis-tcompose-key">Storage</span>
+                  <span class="axis-tcompose-val">{c().storage}</span>
+                </div>
+              )}
+            </Show>
           </article>
 
           {/* 2 — Latency */}
@@ -412,7 +476,7 @@ export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element
               <span class="axis-tcard-eyebrow">Last run</span>
               <Show when={metrics().lastRun}>
                 {(r) => (
-                  <span class={["axis-tcard-note", { 'text-red': r().status === 'error' }]}>
+                  <span class={['axis-tcard-note', { 'text-red': r().status === 'error' }]}>
                     {r().status}
                   </span>
                 )}
@@ -465,10 +529,13 @@ export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element
                             height={30}
                           />
                           <span
-                            class={["axis-trun-pnl", {
-                              'text-accent-2': s().stats.totalPnl >= 0,
-                              'text-red': s().stats.totalPnl < 0,
-                            }]}
+                            class={[
+                              'axis-trun-pnl',
+                              {
+                                'text-accent-2': s().stats.totalPnl >= 0,
+                                'text-red': s().stats.totalPnl < 0,
+                              },
+                            ]}
                           >
                             {formatMoney(s().stats.totalPnl)}
                           </span>

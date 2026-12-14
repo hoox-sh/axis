@@ -46,9 +46,15 @@ describe('label preferences', () => {
     // This is what makes Settings → Chart labels apply live. Losing it would
     // re-introduce the "Save looks like a no-op" symptom.
     const src = read('src/chart/ChartScaleControls.tsx');
-    expect(src).toMatch(/createTrackedEffect\(\(\) => \{\s*const want = store\.priceScaleLabelsVisible/);
-    expect(src).toMatch(/createTrackedEffect\(\(\) => \{\s*const want = store\.lastValueLabelsVisible/);
-    expect(src).toMatch(/createTrackedEffect\(\(\) => \{\s*const want = store\.lastValueNamesVisible/);
+    expect(src).toMatch(
+      /createTrackedEffect\(\(\) => \{\s*const want = store\.priceScaleLabelsVisible/,
+    );
+    expect(src).toMatch(
+      /createTrackedEffect\(\(\) => \{\s*const want = store\.lastValueLabelsVisible/,
+    );
+    expect(src).toMatch(
+      /createTrackedEffect\(\(\) => \{\s*const want = store\.lastValueNamesVisible/,
+    );
   });
 });
 
@@ -65,17 +71,16 @@ describe('fill-display preferences repaint existing markers', () => {
 });
 
 describe('General is a Save/Cancel tab', () => {
-  it('does not persist status-bar toggles on change', () => {
+  it('has no status-bar density toggles to persist', () => {
     const src = read('src/ui/settings/SettingsPage.tsx');
-    const hudToggles = src.slice(src.indexOf('title="Status HUD"'));
-    expect(hudToggles).not.toContain("setStore('telemetry', 'hud', 'compact', v)");
-    expect(hudToggles).not.toContain("setStore('telemetry', 'hud', 'diagnostics', v)");
+    expect(src).not.toContain('hudCompact');
+    expect(src).not.toContain('hudDiagnostics');
+    expect(src).not.toContain("setStore('telemetry', 'hud'");
   });
 
-  it('still persists them on Save', () => {
+  it('still persists telemetry prefs on Save', () => {
     const src = read('src/ui/settings/SettingsPage.tsx');
-    expect(src).toContain("setStore('telemetry', 'hud', 'compact', hudCompact())");
-    expect(src).toContain("setStore('telemetry', 'hud', 'diagnostics', hudDiagnostics())");
+    expect(src).toContain("setStore('telemetry', 'shareOnError', shareOnError())");
   });
 });
 
@@ -174,6 +179,6 @@ describe('cross-references point at a tab that exists', () => {
 
   it('opens the tab the event asks for', () => {
     const app = read('src/app.tsx');
-    expect(app).toContain('isSettingsTabId(tab) ? tab : \'general\'');
+    expect(app).toContain("isSettingsTabId(tab) ? tab : 'general'");
   });
 });

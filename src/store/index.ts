@@ -27,8 +27,9 @@
  *    selection, open modals, presentation modes).
  * 3. `persist()` debounces a write that **omits** bars, lastRun, logs,
  *    crosshair, scriptSettings, selectedDrawingId, presentation, and full
- *    telemetry (only `telemetry.hud` is kept). QuotaExceededError degrades to
- *    slim write / in-memory only. Pending debounce flushes on beforeunload/pagehide.
+ *    telemetry (only `telemetry.shareOnError` is kept). QuotaExceededError
+ *    degrades to slim write / in-memory only. Pending debounce flushes on
+ *    beforeunload/pagehide.
  *
  * ## Data flow
  * - Chart / loaders call `loadBars` / `appendBar` / `setStatus` / telemetry helpers.
@@ -893,7 +894,6 @@ export const DEFAULTS: AppState = {
     // onchain?: optional 5th plane — created by health probe; never in DEFAULTS/hydrate
     runLatencySamples: [],
     lastTick: null,
-    hud: { compact: true, overlay: false, diagnostics: false },
     // Privacy: never prompt to share error data unless the user opts in
     shareOnError: false,
   },
@@ -1293,17 +1293,6 @@ export function parsePersistedState(raw: string): Partial<AppState> | null {
         ),
         runLatencySamples: [],
         lastTick: null,
-        hud: {
-          compact: true,
-          overlay: false,
-          diagnostics: false,
-          ...(bag.telemetry &&
-          typeof bag.telemetry === 'object' &&
-          (bag.telemetry as TelemetryState).hud &&
-          typeof (bag.telemetry as TelemetryState).hud === 'object'
-            ? (bag.telemetry as TelemetryState).hud
-            : {}),
-        },
         // Opt-in error share prompt — default false unless explicitly true
         shareOnError: !!(
           bag.telemetry &&
@@ -2016,7 +2005,6 @@ function seedStoreState(overlay: Partial<AppState> | null | undefined): AppState
       storage: idlePlane('local', 'Local', 'local'),
       runLatencySamples: [],
       lastTick: null,
-      hud: { compact: true, overlay: false, diagnostics: false },
       shareOnError: false,
     },
     errorShareOffer: null,
@@ -2196,7 +2184,6 @@ function buildPersistPayload(opts?: { slim?: boolean }): Record<string, unknown>
       normalizeMain: !!compare?.normalizeMain,
     },
     telemetry: {
-      hud: telemetry?.hud || DEFAULTS.telemetry.hud,
       shareOnError: telemetry?.shareOnError === true,
     },
     notifications: snapshot(s.notifications) ?? hydrateNotifications(undefined),
@@ -2246,7 +2233,7 @@ function trySetItem(key: string, value: string): { ok: true } | { ok: false; err
  * Debounced (~200ms) write of durable state to `STORAGE_KEY`.
  * Omits bars, lastRun, logs, chartDataGen, crosshair, scriptSettings,
  * selectedDrawingId, compare bars/loading, and full telemetry
- * (keeps only `telemetry.hud` + durable compare prefs).
+ * (keeps only `telemetry.shareOnError` + durable compare prefs).
  *
  * Uses {@link unwrap} so nested Solid store proxies serialize fully
  * (plain destructure can drop nested updates under some paths).
@@ -4987,10 +4974,6 @@ export function resetUiLayout(): void {
   applyUiScale(1);
   // Leave browser fullscreen alone (user OS gesture); clear chart-only chrome hide
   setStore('presentation', 'chartOnly', false);
-
-  setStore('telemetry', 'hud', 'compact', true);
-  setStore('telemetry', 'hud', 'overlay', false);
-  setStore('telemetry', 'hud', 'diagnostics', false);
 
   setStore('drawingTool', 'cursor');
   setStore('selectedDrawingId', null);

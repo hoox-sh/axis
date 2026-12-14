@@ -20,13 +20,14 @@
 /**
  * Connection HUD pure model — map engine plugin + endpoint → chip axes.
  *
- * Chip axes (no redundancy):
- * - ENG  local | remote     — topology (where calc lives)
- * - RUN  browser | server | worker — runtime class (what implements calc)
- * - MODE interpret | compile | auto
- * - PATH WS | REST | —       — hop for remote/server/worker runs only
+ * The scanline is a **signal line**: Live and Last are always on, and every
+ * other chip appears only while it needs attention (a degraded or stuck
+ * feed, an on-chain error, a stream/source pair mismatch). The compose
+ * axes below (topology, runtime class, exec mode, network hop) are deck
+ * detail — they render in the telemetry deck's signal-path card, not in
+ * the row.
  *
- * Product names (pyne, pyodide, pyne-worker) live in the click inspector, not chip text.
+ * Product names (pyne, pyodide, pyne-worker) live in the deck, not chip text.
  * UI: `ConnectionHud.tsx`. No Solid dependency.
  */
 
@@ -43,8 +44,7 @@ export type ExecMode = 'interpret' | 'compile' | 'auto';
 export type PathClass = 'WS' | 'REST' | '—';
 
 /** Stable ids for the status-bar HUD chips; also the key for the click inspector. */
-export type HudChipId =
-  'live' | 'tick' | 'eng' | 'run' | 'mode' | 'path' | 'src' | 'str' | 'sto' | 'feed' | 'onc';
+export type HudChipId = 'live' | 'tick' | 'feed' | 'onc';
 
 /** Everything the HUD renders: chip axes, plugin identity, connection state, and detail copy. */
 export interface HudSnapshot {
@@ -339,13 +339,6 @@ export function liveIndicatorTitle(opts: LiveArmInput & { startHint?: string }):
   return 'Offline — click to stop';
 }
 
-/** Short human name for the Compose chip (engine class, not an acronym). */
-export function composeCaption(snap: Pick<HudSnapshot, 'run'>): string {
-  if (snap.run === 'browser') return 'Pyodide';
-  if (snap.run === 'worker') return 'Worker';
-  return 'Server';
-}
-
 /**
  * Visual state for the HUD Live chip.
  * `live` when the venue stream ledger is open. A degraded script feed or a
@@ -449,6 +442,12 @@ export interface FeedChipView {
   value: string;
   tone: 'live' | 'load' | 'degraded' | 'err' | 'idle';
   title: string;
+  /**
+   * How long an in-flight feed (connecting / loading / calculating) has
+   * been running, in ms — `null` for settled states. The signal line
+   * shows the chip only once this crosses the stuck threshold.
+   */
+  stuckMs: number | null;
 }
 
 /**
@@ -488,6 +487,7 @@ export function feedChipView(opts: {
       title: strong
         ? 'Engine feed live — closes confirmed by an independent tier'
         : `Engine feed live — closes only confirmed by the ${verifiedTierLabel(opts.verified)}`,
+      stuckMs: null,
     };
   }
   if (status === 'degraded' || status === 'error') {
@@ -495,6 +495,7 @@ export function feedChipView(opts: {
       value: label,
       tone: status === 'error' ? 'err' : 'degraded',
       title: `Engine feed ${status}${opts.message ? ` — ${opts.message}` : ''} (${ageS}s ago)`,
+      stuckMs: null,
     };
   }
   if (status === 'connecting' || status === 'calculating' || status === 'datafeed-loading') {
@@ -503,9 +504,27 @@ export function feedChipView(opts: {
       value: `${label}${stuck}`,
       tone: 'load',
       title: `Engine feed ${label}${stuck ? ` — stuck for ${ageS}s` : ''} (chart falls back to venue + REST)`,
+      stuckMs: ageS * 1000,
     };
   }
-  return { value: label, tone: 'idle', title: `Engine feed ${label}` };
+  return { value: label, tone: 'idle', title: `Engine feed ${label}`, stuckMs: null };
+}
+
+/**
+ * An in-flight feed only earns the row once it has been stuck this long.
+ * Below it the load is ordinary progress — the Live badge and the deck
+ * already say the session is connecting.
+ */
+export const FEED_STUCK_MS = 5_000;
+
+/**
+ * Does this feed need a chip on the signal line? A healthy feed (live and
+ * independently verified) renders nothing; a degraded, unverified or failed
+ * one always does, and an in-flight one does once it has been stuck.
+ */
+export function feedChipNeedsAttention(view: FeedChipView): boolean {
+  if (view.tone === 'degraded' || view.tone === 'err') return true;
+  return view.tone === 'load' && (view.stuckMs ?? 0) >= FEED_STUCK_MS;
 }
 
 /**
@@ -566,53 +585,9 @@ export function reduceHudInspector(
   return current === event.id ? null : event.id;
 }
 
-/** Inspector title/body copy for a chip given the current snapshot. */
-export function hudChipHelp(id: HudChipId, snap: HudSnapshot): { title: string; body: string } {
+/** Inspector title/body copy for a chip. */
+export function hudChipHelp(id: HudChipId): { title: string; body: string } {
   switch (id) {
-    case 'eng':
-      return {
-        title: 'ENG — topology',
-        body:
-          `Where calculation lives: **${snap.eng}**.\n` +
-          `• local — same machine as the browser (loopback API or in-tab)\n` +
-          `• remote — process elsewhere (VPS, cloud, edge)\n` +
-          `Selected plugin: \`${snap.enginePluginId}\` · ${snap.product}`,
-      };
-    case 'run':
-      return {
-        title: 'RUN — runtime class',
-        body:
-          `What implements Pine: **${snap.run}**.\n` +
-          `• browser — Pyodide in the tab (no Numba)\n` +
-          `• server — long-lived pyne Pro API (CPython ± Numba)\n` +
-          `• worker — edge pyne-worker / CF isolate\n` +
-          `Product: ${snap.product}\n` +
-          `Endpoint: ${snap.endpoint}`,
-      };
-    case 'mode':
-      return {
-        title: 'MODE — execution path',
-        body:
-          `How the runtime executes: **${snap.mode}**.\n` +
-          `• interpret — full AST evaluator\n` +
-          `• compile — Numba/object compile path (Numba needs server CPython)\n` +
-          `• auto — try compile, fall back to interpret\n` +
-          (snap.loading
-            ? `\nPyodide is still loading (~20–30s first open).`
-            : snap.latencyMs != null
-              ? `\nLast run: ${Math.round(snap.latencyMs)}ms`
-              : ''),
-      };
-    case 'path':
-      return {
-        title: 'PATH — network hop',
-        body:
-          `How the last/preferred run talks to the API: **${snap.path}**.\n` +
-          `• WS — WebSocket /ws/run (preferred when enabled)\n` +
-          `• REST — POST /run (fallback)\n` +
-          `Prefer WebSocket: ${snap.preferWs ? 'on' : 'off'}\n` +
-          `Not shown for browser (in-tab) runs.`,
-      };
     case 'tick':
       return {
         title: 'tick — market pulse',
@@ -622,23 +597,6 @@ export function hudChipHelp(id: HudChipId, snap: HudSnapshot): { title: string; 
       return {
         title: 'LIVE — stream arm',
         body: 'Whether the live market stream is actually open. Live only while the venue socket (and the engine wire, when that route is on) is open. Degraded / REST / Offline match the script-card stream arm — never Live over a closed wire. The word stays Live while reconnecting; the dot turns amber and the tooltip shows attempt and backoff.',
-      };
-    case 'src':
-      return {
-        title: 'SRC — history source',
-        body: 'Plugin that loads historical OHLCV (REST or CSV).',
-      };
-    case 'str':
-      return {
-        title: 'STR — live stream',
-        body: 'Plugin for live bar updates (WebSocket/poll).',
-      };
-    case 'sto':
-      return {
-        title: 'STO — library storage',
-        body:
-          'Where Pine scripts / library docs are stored (local · cloud · git).\n' +
-          'Future: split into DATA (bars/cache) vs LIB (scripts).',
       };
     case 'onc':
       return {
