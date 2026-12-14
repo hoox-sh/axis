@@ -7,7 +7,7 @@ tags: [code, status, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:08:12Z
+  at: 2026-12-14T21:57:03Z
 sources:
   - id: tree
     resource: "src/ui/status"
@@ -21,7 +21,7 @@ okf_lock: generated
 * `SignalPath.tsx` — SignalPath, SignalPathProps
 * `Sparkline.tsx` — Sparkline, SparklineProps
 * `TelemetryDeck.tsx` — TelemetryDeck, TelemetryDeckProps
-* `status-metrics.ts` — DepthMetrics, FRAME_BUDGET_MS, FeedMetrics, LastRunMetrics, LatencyWindow, SignalHop, SignalNode, SignalState, StatusIdentity, StatusMetrics, StatusMetricsInput, StrategySummary
+* `status-metrics.ts` — ComposeFacts, DepthMetrics, FRAME_BUDGET_MS, FeedMetrics, LastRunMetrics, LatencyWindow, SignalHop, SignalNode, SignalState, StatusIdentity, StatusMetrics, StatusMetricsInput
 * `use-dataset-bars.ts` — useDatasetBarCount
 
 # Packages
@@ -38,6 +38,7 @@ okf_lock: generated
 * [src/store](/code/src/store.md)
 * [src/stores](/code/src/stores.md)
 * [src/ui](/code/src/ui.md)
+* [src/ui/studio](/code/src/ui/studio.md)
 
 # Used by
 

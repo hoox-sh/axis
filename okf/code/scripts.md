@@ -7,7 +7,7 @@ tags: [code, scripts]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-09T05:32:13Z
+  at: 2026-12-14T21:57:03Z
 sources:
   - id: tree
     resource: "scripts"
@@ -24,7 +24,7 @@ okf_lock: generated
 * `check-coverage.mjs`
 * `check-versions.mjs` — $
 * `generate-axb1-vectors.ts`
-* `generate-changelog.py` — classify, extract_preamble, extract_version_section, format_github_release_notes, git, load_commits, main, normalize_version, render_type_groups
+* `generate-changelog.py` — classify, escape_subject, extract_preamble, extract_version_section, format_github_release_notes, git, load_commits, main, normalize_version, render_type_groups
 * `git-stamp.mjs` — ROOT, readGitStamp, versionJsonBody
 * `perf-audit.mjs`
 * `record-hp-fixtures.py` — main, run

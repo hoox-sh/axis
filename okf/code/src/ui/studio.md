@@ -7,7 +7,7 @@ tags: [code, studio, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:08:12Z
+  at: 2026-12-14T21:57:03Z
 sources:
   - id: tree
     resource: "src/ui/studio"
@@ -78,6 +78,7 @@ okf_lock: generated
 * [src/ui/runtime](/code/src/ui/runtime.md)
 * [src/ui/settings](/code/src/ui/settings.md)
 * [src/ui/shortcuts](/code/src/ui/shortcuts.md)
+* [src/ui/status](/code/src/ui/status.md)
 * [src/ui/theme-panel](/code/src/ui/theme-panel.md)
 * [src/ui/wire](/code/src/ui/wire.md)
 * [src/ui/workers](/code/src/ui/workers.md)

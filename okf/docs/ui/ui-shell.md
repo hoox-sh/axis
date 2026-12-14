@@ -7,7 +7,7 @@ tags: [doc, docs, ui, ui-shell]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-04T16:54:04Z
+  at: 2026-12-14T21:57:03Z
 sources:
   - id: tree
     resource: "docs/ui/ui-shell.mdx"
@@ -38,7 +38,7 @@ Repo path `docs/ui/ui-shell.mdx`.
 * Extras (price card · ticker · time/price panels)
 * Panel motion
 * Status bar
-  * Scanline (always visible)
+  * Signal line (always visible)
   * Telemetry deck
   * Live settings (Settings dialog)
 * Logs

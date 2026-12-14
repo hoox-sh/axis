@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "src/stories"
-description: "Empty store state — scanline capsules render dashes/offline until a session seeds symbols, engine status, and connection health."
+description: "Empty store state — the signal line renders Offline + a dash until a session seeds symbols, engine status, and connection health."
 resource: "src/stories"
 tags: [code, stories]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:08:12Z
+  at: 2026-12-14T21:57:03Z
 sources:
   - id: tree
     resource: "src/stories"

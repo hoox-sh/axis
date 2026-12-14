@@ -7,7 +7,7 @@ tags: [code, data]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:08:12Z
+  at: 2026-12-14T21:57:03Z
 sources:
   - id: tree
     resource: "src/data"
@@ -44,7 +44,9 @@ okf_lock: generated
 * `symbol-catalog.ts` — FALLBACK_MAJORS, SymbolCatalogResult, SymbolEntry, SymbolVenue, compactPair, filterSymbols, listQuotes, loadSymbolCatalog, resolveSymbolVenue, venueLabel
 * `symbol-exchange.ts` — exchangeForSource, normalizeLoadSymbol
 * `symbol-normalize.ts` — normalizeLoadSymbol
-* `venue-picker.ts` — NATIVE_VENUE_SOURCES, OTHER_VENUE_SOURCES, PINNED_CCXT, VenueGroup, VenueOption, applyVenueToken, exchangeIdFromToken, isCcxtVenueToken, listVenueOptions, parseVenueToken, prettyCcxtLabel, venueTokenFromState
+* `venue-checker.ts` — RunVenueCheckOpts, VENUE_CHECK_BUDGET_MS, VENUE_CHECK_CONCURRENCY, VENUE_CHECK_TIMEOUT_MS, VENUE_PROBE_INTERVAL, VENUE_PROBE_LIMIT, VENUE_PROBE_SYMBOL, VenueCheckResult, VenueCheckStatus, VenueCheckTarget, enumerateCheckTargets, listCheckTargets
+* `venue-picker.ts` — NATIVE_VENUE_SOURCES, OTHER_VENUE_SOURCES, PINNED_CCXT, VenueGroup, VenueListFilter, VenueOption, applyVenueToken, exchangeIdFromToken, filterVenueOptions, isCcxtVenueToken, listVenueOptions, parseVenueToken
+* `venue-state.ts` — DEFAULT_VENUE_CHECK_SCOPE, VENUE_MANAGER_FIRST_RUN_KEY, VENUE_MANAGER_STATE_KEY, VenueCheckScope, VenueManagerState, VenueOutcome, VenueOutcomeStatus, _resetVenueStateForTests, applyVenueOutcomes, consumeVenueManagerFirstRun, isVenueDisabled, isVenueManagerSeen
 * `watchlist-daily.ts` — KlineTuple, _resetDailyCloseCacheForTests, dailyCloseDayKey, dailyCloseSourceKey, fetchDailyCloses, previousDailyCloseFromKlines, sourceSupportsDailyClose
 * `watchlist-live.ts` — QuoteMuxHandle, QuoteMuxStatus, QuoteUpdate, StartWatchlistQuotesOpts, parseBinanceTickerMessage, startWatchlistQuotes
 * `watchlist-tickers.ts` — WATCHLIST_INTERVALS, WATCHLIST_REFRESH_OPTIONS, WatchTicker, coinbaseProduct, fetchWatchlistTickers, okxInst, resolveQuoteSourceId, sourceSupportsRestPoll, toUsdt
