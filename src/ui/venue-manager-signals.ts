@@ -99,8 +99,15 @@ export function writeVenueCheckScopeAndNotify(scope: VenueCheckScope): void {
 /**
  * First-run auto-open: true exactly once per profile. The flag is marked
  * at decision time so a crash after this point cannot loop the modal.
+ *
+ * E2E builds (`VITE_E2E=1`, set by the Playwright webServer) never
+ * auto-open: every fresh browser profile is a "first visit", so the modal
+ * would ambush the first pointer event of every test. The first-run flag
+ * is left untouched — real users keep the one-time open. Same guard
+ * pattern as the extras/PriceTicker Playwright-only quote injection.
  */
 export function maybeAutoOpenVenueManager(): boolean {
+  if (import.meta.env?.VITE_E2E === '1') return false;
   if (consumeVenueManagerFirstRun()) {
     setVmOpen(true);
     return true;

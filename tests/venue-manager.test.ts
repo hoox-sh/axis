@@ -80,6 +80,27 @@ describe('first-run auto-open (once, ever)', () => {
     expect(isVenueManagerOpen()).toBe(false);
   });
 
+  it('never auto-opens in the e2e build and leaves the first-run flag untouched', () => {
+    const env = import.meta.env as unknown as Record<string, string | undefined>;
+    const prev = env.VITE_E2E;
+    env.VITE_E2E = '1';
+    try {
+      expect(maybeAutoOpenVenueManager()).toBe(false);
+      expect(isVenueManagerOpen()).toBe(false);
+      // Suppressed means suppressed: the flag is NOT consumed by the
+      // e2e attempt, so nothing downstream misreads a "seen" profile.
+      expect(isVenueManagerSeen()).toBe(false);
+    } finally {
+      if (prev === undefined) delete env.VITE_E2E;
+      else env.VITE_E2E = prev;
+    }
+    // Same profile, e2e flag off: the real-user path still opens exactly once.
+    expect(maybeAutoOpenVenueManager()).toBe(true);
+    expect(isVenueManagerOpen()).toBe(true);
+    expect(isVenueManagerSeen()).toBe(true);
+    expect(maybeAutoOpenVenueManager()).toBe(false);
+  });
+
   it('is independent from the first-run run-hint flag (both directions)', () => {
     // Dismissing the empty-chart Run hint does not satisfy the venue flag.
     dismissFirstRunHint();
