@@ -9,7 +9,7 @@ humans **must keep it updated** on every release (see `AGENTS.md` § Changelog &
 Format roughly follows [Keep a Changelog](https://keepachangelog.com/) with
 commit SHAs for traceability.
 
-_Generated/updated: 2026-12-04 · 1127 commits · describe-tag: `v2.32.1`_
+_Generated/updated: 2026-12-14 · 1139 commits · describe-tag: `v2.32.1`_
 
 ---
 
@@ -99,7 +99,7 @@ Tag `v2.32.0` · 2026-12-04.
 
 - **Multi-chart grids load every cell, not just the focused one.** A persisted 4/6/8 layout restores its symbols but not the in-memory slot bars, and nothing hydrated the siblings at boot — every non-focused cell showed “Empty chart · Focus this chart to load it” until clicked, and clicking was the only thing that ran `loadSymbolData`. `ChartWorkspace` now hydrates every sibling on mount (`hydrateSiblingSlots`, no-op for a single chart and skipped on phone viewports where only one cell renders), on top of the existing grid-grow / layout-restore triggers. The inactive paint effect also had a first-paint bug: panes are created with an empty `series` map, and the effect bailed on a missing `series['candle']`, so a hydrated or newly grown cell painted nothing even after its bars arrived. It now paints the first bars (with `fit` so the hydrated cell opens on its recent range), and `setDataToChart` takes a `chartType` so each cell renders its own type instead of the focused cell’s. Hydration is market-aware: a slot whose `symbol|interval` changed in place (a layout recipe rewrites cell markets after the grid exists) is refetched instead of keeping the previous market’s candles. Pinned by `tests/hydrate-slots.test.ts` (mount hydrate for a 4-grid, single-chart no-op, in-place market refetch), `tests/manager-access.test.ts` (first paint into a never-painted pane + per-slot chart type), and `tests/chart-boot.test.ts` (inactive first paint + workspace mount).
 
-- **The chart guard now only holds plots that are actually on the chart, for the same run.** `holdForEngineHole` was keyed by script id alone and assumed "last good plots" always existed. That broke the two most common ways a chart changes: **hiding a script and showing it again** cleared the pane but left the hold, so a still-holed engine window made the indicator never reappear (up to 120 s / 4 applies, with only a `toast: false` Script-log line); and **changing an input value** held the *old* input's plots, so the new settings looked ignored. The guard now keys on an identity (`symbol|interval|code|saved inputs|strategy props`), records the identity of the last successful paint, and refuses to hold when that paint is missing or belongs to another identity — it paints with breaks instead, so a first add / show-after-hide can never leave a blank pane. A run with **no explicit bar axis** is treated as *unknown* (`null`): it neither opens nor clears a hold, so an axis-less frame can no longer renew a hold forever (`extractShippedEngineTimes` separates the engine's shipped `bar_times` from the uniform `windowT0` stamp; `streamFullToPrecomputed` no longer stamps the chart axis as `engineTimes`). Holds are reset when the plots stop belonging to the next run — hide/show, input / strategy / code changes (`updateIndicator`), detach, dataset load (`onCommitStoreReset`), and grid-slot switch (which also forces the reapply, so the dedupe cannot hide the reset). A held run is no longer published to Results / `runResults` / the Data Window (the runner and `applyPrecomputedChart` guard before `setLastRun`) and the runner no longer fires Pine alerts for it. The hold warning now goes through the normal log path (flood-controlled toast) and names the script. `indicators.run` (MCP) re-runs with `force`, so `indicators.update` + `indicators.run` applies new inputs without waiting for the next bar. State lives in `indicators/engine-hole-state` (no `store` import, so the store can reset it without a cycle). Pinned by `tests/engine-hole-guard.test.ts` (first-add paint, identity mismatch, `null` axis, reset, input/hide/code resets), `tests/runner-engine-owned-apply.test.ts` (held run is not published; holed first run paints), and `tests/engine/apply-bridge.test.ts` (no fabricated `engineTimes`).
+- **The chart guard now only holds plots that are actually on the chart, for the same run.** `holdForEngineHole` was keyed by script id alone and assumed "last good plots" always existed. That broke the two most common ways a chart changes: **hiding a script and showing it again** cleared the pane but left the hold, so a still-holed engine window made the indicator never reappear (up to 120 s / 4 applies, with only a `toast: false` Script-log line); and **changing an input value** held the _old_ input's plots, so the new settings looked ignored. The guard now keys on an identity (`symbol|interval|code|saved inputs|strategy props`), records the identity of the last successful paint, and refuses to hold when that paint is missing or belongs to another identity — it paints with breaks instead, so a first add / show-after-hide can never leave a blank pane. A run with **no explicit bar axis** is treated as _unknown_ (`null`): it neither opens nor clears a hold, so an axis-less frame can no longer renew a hold forever (`extractShippedEngineTimes` separates the engine's shipped `bar_times` from the uniform `windowT0` stamp; `streamFullToPrecomputed` no longer stamps the chart axis as `engineTimes`). Holds are reset when the plots stop belonging to the next run — hide/show, input / strategy / code changes (`updateIndicator`), detach, dataset load (`onCommitStoreReset`), and grid-slot switch (which also forces the reapply, so the dedupe cannot hide the reset). A held run is no longer published to Results / `runResults` / the Data Window (the runner and `applyPrecomputedChart` guard before `setLastRun`) and the runner no longer fires Pine alerts for it. The hold warning now goes through the normal log path (flood-controlled toast) and names the script. `indicators.run` (MCP) re-runs with `force`, so `indicators.update` + `indicators.run` applies new inputs without waiting for the next bar. State lives in `indicators/engine-hole-state` (no `store` import, so the store can reset it without a cycle). Pinned by `tests/engine-hole-guard.test.ts` (first-add paint, identity mismatch, `null` axis, reset, input/hide/code resets), `tests/runner-engine-owned-apply.test.ts` (held run is not published; holed first run paints), and `tests/engine/apply-bridge.test.ts` (no fabricated `engineTimes`).
 
 - **Worker CORS: local-dev origins are echoed even when `ALLOWED_ORIGIN` is set.** `pickOrigin` now always echoes `http(s)://localhost` / `127.0.0.1` (any port), so a locally served PWA (e.g. `http://localhost:3000`) can call `worker.axis.hoox.sh` — notably `GET /api/mcp/bridge?issue=ticket` — without an `Access-Control-Allow-Origin` failure. A remote site cannot forge a localhost `Origin`, and the Worker never emits `Access-Control-Allow-Credentials`; product hosts and the `ALLOWED_ORIGIN` list are unchanged for non-local origins (unknown non-local origins still get no ACAO). Supersedes the A19 hardening for localhost only; docs (`docs/devops/cors-and-origins.mdx` §1/§4, `docs/worker/bindings.mdx`) and `worker/tests/cors-origin.test.ts` updated to match. No production config changed; deploy not yet performed.
 
@@ -2643,211 +2643,37 @@ Security and performance release from the multi-agent **harden-perf** audit
 
 ---
 
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
-
 ## Full history (recursive)
 
-### 2026-12 (5 commits)
+### 2026-12 (17 commits)
 
 #### Features
 
+- `f1888e45` (2026-12-04) — feat(cli)!: commander 15 and Node 22.12 floor, release 0.4.0
 - `98ddd3ce` (2026-12-04) — feat(theme): rebuild the theme studio for v2.32.0
 - `9366a215` (2026-12-02) — feat(ui): refine the price ticker marquee
 - `2f48a503` (2026-12-02) — feat(ui): adopt Solid 2 async resources and split panel loading boundaries
 - `220e815c` (2026-12-01) — feat: telemetry deck, MCP port chip, and chart hold hardening
 
+#### Fixes
+
+- `02f11a0e` (2026-12-04) — fix(hooks): pre-commit checks only what the author touched
+- `bbbf837a` (2026-12-04) — fix(docker): include Bun patch files in image builds
+
+#### Documentation
+
+- `efcc10da` (2026-12-04) — docs(proof): record TS7 dependency verification
+- `cc4e23df` (2026-12-04) — docs(changelog): record TypeScript 7 and dependency refresh
+
 #### Chores
 
+- `037e96e1` (2026-12-04) — chore(deps): patch ccxt ws and refresh @types/bun
+- `96869de6` (2026-12-04) — chore(deps): upgrade lucide-solid to 1.87 and regenerate the Solid 2 patch
+- `28d739d7` (2026-12-04) — chore(storybook): upgrade the Storybook trio to 11
+- `38b18ca8` (2026-12-04) — chore(deps): upgrade Playwright to 1.65.2
+- `cb05cc6e` (2026-12-04) — chore(lint): upgrade Biome to 2.6.10 and scope its new a11y errors
+- `88a2a212` (2026-12-04) — chore(worker): move to @cloudflare/workers-types 5 and wrangler 4.171
+- `824a1dfb` (2026-12-04) — chore(deps): upgrade TypeScript to 7.0.2 and refresh minor deps
 - `e2140bff` (2026-12-02) — chore(deps)!: upgrade to SolidJS 2.0
 
 ### 2026-11 (242 commits)
@@ -3174,7 +3000,7 @@ Security and performance release from the multi-agent **harden-perf** audit
 - `ab974f14` (2026-10-20) — feat(data): flush the engine's own copy of the venue data
 - `10b88f78` (2026-10-19) — feat(ci): GitHub Release notes from CHANGELOG version section
 - `6efb6967` (2026-10-19) — feat(chart): topbar market select for spot vs USDT-M / COIN-M
-- `0984b889` (2026-10-17) — feat(mcp): live-plane capabilities — chart.lag/bars, engine.*, stream.*
+- `0984b889` (2026-10-17) — feat(mcp): live-plane capabilities — chart.lag/bars, engine.\*, stream.\*
 - `5be393e1` (2026-10-16) — feat(engine): three-tier close verification with strength surfacing (F-28)
 - `490051fe` (2026-10-16) — feat(engine): engine-owned stream data plane (F-01–F-20)
 - `035d9659` (2026-10-16) — feat(maintenance): build-time maintenance mode page (VITE_MAINTENANCE_MODE)
@@ -3687,7 +3513,7 @@ Security and performance release from the multi-agent **harden-perf** audit
 - `f16f868b` (2026-09-19) — docs: pyodide-in-worker use case, NO_BACKEND contract, test conventions
 - `7655bb25` (2026-09-14) — docs(changelog): drop raw &lt;cmd&gt; so MDX sync can parse
 - `477084bf` (2026-09-08) — docs(changelog): note bare-filename SHA256SUMS for binaries
-- `055d73d5` (2026-09-08) — docs: CLI-first command surface (axis &lt;cmd&gt; primary, bun run axis:* as repo alias)
+- `055d73d5` (2026-09-08) — docs: CLI-first command surface (axis &lt;cmd&gt; primary, bun run axis:\* as repo alias)
 - `9b75c459` (2026-09-08) — docs(readme): real badge row, stack cross-links, unified stack footer
 - `efa7e87c` (2026-09-08) — docs(readme): add official Codecov coverage badge
 - `e38a72f9` (2026-09-07) — docs: sync docs to v2.5.0 — shortcuts, mobile shell, results views
@@ -3758,7 +3584,7 @@ Security and performance release from the multi-agent **harden-perf** audit
 #### Features
 
 - `783a1003` (2026-08-30) — feat(ui): fullscreen studio overlay, Results JSON tree, and market proxy hardening
-- `9081a559` (2026-08-29) — feat(worker): MEXC public REST through /api/market/mexc/* proxy
+- `9081a559` (2026-08-29) — feat(worker): MEXC public REST through /api/market/mexc/\* proxy
 - `fb193c25` (2026-08-29) — feat(panel): per-panel icon in FloatableShell header
 - `9196e4cb` (2026-08-29) — feat(ui): storage-change migration dialog
 - `008fb22a` (2026-08-29) — feat(storage): persist strategy/indicator run results via StoragePlugin
@@ -3878,14 +3704,14 @@ Security and performance release from the multi-agent **harden-perf** audit
 - `2db34902` (2026-08-24) — fix(chart): preserve engine color series so bgcolor/barcolor render
 - `68b13118` (2026-08-23) — fix(settings): keep user inputs on applied scripts
 - `ea13ba50` (2026-08-23) — fix(ui): seed Wire plan on mount and expose source for e2e
-- `70d0b378` (2026-08-23) — fix(chart): honor Pine plot display.* flags
+- `70d0b378` (2026-08-23) — fix(chart): honor Pine plot display.\* flags
 - `bed28c62` (2026-08-23) — fix(chart): hide Pine drawings, label pad, histbase, re-own
 - `a05e42d8` (2026-08-23) — fix(chart): plotshape pane routing and drawing tool settings
 - `098bfee4` (2026-08-23) — fix(chart): drawing move, linefill GC, overlay pane routing
 - `55e26ddd` (2026-08-22) — fix(editor): stop afterDot state leak from trailing-dot floats
 - `d98048a8` (2026-08-22) — fix(editor): pre-eval typo round 3 — generics, import paths, dotted calls
 - `47beaa62` (2026-08-22) — fix(editor): pre-eval typo round 2 — decl forms, curly quotes, linktoseries
-- `5f0c3f36` (2026-08-22) — fix(editor): stop pre-eval typo flood on built-in vars, qualifiers, text.*
+- `5f0c3f36` (2026-08-22) — fix(editor): stop pre-eval typo flood on built-in vars, qualifiers, text.\*
 - `2f8ff1d2` (2026-08-22) — fix(ui): plugin config first-save crash + gateway select options
 - `a6323558` (2026-08-21) — fix(ui): single shared plugin config row + exchange dropdown
 - `7e74a266` (2026-08-21) — fix(gateway): remote-page loopback resolution + drop shadowed require
@@ -3952,8 +3778,8 @@ Security and performance release from the multi-agent **harden-perf** audit
 
 - `afb85816` (2026-08-26) — refactor(about): remove ethos/author, add versions and philosophy
 - `6041c2d6` (2026-08-22) — refactor(ui): move plugin config section into Settings → Data tab
-- `f19fe9a2` (2026-08-08) — refactor: rename remaining pine-* modules to pyne-*
-- `18eedc78` (2026-08-08) — refactor: rename pine-language/lsp/builtins editor stack to pyne-*
+- `f19fe9a2` (2026-08-08) — refactor: rename remaining pine-\* modules to pyne-\*
+- `18eedc78` (2026-08-08) — refactor: rename pine-language/lsp/builtins editor stack to pyne-\*
 - `096a799f` (2026-08-08) — refactor: rename pine-editor CSS, DOM, and PyneEditor component
 - `b52526af` (2026-08-08) — refactor: rename pine-editor.js to pyne-editor.js
 - `f0a1446b` (2026-08-02) — refactor: rename chart palette TV→VOID; document Pine naming parity
@@ -4155,4 +3981,3 @@ python3 scripts/generate-changelog.py
 
 3. Commit changelog with the release; then tag, push, publish, sync
    (see `AGENTS.md` § Changelog & releases).
-

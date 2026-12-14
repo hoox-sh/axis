@@ -165,17 +165,55 @@ def load_commits() -> list[tuple[str, str, str, str]]:
 
 
 def extract_preamble(existing: str | None) -> str | None:
-    """Keep human sections above Full history when regenerating."""
+    """Keep human sections above Full history when regenerating.
+
+    The ``---`` separator before the Full-history marker belongs to the
+    generator (``main()`` writes exactly one), not to the preamble — a
+    preamble that keeps its trailing separator would make every
+    regeneration append another one, so trailing rules are stripped here.
+    """
     if not existing:
         return None
     if FULL_HISTORY_MARKER not in existing:
         # Keep everything after title block if no marker yet
         m = re.search(r"(^## \[Unreleased\].*)", existing, re.M | re.S)
-        return m.group(1).strip() if m else None
+        return _strip_trailing_rules(m.group(1)) if m else None
     before = existing.split(FULL_HISTORY_MARKER, 1)[0]
     # Drop auto header (everything before first ## [)
     m = re.search(r"(^## \[.*)", before, re.M | re.S)
-    return m.group(1).strip() if m else None
+    return _strip_trailing_rules(m.group(1)) if m else None
+
+
+def _strip_trailing_rules(text: str) -> str:
+    """Drop trailing ``---`` separators (and whitespace) from a preamble."""
+    out = text.strip()
+    while out.endswith("---"):
+        out = out[:-3].strip()
+    return out or None
+
+
+def escape_subject(subj: str) -> str:
+    """Escape markdown-significant characters in a commit subject.
+
+    Bare ``*`` and ``|`` are backslash-escaped so Prettier cannot read a
+    pair of them as emphasis — a glob like ``engine.*`` must survive both
+    the markdown renderer and ``prettier --check`` byte-for-byte. The
+    escaped forms render identically to the bare characters. Segments
+    inside backtick code spans are left alone: escape sequences are not
+    processed there, so an escaped character would render with its
+    backslash.
+    """
+    out: list[str] = []
+    in_code = False
+    for ch in subj:
+        if ch == "`":
+            in_code = not in_code
+            out.append(ch)
+            continue
+        if not in_code and (ch == "*" or ch == "|"):
+            out.append("\\")
+        out.append(ch)
+    return "".join(out)
 
 
 def render_type_groups(
@@ -191,8 +229,7 @@ def render_type_groups(
         out.append(f"#### {TYPE_TITLES.get(t, t)}")
         out.append("")
         for short, d, subj in by_t[t]:
-            safe = subj.replace("|", "\\|")
-            out.append(f"- `{short}` ({d}) — {safe}")
+            out.append(f"- `{short}` ({d}) — {escape_subject(subj)}")
         out.append("")
     return out
 
@@ -301,9 +338,13 @@ def main() -> None:
     lines.append("```")
     lines.append("")
     lines.append("3. Commit changelog with the release; then tag, push, publish, sync")
-    lines.append("   (see `AGENTS.md` § Changelog & releases).")
-    lines.append("")
+    lines.append(
+        "   (see `AGENTS.md` § Changelog & releases)."
+    )
 
+    # Exactly one trailing newline: a final empty element would make the
+    # joined text end with a blank line that Prettier flags on every
+    # regeneration.
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Wrote {out_path} ({len(rows)} commits, {len(by_month)} months)")
 
