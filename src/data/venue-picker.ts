@@ -62,6 +62,22 @@ export type VenueOption = {
   group: VenueGroup;
 };
 
+/**
+ * Venue Manager filtering for {@link listVenueOptions}.
+ *
+ * Disabled venues are hidden from the picker, except: the currently active
+ * token (the select value must keep round-tripping when a stored source
+ * points at a now-disabled venue — it stays visible with an
+ * “— unavailable” suffix), the `ccxt:` catch-all row, and the
+ * other / plugin groups, which are out of the checker's scope.
+ */
+export interface VenueListFilter {
+  /** Venue keys disabled by the Venue Manager (`binance-rest`, `ccxt:bitget`). */
+  disabled?: ReadonlySet<string> | readonly string[];
+  /** Current select value (`venueTokenFromState`) — never hidden. */
+  activeToken?: string;
+}
+
 const CCXT_LABEL: Record<string, string> = {
   bitget: 'Bitget',
   kucoin: 'KuCoin',
@@ -143,13 +159,17 @@ export function applyVenueToken(token: string): void {
  * Build the dropdown options: native venues, pinned CCXT rows, the current
  * custom CCXT exchange (unless it is already listed), the catch-all `ccxt:`,
  * the other sources, and any extra registered plugins not covered above.
+ * When `filter.disabled` is set, disabled native/CCXT rows are hidden — see
+ * {@link VenueListFilter} for the always-visible exceptions.
  *
  * @param extraSources - Registered sources to append as `plugin` rows.
  * @param currentCcxtExchange - Exchange from the plugin bag, kept selectable.
+ * @param filter - Venue Manager enable state + the active token.
  */
 export function listVenueOptions(
   extraSources: Array<{ id: string; name: string }> = [],
   currentCcxtExchange = '',
+  filter?: VenueListFilter,
 ): VenueOption[] {
   const out: VenueOption[] = [];
   for (const v of NATIVE_VENUE_SOURCES) {
@@ -172,6 +192,47 @@ export function listVenueOptions(
   for (const s of extraSources) {
     if (NATIVE_IDS.has(s.id) || OTHER_IDS.has(s.id) || s.id === 'ccxt-rest') continue;
     out.push({ value: s.id, label: s.name, group: 'plugin' });
+  }
+  return filterVenueOptions(out, filter);
+}
+
+/**
+ * Apply the Venue Manager filter to already-built picker rows.
+ *
+ * Hidden: disabled `native` / `ccxt` rows, except the active token. Kept:
+ * the `ccxt:` catch-all, `other` + `plugin` rows (out of checker scope),
+ * and the active token — which is relabeled “— unavailable” so a stored
+ * source pointing at a disabled venue stays selectable and visibly warned.
+ */
+export function filterVenueOptions(
+  options: readonly VenueOption[],
+  filter?: VenueListFilter,
+): VenueOption[] {
+  if (!filter?.disabled) return [...options];
+  const disabled =
+    filter.disabled instanceof Set
+      ? filter.disabled
+      : new Set<string>(filter.disabled as readonly string[]);
+  if (disabled.size === 0) return [...options];
+  const active = String(filter.activeToken || '').trim();
+  const out: VenueOption[] = [];
+  for (const o of options) {
+    if (o.group !== 'native' && o.group !== 'ccxt') {
+      out.push({ ...o });
+      continue;
+    }
+    if (o.value === 'ccxt:') {
+      out.push({ ...o });
+      continue;
+    }
+    const isDisabled = disabled.has(o.value);
+    if (o.value === active) {
+      // Stranded active source: keep the value selectable (round-trip) and
+      // surface the disabled state in the label.
+      out.push(isDisabled ? { ...o, label: `${o.label} — unavailable` } : { ...o });
+      continue;
+    }
+    if (!isDisabled) out.push({ ...o });
   }
   return out;
 }

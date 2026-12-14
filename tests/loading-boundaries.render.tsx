@@ -85,6 +85,7 @@ const LAZY_PANELS = [
   'ScriptSettingsModal',
   'CommandPalette',
   'AboutModal',
+  'VenueManagerPanel',
 ];
 
 describe('PanelBoundary', () => {

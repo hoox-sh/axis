@@ -103,6 +103,7 @@ import {
   parseVenueToken,
   venueTokenFromState,
 } from '../data/venue-picker';
+import { disabledVenueKeys, openVenueManager } from './venue-manager-signals';
 import { toggleBrowserFullscreen, toggleChartOnlyMode } from './presentation';
 import { liveBadgeTone, liveBadgeWord, liveIndicatorTitle } from './hud-model';
 import { readLiveArm } from './live-arm';
@@ -216,6 +217,9 @@ export const Topbar: Component<{
     listVenueOptions(
       sources().map((s) => ({ id: s.id, name: s.name })),
       activeCcxtExchange(),
+      // Venue Manager: disabled venues are hidden except the active token,
+      // which stays selectable so the select value round-trips.
+      { disabled: disabledVenueKeys(), activeToken: venueToken() },
     ),
   );
 
@@ -381,6 +385,16 @@ export const Topbar: Component<{
                 </For>
               </optgroup>
             </TopbarField>
+            <button
+              type="button"
+              class="sc-btn sc-btn-ghost sc-btn-icon"
+              onClick={() => openVenueManager()}
+              data-testid="axis-btn-venue-manager"
+              title="Venue Manager — probe availability, enable or disable venues"
+              aria-label="Open Venue Manager"
+            >
+              <Icons.radio size={14} />
+            </button>
 
             <Show when={marketsForVenue(store.provider?.venue || 'binance').length > 1}>
               <TopbarField
@@ -534,7 +548,7 @@ export const Topbar: Component<{
                   });
                 }}
                 disabled={loading()}
-                aria-busy={(loading() || undefined) ? 'true' : 'false'}
+                aria-busy={loading() || undefined ? 'true' : 'false'}
                 data-testid="axis-btn-reload-chart"
                 title="Reload chart — force venue refetch for the current symbol / interval (bypasses dataset cache)"
                 aria-label="Reload chart"
@@ -597,7 +611,7 @@ export const Topbar: Component<{
                 class={`sc-btn sc-btn-primary ${loading() ? 'is-loading' : ''}`}
                 onClick={() => void loadHistorical({ force: true })}
                 disabled={loading()}
-                aria-busy={(loading() || undefined) ? 'true' : 'false'}
+                aria-busy={loading() || undefined ? 'true' : 'false'}
                 data-testid="axis-btn-load"
                 title={
                   store.source === 'csv-upload'
@@ -629,7 +643,7 @@ export const Topbar: Component<{
                       type="button"
                       class={`axis-engine-switch-btn ${store.engine === eng.id ? 'is-active' : ''}`}
                       data-engine={eng.id}
-                      aria-pressed={(store.engine === eng.id) ? 'true' : 'false'}
+                      aria-pressed={store.engine === eng.id ? 'true' : 'false'}
                       title={
                         eng.id === 'pyodide'
                           ? 'Client-Side (Pyodide) · first load often 20–30s'
@@ -730,7 +744,7 @@ export const Topbar: Component<{
                 })()}`}
                 onClick={toggleLive}
                 data-testid="axis-btn-live"
-                aria-pressed={(store.live.active) ? 'true' : 'false'}
+                aria-pressed={store.live.active ? 'true' : 'false'}
                 title={liveIndicatorTitle({
                   ...readLiveArm(),
                   startHint: `Start live stream (${
@@ -749,7 +763,7 @@ export const Topbar: Component<{
                 onClick={toggleReplay}
                 disabled={!replayOn() && barPlane.length <= 0}
                 data-testid="axis-btn-bar-replay"
-                aria-pressed={(replayOn()) ? 'true' : 'false'}
+                aria-pressed={replayOn() ? 'true' : 'false'}
                 title={
                   replayOn()
                     ? 'Exit bar replay'
@@ -788,7 +802,7 @@ export const Topbar: Component<{
                   onClick={props.onToggleWatchlist}
                   title="Toggle watchlist"
                   aria-label="Watchlist"
-                  aria-pressed={(isPanelOpen('watchlist') || store.watchlist.open) ? 'true' : 'false'}
+                  aria-pressed={isPanelOpen('watchlist') || store.watchlist.open ? 'true' : 'false'}
                   data-testid="axis-btn-watchlist"
                 >
                   <Icons.watchlist />
@@ -809,7 +823,9 @@ export const Topbar: Component<{
                     store.shortcuts.overrides,
                   )}
                   aria-label="Editor"
-                  aria-pressed={(!!(store.editor.open && store.editor.mode === 'docked')) ? 'true' : 'false'}
+                  aria-pressed={
+                    !!(store.editor.open && store.editor.mode === 'docked') ? 'true' : 'false'
+                  }
                   data-testid="axis-btn-editor"
                 >
                   <Icons.editor />
@@ -827,7 +843,7 @@ export const Topbar: Component<{
                   onClick={() => toggleLibraryPanel()}
                   title="Script library — load / save Pine scripts"
                   aria-label="Library"
-                  aria-pressed={(isPanelOpen('library')) ? 'true' : 'false'}
+                  aria-pressed={isPanelOpen('library') ? 'true' : 'false'}
                   data-testid="axis-btn-library"
                 >
                   <Icons.library />
@@ -842,7 +858,9 @@ export const Topbar: Component<{
                   onClick={() => toggleIndicatorPanel()}
                   title="Toggle scripts list — applied Pine indicators & strategies"
                   aria-label="Scripts"
-                  aria-pressed={(isPanelOpen('indicators') || store.indicatorPanel.open) ? 'true' : 'false'}
+                  aria-pressed={
+                    isPanelOpen('indicators') || store.indicatorPanel.open ? 'true' : 'false'
+                  }
                   data-testid="axis-btn-indicators"
                 >
                   <Icons.scripts />
@@ -857,7 +875,7 @@ export const Topbar: Component<{
                   onClick={() => toggleLayerPanel()}
                   title="Layers — left slide-in: panes, scripts, drawings"
                   aria-label="Layers"
-                  aria-pressed={(isPanelOpen('layers') || store.layerPanel.open) ? 'true' : 'false'}
+                  aria-pressed={isPanelOpen('layers') || store.layerPanel.open ? 'true' : 'false'}
                   data-testid="axis-btn-layers"
                 >
                   <Icons.layers />
@@ -886,7 +904,7 @@ export const Topbar: Component<{
                   onClick={() => toggleOnchainPanel()}
                   title="On-Chain — DefiLlama protocol TVL overlays"
                   aria-label="On-Chain"
-                  aria-pressed={(isPanelOpen('onchain')) ? 'true' : 'false'}
+                  aria-pressed={isPanelOpen('onchain') ? 'true' : 'false'}
                   data-testid="axis-btn-onchain"
                 >
                   <Icons.onchain />
@@ -901,7 +919,7 @@ export const Topbar: Component<{
                   onClick={() => toggleAlertsPanel()}
                   title="Price alerts — create, toggle, webhook"
                   aria-label="Alerts"
-                  aria-pressed={(isPanelOpen('alerts') || store.alertsPanel.open) ? 'true' : 'false'}
+                  aria-pressed={isPanelOpen('alerts') || store.alertsPanel.open ? 'true' : 'false'}
                   data-testid="axis-btn-alerts"
                 >
                   <Icons.alerts />
@@ -916,7 +934,7 @@ export const Topbar: Component<{
                   onClick={() => toggleAgentPanel()}
                   title="AI — PYNE Agent chat"
                   aria-label="AI"
-                  aria-pressed={(isPanelOpen('agent')) ? 'true' : 'false'}
+                  aria-pressed={isPanelOpen('agent') ? 'true' : 'false'}
                   data-testid="axis-btn-ai"
                 >
                   <Icons.agent />
@@ -931,7 +949,9 @@ export const Topbar: Component<{
                   onClick={() => toggleDataViewPanel()}
                   title="Data window — OHLCV & plot values at crosshair"
                   aria-label="Values"
-                  aria-pressed={(isPanelOpen('dataview') || store.dataViewPanel.open) ? 'true' : 'false'}
+                  aria-pressed={
+                    isPanelOpen('dataview') || store.dataViewPanel.open ? 'true' : 'false'
+                  }
                   data-testid="axis-btn-dataview"
                 >
                   <Icons.dataView />
@@ -943,7 +963,7 @@ export const Topbar: Component<{
                   onClick={() => toggleTablesPanel()}
                   title="Tables — Pine tables moved to the bottom panel"
                   aria-label="Tables"
-                  aria-pressed={(isPanelOpen('tables')) ? 'true' : 'false'}
+                  aria-pressed={isPanelOpen('tables') ? 'true' : 'false'}
                   data-testid="axis-btn-tables"
                 >
                   <Icons.barChart />
@@ -958,7 +978,7 @@ export const Topbar: Component<{
                   title="Results & export"
                   aria-label="Results"
                   data-testid="axis-btn-results"
-                  aria-pressed={(store.resultsPanel.open) ? 'true' : 'false'}
+                  aria-pressed={store.resultsPanel.open ? 'true' : 'false'}
                   onClick={() => {
                     setStore('resultsPanel', 'open', !store.resultsPanel.open);
                     persist();
@@ -985,7 +1005,7 @@ export const Topbar: Component<{
                     title="System logs — app, transport, and boot"
                     aria-label="System logs"
                     data-testid="axis-btn-systemlogs"
-                    aria-pressed={(isPanelOpen('logs')) ? 'true' : 'false'}
+                    aria-pressed={isPanelOpen('logs') ? 'true' : 'false'}
                     onClick={() => toggleSystemLogsPanel()}
                   >
                     <Icons.systemLogs />
@@ -1000,7 +1020,7 @@ export const Topbar: Component<{
                     title="Status — connection HUD and status message"
                     aria-label="Status"
                     data-testid="axis-btn-statusbar"
-                    aria-pressed={(isPanelOpen('statusbar')) ? 'true' : 'false'}
+                    aria-pressed={isPanelOpen('statusbar') ? 'true' : 'false'}
                     onClick={() => toggleStatusBarPanel()}
                   >
                     <Icons.status />
@@ -1105,7 +1125,7 @@ export const Topbar: Component<{
                       ? 'Exit fullscreen (F11)'
                       : 'Fullscreen — fill the display (F11)'
                   }
-                  aria-pressed={(!!store.presentation?.fullscreen) ? 'true' : 'false'}
+                  aria-pressed={!!store.presentation?.fullscreen ? 'true' : 'false'}
                   aria-label="Toggle fullscreen"
                   data-testid="axis-btn-fullscreen"
                 >
@@ -1121,7 +1141,7 @@ export const Topbar: Component<{
                       ? 'Exit chart only (Shift+F / Esc)'
                       : 'Chart only — hide chrome, chart fills the shell (Shift+F)'
                   }
-                  aria-pressed={(!!store.presentation?.chartOnly) ? 'true' : 'false'}
+                  aria-pressed={!!store.presentation?.chartOnly ? 'true' : 'false'}
                   aria-label="Toggle chart-only mode"
                   data-testid="axis-btn-chart-only"
                 >

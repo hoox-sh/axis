@@ -11,12 +11,17 @@ Format: **Term** — one line. _Avoid:_ the near-synonym that causes drift.
 
 - **TODO** — replace this with the first domain term the team coins. _Avoid:_ TODO.
 - **axis** — AXIS — open charting PWA: CEX OHLCV, drawings, on-chain overlays, and Pine Script™ via PYNE (local API, Cloudflare Worker, or Pyodide). Part of HOOX: hoox.sh/axis
+- **Venue Manager** — the availability modal (Topbar venue-picker button, Settings → Data, auto-opens once on first visit). Runs the venue availability checker and holds per-venue enable/disable state. _Avoid:_ exchange manager, venue settings.
+- **venue availability check** — one checker run that probes every venue in scope through its real load path: native sources via their `fetchHistorical` plugin call, CCXT exchanges via a minimal gateway `/ohlcv`. Results are available / unavailable / unknown; unknown never writes state. _Avoid:_ health check (that is the Workers Manager), ping.
+- **checker scope** — the user-selectable venue set for a check: native only · native + pinned CCXT · native + all CCXT (gateway `/health` enumeration). Persisted with the venue state. _Avoid:_ mode, filter.
+- **enabled/disabled venue** — persisted per venue key (native source id or `ccxt:<exchange>` token) under `axis.venueManager.state`. Disabled venues are hidden from the Venue picker except the active token; everything else counts as enabled. _Avoid:_ blocked, removed.
 - **Docs** — TODO: what the docs slice owns, and what it never does.
 - **Engineering** — TODO: what the engineering slice owns, and what it never does.
 - **Identity** — TODO: what the identity slice owns, and what it never does.
 - **Design** — TODO: what the design slice owns, and what it never does.
 
 <!-- oo:glossary:begin -->
+
 ## Engineering vocabulary
 
 Shared ground for humans and seats, adapted from the codebase-design skill.
@@ -39,4 +44,5 @@ Use these terms exactly; do not substitute near-synonyms.
 2. One line per term; link the doc that owns the detail instead of growing entries.
 3. If this file and the code disagree, one of them is wrong — fix it in the same change.
 4. Reviewers: flag domain terms that appear without an entry here.
+
 <!-- oo:glossary:end -->

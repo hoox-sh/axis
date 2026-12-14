@@ -79,6 +79,7 @@ import {
 import type { SettingsTabId } from '../studio/types';
 import { isSettingsTabId } from '../studio/types';
 import { openStudioPage } from '../studio/open-studio';
+import { openVenueManager } from '../venue-manager-signals';
 import {
   AppButton,
   StudioChip,
@@ -967,6 +968,31 @@ export function SettingsPage(props: {
                     void reloadChart();
                   }}
                 />
+              </StudioSection>
+
+              <StudioSection
+                title="Venue availability"
+                lead="Probe every venue through its real load path. Reachable venues stay in the picker; unreachable ones are hidden until they recover."
+                testId="axis-settings-venues"
+                headerEnd={
+                  <AppButton
+                    design="soft"
+                    tone="ghost"
+                    size="sm"
+                    testId="axis-settings-open-venue-manager"
+                    icon={<Icons.radio />}
+                    title="Open the Venue Manager — run a check, recheck one venue, or toggle venues"
+                    onClick={() => openVenueManager()}
+                  >
+                    Open Venue Manager
+                  </AppButton>
+                }
+              >
+                <StudioHint>
+                  The checker honors its scope (Native only · Native + pinned CCXT · Native + all
+                  CCXT). A venue the checker could not decide — datafeed gateway down, probe timeout
+                  — is never disabled.
+                </StudioHint>
               </StudioSection>
 
               <StudioSection

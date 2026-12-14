@@ -39,7 +39,15 @@
  * Built-ins register at module load (`registerBuiltins`) before first paint.
  */
 
-import { type Component, createSignal, Show, Errored, lazy, createTrackedEffect, onSettled } from 'solid-js';
+import {
+  type Component,
+  createSignal,
+  Show,
+  Errored,
+  lazy,
+  createTrackedEffect,
+  onSettled,
+} from 'solid-js';
 import { Topbar } from './ui/Topbar';
 import { StatusBar } from './ui/StatusBar';
 import { ShortcutHub } from './ui/shortcuts/Hub';
@@ -89,6 +97,12 @@ const CommandPalette = lazy(() =>
   import('./ui/CommandPalette').then((m) => ({ default: m.CommandPalette })),
 );
 const AboutModal = lazy(() => import('./ui/AboutModal').then((m) => ({ default: m.AboutModal })));
+// Venue Manager modal — open state lives in ui/venue-manager-signals so the
+// Topbar / Settings entries and the first-run auto-open share one instance.
+// The checker chunk (venue-checker + sources catalog) loads with the modal.
+const VenueManagerPanel = lazy(() =>
+  import('./ui/VenueManagerPanel').then((m) => ({ default: m.VenueManagerPanel })),
+);
 // Watchlist is a dock panel with its own quote lifecycle: nothing to run while closed.
 const Watchlist = lazy(() => import('./ui/Watchlist').then((m) => ({ default: m.Watchlist })));
 // Dock panels render nothing while closed — load them when they open.
@@ -747,6 +761,12 @@ export const App: Component = (): JSX.Element => {
       {/* About AXIS — logo click / Help → About / command palette */}
       <PanelBoundary>
         <AboutModal />
+      </PanelBoundary>
+
+      {/* Venue Manager — Topbar venue-picker button / Settings → Data /
+          auto-opens once on the very first visit (persisted flag). */}
+      <PanelBoundary>
+        <VenueManagerPanel />
       </PanelBoundary>
 
       {/* Drop .pyne / .pine / .pinescript files anywhere → script library */}
