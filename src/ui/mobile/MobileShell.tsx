@@ -32,7 +32,15 @@
  * @module ui/mobile/MobileShell
  */
 
-import { type Component, For, Show, createMemo, createSignal, onCleanup } from 'solid-js';
+import {
+  type Component,
+  For,
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+} from 'solid-js';
 import {
   store,
   setStore,
@@ -210,6 +218,20 @@ export const MobileHeader: Component<MobileChromeProps> = (_props): JSX.Element 
       { disabled: disabledVenueKeys(), activeToken: venueToken() },
     ),
   );
+  // Same seam as the Topbar: <For> replaces <option> nodes when the manager
+  // filter mutates the list mid-session, the value binding never re-fires
+  // (token unchanged), and the native <select> falls back to the first
+  // option — the wrong venue. Re-assert the value after every option-list
+  // change; the microtask runs once the DOM flush has settled.
+  let venueSelect: HTMLSelectElement | undefined;
+  createEffect(
+    () => venueOptions(),
+    () => {
+      queueMicrotask(() => {
+        if (venueSelect) venueSelect.value = venueToken();
+      });
+    },
+  );
   // One price object — the same number the chart, tab title, and HUD show.
   const quote = createMemo(() => {
     const p = priceView();
@@ -301,6 +323,7 @@ export const MobileHeader: Component<MobileChromeProps> = (_props): JSX.Element 
           data-testid="axis-mobile-venue"
           title="Exchange / data venue"
           aria-label="Venue"
+          ref={venueSelect}
           value={venueToken()}
           onChange={(e) => onVenueChange(e.currentTarget.value)}
         >

@@ -34,7 +34,6 @@
 import { type Component, Show, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
-
 /** Field kind rendered by {@link TopbarField}: text input, select, or static value. */
 export type TopbarFieldVariant = 'input' | 'select' | 'static';
 
@@ -69,6 +68,8 @@ export type TopbarFieldProps = {
   name?: string;
   /** Trailing control inside the field (e.g. symbol browse). */
   trailing?: JSX.Element;
+  /** Callback with the inner select element (variant `select`). */
+  controlRef?: (el: HTMLSelectElement) => void;
 };
 
 /**
@@ -76,7 +77,29 @@ export type TopbarFieldProps = {
  * Focus ring lives on the shell (`.axis-tb-field:focus-within`).
  */
 export const TopbarField: Component<TopbarFieldProps> = (props): JSX.Element => {
-  const rest = omit(props, 'label', 'id', 'title', 'class', 'testId', 'variant', 'mono', 'children', 'disabled', 'value', 'placeholder', 'onChange', 'onInput', 'onBlur', 'onKeyDown', 'spellcheck', 'autocomplete', 'name', 'trailing');
+  const rest = omit(
+    props,
+    'label',
+    'id',
+    'title',
+    'class',
+    'testId',
+    'variant',
+    'mono',
+    'children',
+    'disabled',
+    'value',
+    'placeholder',
+    'onChange',
+    'onInput',
+    'onBlur',
+    'onKeyDown',
+    'spellcheck',
+    'autocomplete',
+    'name',
+    'trailing',
+    'controlRef',
+  );
 
   const variant = () => props.variant ?? 'input';
   const controlId = () => props.id;
@@ -136,6 +159,9 @@ export const TopbarField: Component<TopbarFieldProps> = (props): JSX.Element => 
           name={props.name}
           onChange={props.onChange as JSX.EventHandlerUnion<HTMLSelectElement, Event> | undefined}
           onBlur={props.onBlur as JSX.EventHandlerUnion<HTMLSelectElement, FocusEvent> | undefined}
+          ref={(el) => {
+            if (typeof props.controlRef === 'function') props.controlRef(el);
+          }}
         >
           {props.children}
         </select>

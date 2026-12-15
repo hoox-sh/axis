@@ -28,7 +28,15 @@
  * Editor popout (new tab) lives on the editor panel chrome, not the topbar.
  */
 
-import { type Component, For, Show, createMemo, createSignal, onSettled } from 'solid-js';
+import {
+  type Component,
+  For,
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+  onSettled,
+} from 'solid-js';
 import { resetPrice } from '../market/price-object';
 import {
   clearLastTick,
@@ -222,6 +230,21 @@ export const Topbar: Component<{
       { disabled: disabledVenueKeys(), activeToken: venueToken() },
     ),
   );
+  // Native selects lose their displayed selection when <For> replaces the
+  // <option> nodes under them. The Venue Manager mutates the option list
+  // mid-session while the token is unchanged, so the value binding never
+  // re-fires and the browser falls back to the first option — the picker
+  // shows the wrong venue. Re-assert the value after every option-list
+  // change; the microtask runs once the DOM flush has settled.
+  let venueSelect: HTMLSelectElement | undefined;
+  createEffect(
+    () => venueOptions(),
+    () => {
+      queueMicrotask(() => {
+        if (venueSelect) venueSelect.value = venueToken();
+      });
+    },
+  );
 
   const onVenueChange = (token: string) => {
     applyVenueToken(token);
@@ -364,6 +387,9 @@ export const Topbar: Component<{
               class="min-w-[8em]"
               testId="axis-select-source"
               value={venueToken()}
+              controlRef={(el) => {
+                venueSelect = el;
+              }}
               title="Exchange / data venue — native CEX, CCXT long-tail, or local"
               onChange={(e) => onVenueChange(e.currentTarget.value)}
             >
