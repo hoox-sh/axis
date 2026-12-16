@@ -6,8 +6,10 @@
 /**
  * Venue Manager — first-run auto-open (once, ever), persisted enable-state
  * SSOT, checker-outcome writes (unknown never disables), recheck re-enable,
- * scope persistence, and Venue picker filtering with active-token
- * round-trip (a stored source may point at a now-disabled venue).
+ * manual-disable provenance (a hand-disabled venue survives `available`
+ * probes), legacy-document migration, scope persistence, and Venue picker
+ * filtering with active-token round-trip (a stored source may point at a
+ * now-disabled venue).
  */
 
 import './setup';
@@ -174,7 +176,8 @@ describe('checker outcome writes', () => {
   });
 
   it('a successful recheck re-enables a disabled venue', () => {
-    setVenueEnabled('bybit-rest', false);
+    // Auto-disabled (checker), not manually — manual disables survive probes.
+    persistVenueOutcomes([{ key: 'bybit-rest', status: 'unavailable' }]);
     expect(isVenueDisabled('bybit-rest')).toBe(true);
     persistVenueOutcomes([{ key: 'bybit-rest', status: 'available' }]);
     expect(isVenueDisabled('bybit-rest')).toBe(false);
@@ -182,7 +185,8 @@ describe('checker outcome writes', () => {
   });
 
   it('applyVenueOutcomes is pure (does not persist by itself)', () => {
-    setVenueEnabled('okx-rest', false);
+    // Auto-disabled via the checker path, so `available` re-enables.
+    persistVenueOutcomes([{ key: 'okx-rest', status: 'unavailable' }]);
     const next = applyVenueOutcomes(readVenueState(), [{ key: 'okx-rest', status: 'available' }]);
     expect(next.disabled).toEqual([]);
     // The document is untouched until the caller persists.
@@ -198,6 +202,85 @@ describe('checker outcome writes', () => {
     writeVenueCheckScopeAndNotify('native');
     expect(venueManagerScope()).toBe('native');
     expect(readVenueState().scope).toBe('native');
+  });
+});
+
+describe('manual-disable provenance (manual wins over probes)', () => {
+  it('a manual disable survives an available outcome', () => {
+    setVenueEnabled('binance-rest', false);
+    persistVenueOutcomes([{ key: 'binance-rest', status: 'available' }]);
+    const st = readVenueState();
+    expect(st.disabled).toEqual(['binance-rest']);
+    expect(st.manualDisabled).toEqual(['binance-rest']);
+    expect(isVenueDisabled('binance-rest')).toBe(true);
+  });
+
+  it('an auto-disabled venue re-enables on an available outcome', () => {
+    persistVenueOutcomes([{ key: 'bybit-rest', status: 'unavailable' }]);
+    expect(isVenueDisabled('bybit-rest')).toBe(true);
+    expect(readVenueState().manualDisabled).toEqual([]);
+    persistVenueOutcomes([{ key: 'bybit-rest', status: 'available' }]);
+    expect(isVenueDisabled('bybit-rest')).toBe(false);
+    expect(readVenueState().disabled).toEqual([]);
+  });
+
+  it('a manual enable clears provenance, so later outcomes apply normally', () => {
+    setVenueEnabled('mexc-rest', false);
+    setVenueEnabled('mexc-rest', true);
+    expect(readVenueState().manualDisabled).toEqual([]);
+    persistVenueOutcomes([{ key: 'mexc-rest', status: 'unavailable' }]);
+    expect(isVenueDisabled('mexc-rest')).toBe(true);
+    // That disable came from the checker, so a later available re-enables.
+    expect(readVenueState().manualDisabled).toEqual([]);
+    persistVenueOutcomes([{ key: 'mexc-rest', status: 'available' }]);
+    expect(isVenueDisabled('mexc-rest')).toBe(false);
+  });
+
+  it('an unavailable outcome disables without setting manual provenance', () => {
+    persistVenueOutcomes([{ key: 'okx-rest', status: 'unavailable' }]);
+    const st = readVenueState();
+    expect(st.disabled).toEqual(['okx-rest']);
+    expect(st.manualDisabled).toEqual([]);
+  });
+
+  it('a legacy document without manualDisabled treats its disabled set as manual', () => {
+    setItem(
+      VENUE_MANAGER_STATE_KEY,
+      JSON.stringify({ disabled: ['bybit-rest', 'ccxt:bitget'], scope: 'native+all' }),
+    );
+    const st = readVenueState();
+    expect(st.disabled).toEqual(['bybit-rest', 'ccxt:bitget']);
+    expect(st.manualDisabled).toEqual(['bybit-rest', 'ccxt:bitget']);
+    expect(st.scope).toBe('native+all');
+    persistVenueOutcomes([{ key: 'bybit-rest', status: 'available' }]);
+    expect(isVenueDisabled('bybit-rest')).toBe(true);
+    expect(isVenueDisabled('ccxt:bitget')).toBe(true);
+    // An unrelated venue still auto-disables and re-enables normally.
+    persistVenueOutcomes([{ key: 'okx-rest', status: 'unavailable' }]);
+    expect(isVenueDisabled('okx-rest')).toBe(true);
+    persistVenueOutcomes([{ key: 'okx-rest', status: 'available' }]);
+    expect(isVenueDisabled('okx-rest')).toBe(false);
+  });
+
+  it('a present manualDisabled key (even empty) is honored over the legacy rule', () => {
+    setItem(
+      VENUE_MANAGER_STATE_KEY,
+      JSON.stringify({ disabled: ['bybit-rest'], manualDisabled: [], scope: 'native+pinned' }),
+    );
+    const st = readVenueState();
+    expect(st.manualDisabled).toEqual([]);
+    persistVenueOutcomes([{ key: 'bybit-rest', status: 'available' }]);
+    expect(isVenueDisabled('bybit-rest')).toBe(false);
+  });
+
+  it('unknown outcomes still write nothing, including manualDisabled', () => {
+    setVenueEnabled('bybit-rest', false);
+    const before = readVenueState();
+    persistVenueOutcomes([
+      { key: 'bybit-rest', status: 'unknown' },
+      { key: 'ccxt:phemex', status: 'unknown' },
+    ]);
+    expect(readVenueState()).toEqual(before);
   });
 });
 

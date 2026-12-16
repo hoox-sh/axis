@@ -115,6 +115,10 @@ export const VenueManagerPanel = (): JSX.Element => {
   const [checking, setChecking] = createSignal<ReadonlySet<string>>(new Set());
   const [running, setRunning] = createSignal(false);
   let abortCtrl: AbortController | undefined;
+  // Monotonic run id — every startCheck claims the next value. Async steps
+  // (enumeration, probes) only write shared state while their run is still
+  // current; a superseded run (scope switch, reopen, close) is fully inert.
+  let runSeq = 0;
 
   onCleanup(() => {
     abortCtrl?.abort();
@@ -135,21 +139,33 @@ export const VenueManagerPanel = (): JSX.Element => {
     applyVenueOutcomesAndNotify([{ key: r.key, status: r.status }]);
   };
 
-  const startCheck = async (only?: readonly VenueCheckTarget[]): Promise<void> => {
+  const startCheck = async (
+    only?: readonly VenueCheckTarget[],
+    scopeOverride?: VenueCheckScope,
+  ): Promise<void> => {
     abortCtrl?.abort();
+    const seq = ++runSeq;
     const ctrl = new AbortController();
     abortCtrl = ctrl;
-    const scope = venueManagerScope();
+    const scope = scopeOverride ?? venueManagerScope();
     setRunning(true);
     try {
       let list: VenueCheckTarget[];
       if (only) {
+        // Per-venue recheck: merge into the existing rows, keep other rows.
         list = [...only];
       } else {
-        list = await enumerateCheckTargets(scope, {
+        // Full run: drop the previous scope's rows up front so a newly
+        // selected scope never shows stale rows while the gateway list
+        // resolves. Repopulated atomically once enumeration settles.
+        setTargets([]);
+        setResults(new Map());
+        setChecking(new Set<string>());
+        const enumerated = await enumerateCheckTargets(scope, {
           gatewayMode: activeCcxtGateway(),
         });
-        if (ctrl.signal.aborted) return;
+        if (seq !== runSeq || ctrl.signal.aborted) return;
+        list = enumerated;
         setTargets(list);
         setResults(new Map());
       }
@@ -163,13 +179,18 @@ export const VenueManagerPanel = (): JSX.Element => {
         gatewayMode: activeCcxtGateway(),
         signal: ctrl.signal,
         targets: list,
-        onResult: (r) => applyOutcome(r),
+        onResult: (r) => {
+          // A superseded run's late probes must not touch the current
+          // run's rows or the persisted disabled set.
+          if (seq !== runSeq) return;
+          applyOutcome(r);
+        },
       });
     } finally {
-      if (abortCtrl === ctrl) {
+      if (seq === runSeq) {
         setRunning(false);
         setChecking(new Set<string>());
-        abortCtrl = undefined;
+        if (abortCtrl === ctrl) abortCtrl = undefined;
       }
     }
   };
@@ -178,8 +199,18 @@ export const VenueManagerPanel = (): JSX.Element => {
   createEffect(
     () => isVenueManagerOpen(),
     (open) => {
-      if (open) void untrack(() => startCheck());
-      else abortCtrl?.abort();
+      if (open) {
+        void untrack(() => startCheck());
+      } else {
+        // Invalidate any in-flight run: late probes from it must not
+        // re-pollute the closed modal or a future reopen, and `running`
+        // must not stay stuck true.
+        runSeq += 1;
+        abortCtrl?.abort();
+        abortCtrl = undefined;
+        setRunning(false);
+        setChecking(new Set<string>());
+      }
     },
   );
 
@@ -234,7 +265,9 @@ export const VenueManagerPanel = (): JSX.Element => {
   const selectScope = (scope: VenueCheckScope): void => {
     if (scope === venueManagerScope()) return;
     writeVenueCheckScopeAndNotify(scope);
-    if (isVenueManagerOpen()) void untrack(() => startCheck());
+    // Solid reads in the same tick as the write see the previous value,
+    // so pass the freshly written scope explicitly instead of re-reading.
+    if (isVenueManagerOpen()) void untrack(() => startCheck(undefined, scope));
   };
 
   const recheckOne = (t: VenueCheckTarget): void => {

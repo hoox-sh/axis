@@ -27,12 +27,18 @@
  * starts enabled, and a checker that could not decide (unknown) never
  * writes.
  *
+ * Provenance: `manualDisabled` records which of the `disabled` keys the
+ * user switched off by hand. A manual disable wins over later checker
+ * probes — an `available` outcome never re-enables a manually disabled
+ * venue. Absent from / not in `manualDisabled`, `disabled` is read as
+ * auto-disabled and behaves as before.
+ *
  * @module data/venue-state
  */
 
 import { getFlag, getJson, setFlag, setJson } from '../utils/storage';
 
-/** localStorage key holding the `{ disabled, scope }` JSON document. */
+/** localStorage key holding the `{ disabled, manualDisabled, scope }` JSON document. */
 export const VENUE_MANAGER_STATE_KEY = 'axis.venueManager.state';
 
 /** localStorage flag: the Venue Manager has auto-opened once already. */
@@ -54,6 +60,12 @@ const SCOPES: readonly VenueCheckScope[] = ['native', 'native+pinned', 'native+a
 export interface VenueManagerState {
   /** Venue keys disabled by the checker or by hand (sorted, deduped). */
   disabled: string[];
+  /**
+   * Subset of `disabled` the user switched off by hand (sorted, deduped).
+   * An `available` checker outcome never re-enables these; only a manual
+   * re-enable clears them.
+   */
+  manualDisabled: string[];
   /** Last-chosen checker scope. */
   scope: VenueCheckScope;
 }
@@ -88,14 +100,24 @@ function sanitizeDisabled(raw: unknown): string[] {
  * Parse the persisted state. Corrupt / missing / partial documents fall
  * back to defaults (all venues enabled, default scope) — storage is never
  * allowed to brick the picker.
+ *
+ * Legacy migration: a document without a `manualDisabled` key entirely
+ * predates provenance tracking, so its whole `disabled` set is treated as
+ * manual — a pre-upgrade user's hidden venues are never silently
+ * re-enabled by an automatic probe. A present `manualDisabled` key (even
+ * an empty array) is honored as-is.
  */
 export function readVenueState(): VenueManagerState {
   const raw = getJson<Record<string, unknown>>(VENUE_MANAGER_STATE_KEY);
   if (!raw || typeof raw !== 'object') {
-    return { disabled: [], scope: DEFAULT_VENUE_CHECK_SCOPE };
+    return { disabled: [], manualDisabled: [], scope: DEFAULT_VENUE_CHECK_SCOPE };
   }
+  const disabled = sanitizeDisabled(raw['disabled']);
+  const manualDisabled =
+    'manualDisabled' in raw ? sanitizeDisabled(raw['manualDisabled']) : disabled;
   return {
-    disabled: sanitizeDisabled(raw['disabled']),
+    disabled,
+    manualDisabled,
     scope: sanitizeScope(raw['scope']),
   };
 }
@@ -104,6 +126,7 @@ export function readVenueState(): VenueManagerState {
 export function writeVenueState(state: VenueManagerState): void {
   setJson(VENUE_MANAGER_STATE_KEY, {
     disabled: sanitizeDisabled(state.disabled),
+    manualDisabled: sanitizeDisabled(state.manualDisabled),
     scope: sanitizeScope(state.scope),
   });
 }
@@ -113,17 +136,25 @@ export function isVenueDisabled(key: string): boolean {
   return readVenueState().disabled.includes(key);
 }
 
+function toggleKey(list: string[], k: string, enabled: boolean): string[] {
+  return enabled ? list.filter((d) => d !== k) : [...new Set([...list, k])].sort();
+}
+
 /**
  * Enable or disable one venue by key and persist. Returns the new state.
+ *
+ * A manual disable marks the key in `manualDisabled` so later checker
+ * probes cannot re-enable it; a manual enable clears both.
  */
 export function setVenueEnabled(key: string, enabled: boolean): VenueManagerState {
   const k = String(key || '').trim();
   const cur = readVenueState();
   if (!k) return cur;
-  const next = enabled
-    ? cur.disabled.filter((d) => d !== k)
-    : [...new Set([...cur.disabled, k])].sort();
-  const state = { disabled: next, scope: cur.scope };
+  const state = {
+    disabled: toggleKey(cur.disabled, k, enabled),
+    manualDisabled: toggleKey(cur.manualDisabled, k, enabled),
+    scope: cur.scope,
+  };
   writeVenueState(state);
   return state;
 }
@@ -131,7 +162,11 @@ export function setVenueEnabled(key: string, enabled: boolean): VenueManagerStat
 /** Persist the chosen checker scope, keeping the disabled set untouched. */
 export function writeVenueCheckScope(scope: VenueCheckScope): VenueManagerState {
   const cur = readVenueState();
-  const state = { disabled: cur.disabled, scope: sanitizeScope(scope) };
+  const state = {
+    disabled: cur.disabled,
+    manualDisabled: cur.manualDisabled,
+    scope: sanitizeScope(scope),
+  };
   writeVenueState(state);
   return state;
 }
@@ -139,23 +174,31 @@ export function writeVenueCheckScope(scope: VenueCheckScope): VenueManagerState 
 /**
  * Fold checker outcomes into the state document.
  *
- * `available` enables, `unavailable` disables, `unknown` writes nothing —
- * a middle tier (datafeed gateway) being down must never bulk-disable the
- * long tail. Pure: callers persist the result.
+ * `available` re-enables, but never a venue the user disabled by hand —
+ * `manualDisabled` wins over the probe. `unavailable` disables without
+ * touching manual provenance. `unknown` writes nothing — a middle tier
+ * (datafeed gateway) being down must never bulk-disable the long tail.
+ * Pure: callers persist the result.
  */
 export function applyVenueOutcomes(
   state: VenueManagerState,
   outcomes: readonly VenueOutcome[],
 ): VenueManagerState {
   const disabled = new Set(state.disabled);
+  const manualDisabled = new Set(state.manualDisabled);
   for (const o of outcomes) {
     const k = String(o?.key ?? '').trim();
     if (!k) continue;
-    if (o.status === 'available') disabled.delete(k);
-    else if (o.status === 'unavailable') disabled.add(k);
+    if (o.status === 'available') {
+      if (!manualDisabled.has(k)) disabled.delete(k);
+    } else if (o.status === 'unavailable') disabled.add(k);
     // 'unknown' — leave the current state untouched.
   }
-  return { disabled: [...disabled].sort(), scope: state.scope };
+  return {
+    disabled: [...disabled].sort(),
+    manualDisabled: [...manualDisabled].sort(),
+    scope: state.scope,
+  };
 }
 
 /**
@@ -195,6 +238,10 @@ export function consumeVenueManagerFirstRun(): boolean {
 
 /** Tests only — clear both persisted documents. */
 export function _resetVenueStateForTests(): void {
-  setJson(VENUE_MANAGER_STATE_KEY, { disabled: [], scope: DEFAULT_VENUE_CHECK_SCOPE });
+  setJson(VENUE_MANAGER_STATE_KEY, {
+    disabled: [],
+    manualDisabled: [],
+    scope: DEFAULT_VENUE_CHECK_SCOPE,
+  });
   setFlag(VENUE_MANAGER_FIRST_RUN_KEY, false);
 }
