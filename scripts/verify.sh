@@ -36,8 +36,8 @@ OKF_CMD='okn --no-telemetry validate --spec 0.2 okf'
 # Prettier). The tree carries pre-existing drift, tracked by
 # fix-repo-wide-prettier-drift-822-5a479eae, so the pre-commit gate checks only
 # the files this commit stages. A repo-wide `--check .` here fails on files the
-# author did not touch. pre-push/all keep the full-tree check until that drift
-# card is settled.
+# author did not touch. pre-push scopes the check to the pushed delta (HEAD vs
+# merge-base with origin/main) the same way; `all` keeps the full-tree check.
 format_staged() {
   local files status=0
   files="$(mktemp 2>/dev/null || mktemp -t oo-format)"
@@ -49,9 +49,43 @@ format_staged() {
   rm -f "$files"
   return "$status"
 }
+format_pushed() {
+  local base files status=0
+  base="$(git merge-base HEAD origin/main 2>/dev/null)"
+  if [ -z "$base" ]; then
+    base="$(git rev-parse HEAD~1 2>/dev/null)"
+  fi
+  if [ -z "$base" ]; then
+    # Both bases failed: never silently no-op the gate, fall back to the
+    # full-tree check.
+    bunx prettier --check .
+    return $?
+  fi
+  files="$(mktemp 2>/dev/null || mktemp -t oo-format)"
+  if ! git diff --name-only --diff-filter=ACMR "$base" HEAD -z >"$files"; then
+    rm -f "$files"
+    bunx prettier --check .
+    return $?
+  fi
+  if [ ! -s "$files" ]; then
+    # Pushed delta touches no checkable paths: nothing to verify.
+    rm -f "$files"
+    return 0
+  fi
+  xargs -0 bunx prettier --check --ignore-unknown <"$files"
+  status=$?
+  rm -f "$files"
+  return "$status"
+}
 if [ "$MODE" = "pre-commit" ]; then
   FORMAT_CMD='format_staged'
 fi
+if [ "$MODE" = "pre-push" ]; then
+  FORMAT_CMD='format_pushed'
+fi
+# 'all' intentionally keeps the full-tree `prettier --check .`: it is the
+# strictest mode and is meant for manual runs, not for blocking pushes while
+# the repo-wide drift card (fix-repo-wide-prettier-drift-822-5a479eae) is open.
 # /oo:custom
 # All checks detected.
 
