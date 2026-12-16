@@ -32,6 +32,7 @@ import { DEFAULT_BINDINGS, getDisplay } from './registry';
 import { detectPlatform } from './keys';
 import type { ShortcutDef } from './types';
 import { Modal } from '../Modal';
+import { Button, Kbd } from '../kit';
 import { cleanupCollector } from '../../store/cleanup-collector';
 
 const SCOPE_ORDER: ShortcutDef['scope'][] = ['app', 'editor', 'chart', 'palette'];
@@ -107,14 +108,9 @@ export const ShortcutsModal: Component = (): JSX.Element => {
       footer={
         <>
           <span class="sc-hint">Recording a new chord? Settings → Keyboard</span>
-          <button
-            type="button"
-            class="sc-btn sc-btn-primary"
-            onClick={close}
-            data-testid="axis-shortcuts-done"
-          >
+          <Button variant="primary" onClick={close} testId="axis-shortcuts-done">
             Done
-          </button>
+          </Button>
         </>
       }
     >
@@ -132,7 +128,7 @@ export const ShortcutsModal: Component = (): JSX.Element => {
                   >
                     <span class="text-text">{def.description}</span>
                     <Show when={chord} fallback={<span class="sc-hint">—</span>}>
-                      <kbd class="sc-kbd">{chord}</kbd>
+                      <Kbd>{chord}</Kbd>
                     </Show>
                   </div>
                 );

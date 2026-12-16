@@ -37,6 +37,7 @@ import type { JSX } from '@solidjs/web';
 import { useEventListener } from './use-event-listener';
 import { installFocusTrap } from './focus-trap';
 import { Icons } from './icons';
+import { IconButton } from './kit/Button';
 
 /** Props for {@link Modal}. */
 export interface ModalProps {
@@ -184,16 +185,15 @@ function ModalShell(props: ModalProps) {
           </div>
           <div class="sc-dialog-header-actions">
             {props.headerActions}
-            <button
-              type="button"
-              class="sc-btn sc-btn-ghost sc-dialog-icon-btn sc-dialog-close"
+            <IconButton
+              variant="ghost"
+              class="sc-dialog-icon-btn sc-dialog-close"
               onClick={close}
-              aria-label={props.closeLabel ?? 'Close'}
+              ariaLabel={props.closeLabel ?? 'Close'}
               disabled={props.closeDisabled}
-              data-testid={props.closeTestId}
-            >
-              <Icons.x />
-            </button>
+              testId={props.closeTestId}
+              icon={<Icons.x />}
+            />
           </div>
         </div>
 

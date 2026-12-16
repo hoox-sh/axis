@@ -48,7 +48,7 @@ variable "GIT_SHA" {
 }
 
 variable "VERSION" {
-  default = "2.32.1"
+  default = "2.33.0"
 }
 
 variable "CACHE_DIR" {

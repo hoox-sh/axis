@@ -72,6 +72,7 @@ import { combineAbortSignals } from '../utils/fetch-timeout';
 import { engineApiKeyForRequest, engineHeaders } from './request-headers';
 import { mapEnginePayload, normalizeOverlayFlag, payloadEngineTimes } from './result-mapper';
 import { engineFamilyForText } from '../plugins/engine-family';
+import { PYNE_WHEEL_FILE } from './pyne-version';
 import {
   callPyodideRunScript,
   formatPyodideBridgeError,
@@ -985,7 +986,7 @@ export function prefetchPyodideAssets(indexUrl?: string): void {
   if (typeof location !== 'undefined') {
     const origin = location.origin;
     for (const path of [
-      '/vendor/pynescript-0.7.6-py3-none-any.whl',
+      `/vendor/${PYNE_WHEEL_FILE}`,
       '/vendor/antlr4_python3_runtime-4.13.2-py3-none-any.whl',
       '/pyodide/pynescript_runtime.py',
     ]) {

@@ -95,11 +95,14 @@ export function StudioColorInput(props: {
 
   return (
     <div
-      class={["ax-color-input", {
-        'is-invalid': invalid(),
-        'is-focused': focused(),
-        'is-disabled': !!props.disabled,
-      }]}
+      class={[
+        'ax-color-input',
+        {
+          'is-invalid': invalid(),
+          'is-focused': focused(),
+          'is-disabled': !!props.disabled,
+        },
+      ]}
       data-testid={props.testId}
     >
       <span class="ax-color-input-swatch" title="Pick a color">
@@ -113,7 +116,7 @@ export function StudioColorInput(props: {
         />
       </span>
       <input
-        id={props.id}
+        id={props.id ?? field?.controlId}
         type="text"
         class="ax-input ax-input--mono ax-color-input-text"
         value={draft()}
@@ -123,6 +126,7 @@ export function StudioColorInput(props: {
         autocomplete="off"
         disabled={props.disabled}
         aria-invalid={invalid() ? 'true' : undefined}
+        aria-required={field?.required ? 'true' : undefined}
         aria-describedby={describedBy()}
         title={
           invalid()

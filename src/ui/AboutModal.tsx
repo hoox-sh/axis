@@ -27,11 +27,12 @@
 import { type Component, createSignal } from 'solid-js';
 import { Modal } from './Modal';
 import { HooxLogo } from './HooxLogo';
+import { Button } from './kit';
 import { APP_VERSION } from '../version';
+import { PYNE_VERSION } from '../engines/pyne-version';
 
 /** App + engine versions shown in the about chrome. */
 const AXIS_VERSION = APP_VERSION;
-const PYNE_VERSION = '0.4.4';
 
 const LINKS = {
   axis: 'https://hoox.sh/axis',
@@ -77,14 +78,9 @@ export const AboutModal: Component = (): JSX.Element => {
       closeTestId="axis-about-close"
       headerLead={<HooxLogo size="l" class="text-accent flex-shrink-0" />}
       footer={
-        <button
-          type="button"
-          class="sc-btn sc-btn-primary px-3"
-          onClick={close}
-          data-testid="axis-about-done"
-        >
+        <Button variant="primary" onClick={close} testId="axis-about-done">
           Close
-        </button>
+        </Button>
       }
     >
       {/* Versions */}

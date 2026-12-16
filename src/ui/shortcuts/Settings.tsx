@@ -36,6 +36,7 @@ import {
   StudioStatus,
   useMicrofeedback,
 } from '../studio';
+import { Kbd } from '../kit';
 import { DEFAULT_BINDINGS, detectConflicts, getDisplay } from './registry';
 import { detectPlatform } from './keys';
 import { useRecordChord } from './use-record-chord';
@@ -57,7 +58,7 @@ const SCOPE_FILTERS: Array<{ id: 'all' | ShortcutDef['scope']; label: string }> 
 ];
 
 /** Settings → Keyboard: record / reset shortcut bindings. */
-export const KeyboardSettingsPanel: Component = () : JSX.Element => {
+export const KeyboardSettingsPanel: Component = (): JSX.Element => {
   const overrides = () => store.shortcuts?.overrides ?? {};
   const platform = detectPlatform();
   const [scopeFilter, setScopeFilter] = createSignal<'all' | ShortcutDef['scope']>('all');
@@ -141,7 +142,8 @@ export const KeyboardSettingsPanel: Component = () : JSX.Element => {
     stop();
   };
 
-  const platformLabel = () => (platform === 'mac' ? 'macOS' : platform === 'win' ? 'Windows' : 'Linux');
+  const platformLabel = () =>
+    platform === 'mac' ? 'macOS' : platform === 'win' ? 'Windows' : 'Linux';
 
   return (
     <StudioSection
@@ -250,7 +252,7 @@ export const KeyboardSettingsPanel: Component = () : JSX.Element => {
                     </span>
                   </Show>
                   <Show when={!isRecording() && chord()}>
-                    <kbd class="sc-kbd">{chord()}</kbd>
+                    <Kbd>{chord()}</Kbd>
                   </Show>
                   <Show when={!isRecording() && !chord()}>
                     <span class="sc-hint">—</span>
@@ -287,13 +289,9 @@ export const KeyboardSettingsPanel: Component = () : JSX.Element => {
                             title="Restore the default chord for this binding"
                             testId={`axis-keyboard-restore-${def.id}`}
                             onClick={async () => {
-                              setStore(
-                                'shortcuts',
-                                'overrides',
-                                (bag) => {
-                                  delete bag[def.id];
-                                },
-                              );
+                              setStore('shortcuts', 'overrides', (bag) => {
+                                delete bag[def.id];
+                              });
                               persist();
                             }}
                           >

@@ -9,13 +9,17 @@ humans **must keep it updated** on every release (see `AGENTS.md` § Changelog &
 Format roughly follows [Keep a Changelog](https://keepachangelog.com/) with
 commit SHAs for traceability.
 
-_Generated/updated: 2026-12-14 · 1139 commits · describe-tag: `v2.32.1`_
+_Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 
 ---
 
-## [Unreleased]
+## [2.33.0] — 2026-12-16
+
+Tag `v2.33.0` · 2026-12-16.
 
 ### Added
+
+- **Unified AXIS UI kit (`src/ui/kit`).** One documented public entry point now re-exports the existing compact (`sc-*`), studio (`ax-*`), and design-exploration (`axd-*`) primitives and adds the missing compact ones: `Button`/`IconButton` (`.sc-btn` variants, sizes, loading/active, required icon label), `Checkbox` (`.sc-settings-check` with generated id + hint description), `Panel` (`.sc-panel` on 4/8 spacing and 6px panel radius), `Badge` (non-interactive `.sc-badge` with chip radius and 10px floor), and `Kbd` (`.sc-kbd`). `Field`/`Input`/`Select`/`Textarea`/`Toggle`/`Hint`/`Card`/`Section`/`Chip`/`Status`/`Tabs`/`Modal`/`Dialog`/`Popover`/`EmptyState`/`Loader` are stable aliases over the existing implementations; existing imports and compatibility re-exports are preserved. `src/ui/kit/README.md` documents the style layers and contract. Added the missing `.sc-btn-sm` and `.sc-btn-danger` rules, checkbox `:focus-visible` ring, and reduced-motion-safe `.sc-btn-spin`. `StudioField` now generates and publishes a control id plus `aria-required` through `StudioFieldContext` so labels/hints/errors wire without threading ids. Representative consumers migrated: `Modal`/`SymbolModal` close + refresh icon buttons (`IconButton`), `AboutModal` and `ShortcutsModal` footers (`Button`), `ShortcutsModal`/Keyboard settings chords (`Kbd`), and the cloud/git library storage forms (`Panel`/`Field`/`Input`/`Select`/`Badge`/`Button`). Studio `--radius-surface` moved from the off-scale 8px override back to `--radius-panel` (6px). Audit, library map, remaining migration targets, and verification live in `.oo/proofs/ui-component-library.md`; contracts pinned by `tests/ui-kit.test.ts`.
 
 - **Venue Manager — probe venue availability, keep the picker honest.** A new modal auto-opens once on the very first visit (persisted `axis.firstUse.venueManagerSeen` flag, consumed at open time so a crash cannot loop it) and stays reachable from the Topbar next to the Venue picker and from Settings → Data. It runs a venue availability checker whose scope is user-selectable — **Native only · Native + pinned CCXT · Native + all CCXT** (default `native+pinned` so the first visit stays fast; the choice persists). Native venues are probed through their registered source plugin's `fetchHistorical` — the exact call path a chart load uses, Binance worker-first/direct fallback included — and CCXT venues through a minimal `/ohlcv` call on the datafeed gateway, enumerated from the gateway's own `/health` list. Reachable venues become enabled; unreachable ones are disabled and hidden from the Topbar and Mobile Venue pickers until they recover, staying greyed in the manager with per-venue Recheck and Recheck all. A datafeed gateway that is down never bulk-disables the long tail: every CCXT venue is reported _unknown_ ("gateway unreachable") and nothing is written; the same no-verdict rule applies to aborted runs (modal close) and exhausted run budgets. A stored source pointing at a now-disabled venue keeps round-tripping — the active token stays selectable, labelled "— unavailable", with a warning banner in the manager.
 
@@ -50,6 +54,14 @@ _Generated/updated: 2026-12-14 · 1139 commits · describe-tag: `v2.32.1`_
 - **Status-bar density settings.** `telemetry.hud.compact`, `telemetry.hud.diagnostics`, and the never-read `telemetry.hud.overlay` are gone from the store type, defaults, hydration, persist payload, `resetUiLayout`, Settings → General, and the MCP `settings.set` allowlist / `settings.get` snapshot (`telemetry.hudCompact`). One density replaces the compact/diagnostics chip modes and their raw chip row; previously stored values are ignored on hydrate and stop persisting. The Status HUD settings section keeps only “Ask to share on errors”.
 
 - **Unused dependencies.** `zod` is removed from `worker/` (no imports remain) and `protobufjs` from `packages/datafeed/` (the ccxt path never imported it), so neither is installed or bundled by its package.
+
+### Fixed
+
+- **Superseded venue checker runs no longer overwrite the active scope.** Rows clear before the gateway enumeration, in-flight runs are invalidated on close/switch, and the freshly chosen scope is applied explicitly.
+
+- **A venue disabled by hand stays hidden even when a later check finds it available.** Manual disables now carry provenance (`manualDisabled` in `axis.venueManager.state`); checker `available` outcomes re-enable only venues that were auto-disabled, and a manual re-enable clears provenance. Documents persisted before this change lack the key entirely, and their `disabled` set is then treated as manual — never silently re-enabled by a probe.
+
+- **About modal showed PYNE 0.4.4.** The modal hardcoded `0.4.4` while AXIS vendors pynescript-0.7.6. The shipped wheel version is now a single source (`src/engines/pyne-version.ts`) consumed by the modal, the engine prefetch, and the Pyodide worker — the displayed version can no longer drift from the bundled wheel.
 
 ## [2.32.1] — 2026-12-04
 
@@ -2661,10 +2673,13 @@ Security and performance release from the multi-agent **harden-perf** audit
 
 ## Full history (recursive)
 
-### 2026-12 (17 commits)
+### 2026-12 (26 commits)
 
 #### Features
 
+- `92cdba24` (2026-12-16) — feat(ui): polish shared modal shell layout and design
+- `0619dd2f` (2026-12-14) — feat(ui): status bar v3 — minimal signal line
+- `d1a82477` (2026-12-14) — feat(venues): venue manager with first-run availability checker and picker filtering
 - `f1888e45` (2026-12-04) — feat(cli)!: commander 15 and Node 22.12 floor, release 0.4.0
 - `98ddd3ce` (2026-12-04) — feat(theme): rebuild the theme studio for v2.32.0
 - `9366a215` (2026-12-02) — feat(ui): refine the price ticker marquee
@@ -2673,11 +2688,17 @@ Security and performance release from the multi-agent **harden-perf** audit
 
 #### Fixes
 
+- `9f3c441f` (2026-12-16) — fix(venue): stop superseded checker runs from overwriting the active scope
+- `7f0b3ade` (2026-12-15) — fix(venues): venue picker keeps its value when the manager mutates the list
+- `df25c28b` (2026-12-15) — fix(ui): venue manager first-run auto-open never ambushes e2e builds
+- `ed425ac8` (2026-12-14) — fix(changelog): prettier-clean generated history (escape bare asterisks)
 - `02f11a0e` (2026-12-04) — fix(hooks): pre-commit checks only what the author touched
 - `bbbf837a` (2026-12-04) — fix(docker): include Bun patch files in image builds
 
 #### Documentation
 
+- `7c8880d3` (2026-12-15) — docs(okf): refresh bundle to match tree
+- `00df3c6c` (2026-12-14) — docs(okf): refresh bundle to match tree
 - `efcc10da` (2026-12-04) — docs(proof): record TS7 dependency verification
 - `cc4e23df` (2026-12-04) — docs(changelog): record TypeScript 7 and dependency refresh
 

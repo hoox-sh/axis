@@ -70,23 +70,27 @@ export function StudioTextarea(props: {
 
   return (
     <div
-      class={[`ax-textarea-shell${props.class ? ` ${props.class}` : ''}`, {
-        'is-invalid': !!props.invalid,
-        'is-disabled': !!props.disabled,
-        'is-autosize': !!props.autosize,
-        'ax-textarea-shell--mono': !!props.mono,
-      }]}
+      class={[
+        `ax-textarea-shell${props.class ? ` ${props.class}` : ''}`,
+        {
+          'is-invalid': !!props.invalid,
+          'is-disabled': !!props.disabled,
+          'is-autosize': !!props.autosize,
+          'ax-textarea-shell--mono': !!props.mono,
+        },
+      ]}
     >
       <textarea
         ref={areaEl}
-        id={props.id}
-        class={["ax-input ax-textarea", { 'ax-input--mono': !!props.mono }]}
+        id={props.id ?? field?.controlId}
+        class={['ax-input ax-textarea', { 'ax-input--mono': !!props.mono }]}
         value={props.value ?? ''}
         placeholder={props.placeholder}
         rows={props.autosize ? 1 : (props.rows ?? 3)}
         disabled={props.disabled}
         readonly={props.readonly}
-        aria-invalid={props.invalid  ? 'true' : undefined}
+        aria-invalid={props.invalid ? 'true' : undefined}
+        aria-required={field?.required ? 'true' : undefined}
         aria-describedby={describedBy()}
         aria-label={props.ariaLabel}
         maxlength={props.maxLength}
@@ -104,10 +108,13 @@ export function StudioTextarea(props: {
       />
       <Show when={props.showCount && props.maxLength}>
         <span
-          class={["ax-input-count", {
-            'is-near': nearLimit(),
-            'is-over': live().length > (props.maxLength ?? 0),
-          }]}
+          class={[
+            'ax-input-count',
+            {
+              'is-near': nearLimit(),
+              'is-over': live().length > (props.maxLength ?? 0),
+            },
+          ]}
           aria-hidden="true"
         >
           {live().length}/{props.maxLength}

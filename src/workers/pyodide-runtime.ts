@@ -17,6 +17,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { PYNE_WHEEL_FILE } from '../engines/pyne-version';
+
 /**
  * Pyodide runtime helpers shared by the Web Worker (`pyodide.worker.ts`) and
  * the main-thread engine (`engines/catalog.ts`, used only as the in-thread
@@ -194,7 +196,7 @@ export async function installPynescriptRuntime(py: PyodideLike, origin: string):
   // which are not needed for in-browser evaluate and are NOT vendored under
   // /pyodide/v0.29.5/ — micropip would 404 them on the self-hosted index.
   // Second positional arg alone is keep_going, not deps (micropip 0.6).
-  const wheelUrl = `${origin}/vendor/pynescript-0.7.6-py3-none-any.whl`;
+  const wheelUrl = `${origin}/vendor/${PYNE_WHEEL_FILE}`;
   const antlrUrl = `${origin}/vendor/antlr4_python3_runtime-4.13.2-py3-none-any.whl`;
   await assertZipAsset(wheelUrl, 'pynescript wheel');
   await assertZipAsset(antlrUrl, 'antlr4 wheel');

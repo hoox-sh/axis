@@ -12,7 +12,7 @@ import { type Component, Show } from 'solid-js';
 import { HooxLoader } from '../HooxLoader';
 import { Icons } from '../icons';
 import { manualTokenCreateUrl } from '../../storage/git-oauth';
-import { ScField } from '../Field';
+import { Badge, Button, Field, Input, Panel, Select } from '../kit';
 
 /**
  * Settings form for the Git storage provider (GitHub / GitLab). Purely
@@ -56,41 +56,37 @@ export const GitSettingsForm: Component<{
 }> = (props): JSX.Element => {
   const providerName = () => (props.provider === 'github' ? 'GitHub' : 'GitLab');
   return (
-    <div
-      class="border border-border p-2 flex flex-col gap-2 bg-bg-elev rounded-md"
-      data-testid="axis-git-settings"
-    >
-      <div class="text-[10px] text-text-dim uppercase tracking-wider">Git repository</div>
-      <ScField label="Provider">
-        <select
-          class="sc-input"
+    <Panel title="Git repository" testId="axis-git-settings">
+      <Field label="Provider">
+        <Select
+          compact
           value={props.provider}
-          onChange={(e) => props.onProvider(e.currentTarget.value as 'github' | 'gitlab')}
-          data-testid="axis-git-provider"
+          onChange={(value) => props.onProvider(value as 'github' | 'gitlab')}
+          testId="axis-git-provider"
         >
           <option value="github">GitHub</option>
           <option value="gitlab">GitLab</option>
-        </select>
-      </ScField>
+        </Select>
+      </Field>
 
       <div class="flex flex-col gap-1.5">
         <Show
           when={props.token.trim()}
           fallback={
             <div class="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                class="sc-btn sc-btn-primary text-[10px] inline-flex items-center gap-1"
-                data-testid="axis-git-connect"
+              <Button
+                size="sm"
+                variant="primary"
+                testId="axis-git-connect"
                 disabled={props.oauthBusy || props.busy}
                 onClick={props.onConnect}
                 title="Authorize via device flow (Worker proxies forge OAuth)"
+                icon={props.oauthBusy ? <HooxLoader size="xs" /> : <Icons.externalLink size={12} />}
               >
-                {props.oauthBusy ? <HooxLoader size="xs" /> : <Icons.externalLink size={12} />}
                 Connect with {providerName()}
-              </button>
+              </Button>
               <a
-                class="sc-btn sc-btn-ghost text-[10px] inline-flex items-center gap-1 no-underline"
+                class="sc-btn sc-btn-ghost sc-btn-sm inline-flex items-center gap-1 no-underline"
                 href={manualTokenCreateUrl(props.provider)}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -105,21 +101,21 @@ export const GitSettingsForm: Component<{
             class="flex items-center gap-2 flex-wrap text-[10px]"
             data-testid="axis-git-connected"
           >
-            <span class="text-accent-2 font-semibold">
+            <Badge tone="success">
               Connected
               <Show when={props.oauthLogin || props.owner}>
                 {' '}
                 as {props.oauthLogin || props.owner}
               </Show>
-            </span>
-            <button
-              type="button"
-              class="sc-btn sc-btn-ghost text-[10px]"
-              data-testid="axis-git-disconnect"
+            </Badge>
+            <Button
+              size="sm"
+              variant="ghost"
+              testId="axis-git-disconnect"
               onClick={props.onDisconnect}
             >
               Disconnect
-            </button>
+            </Button>
           </div>
         </Show>
 
@@ -143,88 +139,96 @@ export const GitSettingsForm: Component<{
                 Open verification page
               </a>
             </Show>
-            <button
-              type="button"
-              class="sc-btn sc-btn-ghost text-[10px] self-start"
-              onClick={props.onCancelOauth}
-            >
+            <Button size="sm" variant="ghost" class="self-start" onClick={props.onCancelOauth}>
               Cancel
-            </button>
+            </Button>
           </div>
         </Show>
       </div>
 
       <div class="grid grid-cols-2 gap-1.5">
-        <ScField label="Owner">
-          <input
-            class="sc-input font-mono text-[11px]"
+        <Field label="Owner">
+          <Input
+            compact
+            mono
             placeholder="owner / group"
             value={props.owner}
-            onInput={(e) => props.onOwner(e.currentTarget.value)}
+            onInput={props.onOwner}
             spellcheck={false}
             autocomplete="off"
-            data-testid="axis-git-owner"
+            testId="axis-git-owner"
+            clearable={false}
           />
-        </ScField>
-        <ScField label="Repository">
-          <input
-            class="sc-input font-mono text-[11px]"
+        </Field>
+        <Field label="Repository">
+          <Input
+            compact
+            mono
             placeholder="repo"
             value={props.repo}
-            onInput={(e) => props.onRepo(e.currentTarget.value)}
+            onInput={props.onRepo}
             spellcheck={false}
             autocomplete="off"
-            data-testid="axis-git-repo"
+            testId="axis-git-repo"
+            clearable={false}
           />
-        </ScField>
+        </Field>
       </div>
       <Show when={props.provider === 'gitlab'}>
-        <ScField label="Project id">
-          <input
-            class="sc-input font-mono text-[11px]"
+        <Field label="Project id">
+          <Input
+            compact
+            mono
             placeholder="group/repo"
             value={props.projectId}
-            onInput={(e) => props.onProjectId(e.currentTarget.value)}
+            onInput={props.onProjectId}
             spellcheck={false}
             autocomplete="off"
+            clearable={false}
           />
-        </ScField>
+        </Field>
       </Show>
       <div class="grid grid-cols-2 gap-1.5">
-        <ScField label="Branch">
-          <input
-            class="sc-input font-mono text-[11px]"
+        <Field label="Branch">
+          <Input
+            compact
+            mono
             placeholder="main"
             value={props.branch}
-            onInput={(e) => props.onBranch(e.currentTarget.value)}
+            onInput={props.onBranch}
             spellcheck={false}
             autocomplete="off"
+            clearable={false}
           />
-        </ScField>
-        <ScField label="Base path">
-          <input
-            class="sc-input font-mono text-[11px]"
+        </Field>
+        <Field label="Base path">
+          <Input
+            compact
+            mono
             placeholder="pyne-library"
             value={props.basePath}
-            onInput={(e) => props.onBasePath(e.currentTarget.value)}
+            onInput={props.onBasePath}
             spellcheck={false}
             autocomplete="off"
+            clearable={false}
           />
-        </ScField>
+        </Field>
       </div>
 
-      <button
-        type="button"
-        class="sc-btn sc-btn-ghost text-[10px] self-start"
+      <Button
+        size="sm"
+        variant="ghost"
+        class="self-start"
         onClick={props.onToggleAdvanced}
-        aria-expanded={(props.showAdvanced) ? 'true' : 'false'}
+        ariaExpanded={props.showAdvanced}
       >
         {props.showAdvanced ? 'Hide advanced' : 'Advanced (token / OAuth app)'}
-      </button>
+      </Button>
       <Show when={props.showAdvanced}>
-        <ScField label="Personal access token">
-          <input
-            class="sc-input font-mono text-[11px]"
+        <Field label="Personal access token">
+          <Input
+            compact
+            mono
             type="password"
             placeholder={
               props.provider === 'github'
@@ -232,43 +236,43 @@ export const GitSettingsForm: Component<{
                 : 'glpat-… — optional if connected'
             }
             value={props.token}
-            onInput={(e) => props.onToken(e.currentTarget.value)}
+            onInput={props.onToken}
             autocomplete="off"
             spellcheck={false}
-            data-testid="axis-git-token"
+            testId="axis-git-token"
+            clearable={false}
           />
-        </ScField>
-        <ScField label="OAuth app client id">
-          <input
-            class="sc-input font-mono text-[11px]"
+        </Field>
+        <Field label="OAuth app client id">
+          <Input
+            compact
+            mono
             placeholder="Optional if the Worker env is set"
             value={props.oauthClientId}
-            onInput={(e) => props.onOauthClientId(e.currentTarget.value)}
+            onInput={props.onOauthClientId}
             spellcheck={false}
             autocomplete="off"
-            data-testid="axis-git-oauth-client-id"
+            testId="axis-git-oauth-client-id"
+            clearable={false}
           />
-        </ScField>
-        <ScField label="API base">
-          <input
-            class="sc-input font-mono text-[11px]"
+        </Field>
+        <Field label="API base">
+          <Input
+            compact
+            mono
             placeholder="Optional, self-hosted"
             value={props.apiBase}
-            onInput={(e) => props.onApiBase(e.currentTarget.value)}
+            onInput={props.onApiBase}
             spellcheck={false}
             autocomplete="off"
+            clearable={false}
           />
-        </ScField>
+        </Field>
       </Show>
 
-      <button
-        type="button"
-        class="sc-btn sc-btn-ghost text-[10px]"
-        onClick={props.onSave}
-        data-testid="axis-git-save"
-      >
+      <Button size="sm" variant="ghost" onClick={props.onSave} testId="axis-git-save">
         Save git settings
-      </button>
+      </Button>
       <p class="text-[10px] text-text-faint m-0">
         <strong>Connect</strong> uses OAuth device flow via the Pro API or AXIS Worker (
         <code class="font-mono">POST /api/git/oauth/device/start</code>
@@ -279,6 +283,6 @@ export const GitSettingsForm: Component<{
         <code class="font-mono">{props.basePath || 'pyne-library'}/library/*.pyne</code>. Drafts
         stay local.
       </p>
-    </div>
+    </Panel>
   );
 };

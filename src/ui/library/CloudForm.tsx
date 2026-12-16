@@ -7,9 +7,9 @@
  * @module ui/library/CloudForm
  */
 
-import { type Component } from 'solid-js';
+import type { Component } from 'solid-js';
 import { BETA_COPY } from '../../engines/request-headers';
-import { ScField } from '../Field';
+import { Button, Field, Input, Panel } from '../kit';
 
 /**
  * Settings form for the AXIS cloud storage provider (Worker URL + API key).
@@ -27,40 +27,42 @@ export const CloudSettingsForm: Component<{
   onTest: () => void;
   onSave: () => void;
 }> = (props): JSX.Element => (
-  <div class="border border-border p-2 flex flex-col gap-2 bg-bg-elev rounded-md">
-    <div class="text-[10px] text-text-dim uppercase tracking-wider">Cloud credentials</div>
-    <ScField label="Worker URL">
-      <input
-        class="sc-input font-mono text-[11px]"
+  <Panel title="Cloud credentials">
+    <Field label="Worker URL">
+      <Input
+        compact
+        mono
         placeholder="https://…"
         value={props.endpoint}
-        onInput={(e) => props.onEndpoint(e.currentTarget.value)}
+        onInput={props.onEndpoint}
         spellcheck={false}
         autocomplete="off"
+        clearable={false}
       />
-    </ScField>
-    <ScField label="API key">
-      <input
-        class="sc-input font-mono text-[11px]"
-        placeholder="pn_…"
+    </Field>
+    <Field label="API key" hint={BETA_COPY}>
+      <Input
+        compact
+        mono
         type="password"
+        placeholder="pn_…"
         value={props.apiKey}
-        onInput={(e) => props.onApiKey(e.currentTarget.value)}
+        onInput={props.onApiKey}
         spellcheck={false}
         autocomplete="off"
+        clearable={false}
       />
-      <div class="text-[10px] text-text-dim">{BETA_COPY}</div>
-    </ScField>
+    </Field>
     <div class="flex flex-wrap gap-1.5">
-      <button type="button" class="sc-btn sc-btn-ghost text-[10px]" onClick={props.onGenerate}>
+      <Button size="sm" variant="ghost" onClick={props.onGenerate}>
         Generate demo key
-      </button>
-      <button type="button" class="sc-btn sc-btn-ghost text-[10px]" onClick={props.onTest}>
+      </Button>
+      <Button size="sm" variant="ghost" onClick={props.onTest}>
         Test connection
-      </button>
-      <button type="button" class="sc-btn sc-btn-ghost text-[10px]" onClick={props.onSave}>
+      </Button>
+      <Button size="sm" variant="ghost" onClick={props.onSave}>
         Save cloud settings
-      </button>
+      </Button>
     </div>
-  </div>
+  </Panel>
 );

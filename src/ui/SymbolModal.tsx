@@ -36,6 +36,7 @@ import {
 import { activeCcxtExchange, activeCcxtGateway } from '../data/credentials';
 import { Modal } from './Modal';
 import { Icons } from './icons';
+import { IconButton } from './kit';
 import { Spinner } from './Spinner';
 import {
   emptySymbolPicks,
@@ -261,16 +262,15 @@ export const SymbolModal: Component<SymbolModalProps> = (props): JSX.Element => 
       backdropClass="sc-dialog-backdrop--start"
       autoFocus={false}
       headerActions={
-        <button
-          type="button"
-          class="sc-btn sc-btn-ghost sc-dialog-icon-btn"
+        <IconButton
+          variant="ghost"
+          class="sc-dialog-icon-btn"
           onClick={() => refresh()}
           disabled={loading()}
           title="Refresh instrument list"
-          aria-label="Refresh instrument list"
-        >
-          <Icons.refresh />
-        </button>
+          ariaLabel="Refresh instrument list"
+          icon={<Icons.refresh />}
+        />
       }
       footer={
         <>

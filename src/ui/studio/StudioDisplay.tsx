@@ -11,8 +11,6 @@
 import { Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
-
-
 /**
  * Card container for studio content, with an optional kicker/title. When
  * `onClick` is supplied it renders as a button with `aria-pressed` reflecting
@@ -46,10 +44,10 @@ export function StudioCard(props: {
     return (
       <button
         type="button"
-        class={[className(), { 'is-on': !!props.selected }]}
+        class={className()}
         onClick={props.onClick}
         data-testid={props.testId}
-        aria-pressed={(!!props.selected) ? 'true' : 'false'}
+        aria-pressed={!!props.selected ? 'true' : 'false'}
       >
         {inner}
       </button>
@@ -99,11 +97,14 @@ export function StudioChip(props: {
   return (
     <button
       type="button"
-      class={["ax-chip", {
-        'is-on': !!props.pressed,
-        'is-disabled': !!props.disabled,
-      }]}
-      aria-pressed={(!!props.pressed) ? 'true' : 'false'}
+      class={[
+        'ax-chip',
+        {
+          'is-on': !!props.pressed,
+          'is-disabled': !!props.disabled,
+        },
+      ]}
+      aria-pressed={!!props.pressed ? 'true' : 'false'}
       disabled={props.disabled}
       onClick={() => {
         if (props.disabled) return;
@@ -152,7 +153,7 @@ export function StudioStatus(props: { status: StudioHealth; label?: string }): J
   // so cards showed a green/red dot next to a frozen "Unknown".
   return (
     <span
-      class={["ax-status", { [`ax-status--${props.status}`]: true }]}
+      class={['ax-status', { [`ax-status--${props.status}`]: true }]}
       data-status={props.status}
     >
       {studioHealthLabel(props.status, props.label)}

@@ -13,17 +13,28 @@
  * @module ui/studio/StudioField
  */
 
-import { createTrackedEffect, Show, createContext, createSignal, createUniqueId, onCleanup, useContext } from 'solid-js';
+import {
+  createTrackedEffect,
+  Show,
+  createContext,
+  createSignal,
+  createUniqueId,
+  onCleanup,
+  useContext,
+} from 'solid-js';
 import type { JSX } from '@solidjs/web';
-
 
 import { Icons } from '../icons';
 import { stepNativeInput } from './step-input';
 
-/** Ids a {@link StudioField} exposes to its control so hint/error text can be wired via `aria-describedby`. */
+/** Ids a {@link StudioField} exposes to its control so label/description text can be wired without threading ids. */
 export type StudioFieldContextValue = {
   hintId?: string;
   errorId?: string;
+  /** Generated (or caller-supplied `for`) control id used when the control has no `id` of its own. */
+  controlId?: string;
+  /** Whether the field is marked required, forwarded as `aria-required` by controls. */
+  required?: boolean;
 };
 
 /** Context published by {@link StudioField}; controls read it instead of receiving ids as props. */
@@ -97,6 +108,7 @@ export function StudioField(props: {
   const uid = createUniqueId();
   const hintId = () => (props.hint ? `${uid}-hint` : undefined);
   const errorId = () => (props.error ? `${uid}-error` : undefined);
+  const controlId = () => props.for || `${uid}-control`;
   const hasHead = () =>
     Boolean(props.label || props.labelEnd || props.counter || props.optional || props.required);
 
@@ -109,7 +121,7 @@ export function StudioField(props: {
       <Show when={hasHead()}>
         <div class="ax-field-head">
           <Show when={props.label}>
-            <label class="ax-label" for={props.for}>
+            <label class="ax-label" for={controlId()}>
               {props.label}
               <Show when={props.required}>
                 <span class="ax-field-req" aria-hidden="true">
@@ -129,7 +141,14 @@ export function StudioField(props: {
           </span>
         </div>
       </Show>
-      <StudioFieldContext value={{ hintId: hintId(), errorId: errorId() }}>
+      <StudioFieldContext
+        value={{
+          hintId: hintId(),
+          errorId: errorId(),
+          controlId: controlId(),
+          required: !!props.required,
+        }}
+      >
         {props.children}
       </StudioFieldContext>
       <Show when={props.hint}>
@@ -289,17 +308,20 @@ export function StudioInput(props: {
 
   return (
     <div
-      class={[`ax-input-shell${props.class ? ` ${props.class}` : ''}`, {
-        'ax-input-shell--mono': !!props.mono,
-        'ax-input-shell--number': props.type === 'number',
-        'ax-shell--compact': !!props.compact,
-        'is-invalid': !!props.invalid,
-        'is-valid': !!props.valid,
-        'is-disabled': !!props.disabled,
-        'is-readonly': !!props.readonly,
-        'is-loading': !!props.loading,
-        'has-value': live().length > 0,
-      }]}
+      class={[
+        `ax-input-shell${props.class ? ` ${props.class}` : ''}`,
+        {
+          'ax-input-shell--mono': !!props.mono,
+          'ax-input-shell--number': props.type === 'number',
+          'ax-shell--compact': !!props.compact,
+          'is-invalid': !!props.invalid,
+          'is-valid': !!props.valid,
+          'is-disabled': !!props.disabled,
+          'is-readonly': !!props.readonly,
+          'is-loading': !!props.loading,
+          'has-value': live().length > 0,
+        },
+      ]}
     >
       <Show when={props.icon}>
         <span class="ax-input-adorn ax-input-adorn--lead" aria-hidden="true">
@@ -311,15 +333,16 @@ export function StudioInput(props: {
       </Show>
       <input
         ref={inputEl}
-        id={props.id}
+        id={props.id ?? field?.controlId}
         type={type()}
-        class={["ax-input ax-input--bare", { 'ax-input--mono': !!props.mono }]}
+        class={['ax-input ax-input--bare', { 'ax-input--mono': !!props.mono }]}
         value={props.value ?? ''}
         placeholder={props.placeholder}
         disabled={props.disabled}
         readonly={props.readonly}
-        aria-invalid={props.invalid  ? 'true' : undefined}
-        aria-busy={props.loading  ? 'true' : undefined}
+        aria-invalid={props.invalid ? 'true' : undefined}
+        aria-required={field?.required ? 'true' : undefined}
+        aria-busy={props.loading ? 'true' : undefined}
         aria-describedby={describedBy()}
         aria-label={props.ariaLabel}
         title={props.title}
@@ -355,10 +378,13 @@ export function StudioInput(props: {
       </Show>
       <Show when={props.showCount && props.maxLength}>
         <span
-          class={["ax-input-count", {
-            'is-near': nearLimit(),
-            'is-over': live().length > (props.maxLength ?? 0),
-          }]}
+          class={[
+            'ax-input-count',
+            {
+              'is-near': nearLimit(),
+              'is-over': live().length > (props.maxLength ?? 0),
+            },
+          ]}
           aria-hidden="true"
         >
           {live().length}/{props.maxLength}
@@ -381,7 +407,7 @@ export function StudioInput(props: {
         <Show when={showCopy()}>
           <button
             type="button"
-            class={["ax-input-action", { 'is-success': copied() }]}
+            class={['ax-input-action', { 'is-success': copied() }]}
             title={copied() ? 'Copied' : 'Copy'}
             aria-label={copied() ? 'Copied' : 'Copy value'}
             onClick={() => void copy()}
@@ -397,7 +423,7 @@ export function StudioInput(props: {
             class="ax-input-action"
             title={revealed() ? 'Hide value' : 'Show value'}
             aria-label={revealed() ? 'Hide value' : 'Show value'}
-            aria-pressed={(revealed()) ? 'true' : 'false'}
+            aria-pressed={revealed() ? 'true' : 'false'}
             onClick={() => setRevealed((v) => !v)}
           >
             <Show when={revealed()} fallback={<Icons.eye />}>
@@ -469,12 +495,15 @@ export function StudioSelect(props: {
 
   return (
     <div
-      class={[`ax-select-shell${props.class ? ` ${props.class}` : ''}`, {
-        'is-invalid': !!props.invalid,
-        'is-disabled': !!props.disabled,
-        'has-icon': !!props.icon,
-        'ax-shell--compact': !!props.compact,
-      }]}
+      class={[
+        `ax-select-shell${props.class ? ` ${props.class}` : ''}`,
+        {
+          'is-invalid': !!props.invalid,
+          'is-disabled': !!props.disabled,
+          'has-icon': !!props.icon,
+          'ax-shell--compact': !!props.compact,
+        },
+      ]}
     >
       <Show when={props.icon}>
         <span class="ax-input-adorn ax-input-adorn--lead" aria-hidden="true">
@@ -482,11 +511,12 @@ export function StudioSelect(props: {
         </span>
       </Show>
       <select
-        id={props.id}
+        id={props.id ?? field?.controlId}
         class="ax-input ax-select ax-select--bare"
         value={props.value}
         disabled={props.disabled}
-        aria-invalid={props.invalid  ? 'true' : undefined}
+        aria-invalid={props.invalid ? 'true' : undefined}
+        aria-required={field?.required ? 'true' : undefined}
         aria-describedby={describedBy()}
         aria-label={props.ariaLabel}
         title={props.title}
@@ -527,10 +557,13 @@ export function StudioToggle(props: {
 
   return (
     <label
-      class={[`ax-toggle ax-toggle--${props.size || 'md'}${props.class ? ` ${props.class}` : ''}`, {
-        'is-checked': props.checked,
-        'is-disabled': !!props.disabled,
-      }]}
+      class={[
+        `ax-toggle ax-toggle--${props.size || 'md'}${props.class ? ` ${props.class}` : ''}`,
+        {
+          'is-checked': props.checked,
+          'is-disabled': !!props.disabled,
+        },
+      ]}
       for={inputId()}
     >
       <input
@@ -539,7 +572,7 @@ export function StudioToggle(props: {
         role="switch"
         checked={props.checked}
         disabled={props.disabled}
-        aria-checked={(props.checked) ? 'true' : 'false'}
+        aria-checked={props.checked ? 'true' : 'false'}
         aria-describedby={props.hint ? hintId() : undefined}
         data-testid={props.testId}
         onChange={(e) => props.onChange(e.currentTarget.checked)}
