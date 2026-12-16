@@ -30,7 +30,16 @@
  * fields keep a local string draft so mid-edit re-renders do not reset focus.
  */
 
-import { type Component, For, Show, createMemo, createSignal, onCleanup, untrack, createTrackedEffect } from 'solid-js';
+import {
+  type Component,
+  For,
+  Show,
+  createMemo,
+  createSignal,
+  onCleanup,
+  untrack,
+  createTrackedEffect,
+} from 'solid-js';
 import {
   store,
   closeScriptSettings,
@@ -106,7 +115,7 @@ function runResultForTarget(kind: 'indicator' | 'editor', id: string): RunResult
 type SettingsTab = 'inputs' | 'strategy';
 
 /** Modal form for Pine inputs + strategy properties (editor doc or applied). */
-export const ScriptSettingsModal: Component = () : JSX.Element => {
+export const ScriptSettingsModal: Component = (): JSX.Element => {
   const open = () => store.scriptSettings.open;
   const indicatorId = () => store.scriptSettings.indicatorId;
 
@@ -447,7 +456,7 @@ export const ScriptSettingsModal: Component = () : JSX.Element => {
         </>
       }
       aboveBody={
-        <div class="ss-top px-4 pt-2" data-testid="axis-script-settings-top">
+        <div class="ss-top" data-testid="axis-script-settings-top">
           <div class="flex items-center gap-1.5">
             <StudioInput
               class="ss-search flex-1"
@@ -492,7 +501,7 @@ export const ScriptSettingsModal: Component = () : JSX.Element => {
               <button
                 type="button"
                 role="tab"
-                aria-selected={(tab() === 'inputs') ? 'true' : 'false'}
+                aria-selected={tab() === 'inputs' ? 'true' : 'false'}
                 class={`sc-chip ${tab() === 'inputs' ? 'is-active' : ''}`}
                 onClick={() => setTab('inputs')}
                 data-testid="axis-script-settings-tab-inputs"
@@ -502,7 +511,7 @@ export const ScriptSettingsModal: Component = () : JSX.Element => {
               <button
                 type="button"
                 role="tab"
-                aria-selected={(tab() === 'strategy') ? 'true' : 'false'}
+                aria-selected={tab() === 'strategy' ? 'true' : 'false'}
                 class={`sc-chip ${tab() === 'strategy' ? 'is-active' : ''}`}
                 onClick={() => setTab('strategy')}
                 data-testid="axis-script-settings-tab-strategy"
@@ -639,7 +648,7 @@ const GroupSection: Component<{
       <button
         type="button"
         class="ss-group-head"
-        aria-expanded={(!props.collapsed) ? 'true' : 'false'}
+        aria-expanded={!props.collapsed ? 'true' : 'false'}
         onClick={() => props.onToggle()}
         data-testid={`axis-script-settings-group-${props.group}`}
       >
@@ -787,7 +796,7 @@ const InputField: Component<{
       class={`sc-field ${props.compact ? 'sc-field-inline' : ''} ${enabled() ? '' : 'is-disabled'}`}
       data-input-id={props.field.id}
       data-inline={props.field.inline ? 'true' : undefined}
-      aria-disabled={(!enabled() || undefined) ? 'true' : 'false'}
+      aria-disabled={!enabled() || undefined ? 'true' : 'false'}
     >
       <Show when={showTitle() || tip()}>
         <div class="ss-field-row">

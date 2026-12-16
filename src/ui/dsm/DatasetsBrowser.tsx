@@ -13,7 +13,17 @@
  * @module ui/dsm/DatasetsBrowser
  */
 
-import { type Component, For, Match, Show, Switch, createMemo, createSignal, createTrackedEffect, onSettled } from 'solid-js';
+import {
+  type Component,
+  For,
+  Match,
+  Show,
+  Switch,
+  createMemo,
+  createSignal,
+  createTrackedEffect,
+  onSettled,
+} from 'solid-js';
 import type { Bar } from '../../store/types';
 import { setStore, persist, setActivePlugin, store } from '../../store';
 import {
@@ -622,7 +632,7 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
       </div>
 
       <div
-        class="text-[0.7rem] text-muted flex flex-wrap gap-x-3 gap-y-0.5"
+        class="text-[10px] text-muted flex flex-wrap gap-x-3 gap-y-0.5"
         data-testid={tid('meta')}
       >
         <span>
@@ -661,7 +671,7 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
             <Match when={tableState() === 'rows'}>
               <table class="w-full text-left border-collapse text-[0.78rem]">
                 <thead class="sticky top-0 z-[1] bg-[var(--bg-elevated,var(--color-bg-elevated,var(--bg)))] shadow-[0_1px_0_var(--border)]">
-                  <tr class="text-[0.68rem] uppercase tracking-wide text-muted">
+                  <tr class="text-[10px] uppercase tracking-wide text-muted">
                     <th class="px-2 py-1.5 font-medium">
                       <button
                         type="button"
@@ -713,7 +723,7 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
                             }
                           }}
                           tabindex={active() ? 0 : -1}
-                          aria-selected={(active()) ? 'true' : 'false'}
+                          aria-selected={active() ? 'true' : 'false'}
                           data-testid={`axis-cached-dataset-${k()}`}
                         >
                           <td class="px-2 py-1.5 font-medium whitespace-nowrap">{row.symbol}</td>
@@ -757,10 +767,10 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
                     <div class="text-[0.88rem] font-semibold">
                       {meta().symbol} <span class="text-muted font-normal">{meta().interval}</span>
                     </div>
-                    <div class="text-[0.72rem] text-muted">{meta().sourceId}</div>
+                    <div class="text-[10px] text-muted">{meta().sourceId}</div>
                   </div>
 
-                  <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[0.75rem]">
+                  <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
                     <span class="text-muted">Bars</span>
                     <span class="tabular-nums">{meta().count.toLocaleString()}</span>
                     <span class="text-muted">Oldest</span>
@@ -772,7 +782,7 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
                     <span class="text-muted">Updated</span>
                     <span class="tabular-nums">{fmtMillis(meta().updatedAt)}</span>
                     <span class="text-muted">Cache key</span>
-                    <span class="truncate font-mono text-[0.68rem]" title={meta().key}>
+                    <span class="truncate font-mono text-[10px]" title={meta().key}>
                       {meta().key}
                     </span>
                   </div>
@@ -790,7 +800,7 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
                     data-testid={tid('load-window')}
                   >
                     <div class="flex items-center justify-between gap-2">
-                      <div class="text-[0.68rem] uppercase tracking-wide text-muted font-medium">
+                      <div class="text-[10px] uppercase tracking-wide text-muted font-medium">
                         Load to chart
                       </div>
                       {/* biome-ignore lint/a11y/useSemanticElements: chip row; fieldset default styles break the compact toolbar */}
@@ -849,7 +859,7 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
                     </ScField>
 
                     <div
-                      class="text-[0.72rem] text-muted leading-snug"
+                      class="text-[10px] text-muted leading-snug"
                       data-testid={tid('preview-count')}
                     >
                       Will load{' '}
@@ -874,7 +884,7 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
                       disabled={!selected() || busy() || previewCount() <= 0}
                       onClick={() => void onLoad()}
                       data-testid={tid('load')}
-                      aria-busy={(busy() || undefined) ? 'true' : 'false'}
+                      aria-busy={busy() || undefined ? 'true' : 'false'}
                     >
                       <Icons.download />
                       <span>

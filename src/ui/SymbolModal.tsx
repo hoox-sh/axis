@@ -256,23 +256,34 @@ export const SymbolModal: Component<SymbolModalProps> = (props): JSX.Element => 
           </Show>
         </>
       }
-      class="w-[min(540px,calc(100vw-2*var(--ui-dialog-margin)))] max-h-[min(86vh,660px)] flex flex-col"
-      bodyClass="flex flex-col gap-3 min-h-0 overflow-hidden flex-1"
+      class="w-[min(540px,calc(100vw-2*var(--ui-dialog-margin)))]"
       testId="axis-symbol-modal"
-      backdropClass="sc-dialog-backdrop--start sm:items-center"
+      backdropClass="sc-dialog-backdrop--start"
       autoFocus={false}
       headerActions={
-        <div class="flex items-center gap-1">
+        <button
+          type="button"
+          class="sc-btn sc-btn-ghost sc-dialog-icon-btn"
+          onClick={() => refresh()}
+          disabled={loading()}
+          title="Refresh instrument list"
+          aria-label="Refresh instrument list"
+        >
+          <Icons.refresh />
+        </button>
+      }
+      footer={
+        <>
+          <span class="sc-hint">↑↓ navigate · Enter select · Esc close</span>
           <button
             type="button"
-            class="sc-btn sc-btn-ghost sc-btn-sm"
-            onClick={() => refresh()}
-            disabled={loading()}
-            title="Refresh instrument list"
+            class="sc-btn sc-btn-primary"
+            data-testid="axis-symbol-modal-apply"
+            onClick={() => pickActive()}
           >
-            <Icons.refresh />
+            Apply
           </button>
-        </div>
+        </>
       }
     >
       <Show when={error()}>
@@ -285,7 +296,7 @@ export const SymbolModal: Component<SymbolModalProps> = (props): JSX.Element => 
       </Show>
 
       <label class="flex flex-col gap-0.5">
-        <span class="text-muted text-[0.68rem] uppercase tracking-wide">Search or type symbol</span>
+        <span class="sc-label">Search or type symbol</span>
         <input
           ref={searchRef}
           type="text"
@@ -389,7 +400,7 @@ export const SymbolModal: Component<SymbolModalProps> = (props): JSX.Element => 
       </Show>
 
       <div
-        class="flex-1 min-h-[200px] overflow-y-auto border border-border/40 rounded bg-card/30"
+        class="flex-1 min-h-0 overflow-y-auto border border-border/40 rounded bg-card/30"
         data-testid="axis-symbol-modal-list"
         role="listbox"
         aria-label="Symbols"
@@ -414,13 +425,13 @@ export const SymbolModal: Component<SymbolModalProps> = (props): JSX.Element => 
             <For each={filtered()}>
               {(row, i) => (
                 <li
-                  class={["axis-symbol-row", { 'is-active': active() === i() }]}
+                  class={['axis-symbol-row', { 'is-active': active() === i() }]}
                   onMouseEnter={() => setActive(i())}
                 >
                   <button
                     type="button"
                     role="option"
-                    aria-selected={(active() === i()) ? 'true' : 'false'}
+                    aria-selected={active() === i() ? 'true' : 'false'}
                     class="axis-symbol-row-main"
                     onClick={() => pick(row.symbol)}
                   >
@@ -429,8 +440,8 @@ export const SymbolModal: Component<SymbolModalProps> = (props): JSX.Element => 
                   </button>
                   <button
                     type="button"
-                    class={["axis-symbol-star", { 'is-on': isFavorite(row.symbol) }]}
-                    aria-pressed={(isFavorite(row.symbol)) ? 'true' : 'false'}
+                    class={['axis-symbol-star', { 'is-on': isFavorite(row.symbol) }]}
+                    aria-pressed={isFavorite(row.symbol) ? 'true' : 'false'}
                     aria-label={
                       isFavorite(row.symbol)
                         ? `Remove ${row.symbol} from favorites`
@@ -449,18 +460,6 @@ export const SymbolModal: Component<SymbolModalProps> = (props): JSX.Element => 
             </For>
           </ul>
         </Show>
-      </div>
-
-      <div class="flex items-center justify-between gap-2 pt-1">
-        <span class="text-[0.7rem] text-text-faint">↑↓ navigate · Enter select · Esc close</span>
-        <button
-          type="button"
-          class="sc-btn sc-btn-primary sc-btn-sm"
-          data-testid="axis-symbol-modal-apply"
-          onClick={() => pickActive()}
-        >
-          Apply
-        </button>
       </div>
     </Modal>
   );

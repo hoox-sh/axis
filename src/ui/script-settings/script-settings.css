@@ -10,7 +10,10 @@
 .ss-top {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--ui-space-8);
+  padding: var(--ui-space-12) var(--ui-dialog-body-pad-x) 0;
+  flex-shrink: 0;
+  min-width: 0;
 }
 
 /* ── Collapsible Pine group ─────────────────────────────────────── */

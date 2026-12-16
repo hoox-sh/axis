@@ -169,10 +169,10 @@ function ModalShell(props: ModalProps) {
         <div class="sc-dialog-accent" />
 
         <div class="sc-dialog-header">
-          <div class="flex items-center gap-2.5 min-w-0">
+          <div class="sc-dialog-header-main">
             {props.headerLead}
-            <div class="min-w-0">
-              <div id={props.titleId} class="text-[0.95em] font-semibold text-text tracking-tight">
+            <div class="sc-dialog-heading">
+              <div id={props.titleId} class="sc-dialog-title">
                 {props.title}
               </div>
               {props.hint != null && (
@@ -182,17 +182,19 @@ function ModalShell(props: ModalProps) {
               )}
             </div>
           </div>
-          {props.headerActions}
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost px-2"
-            onClick={close}
-            aria-label={props.closeLabel ?? 'Close'}
-            disabled={props.closeDisabled}
-            data-testid={props.closeTestId}
-          >
-            <Icons.x />
-          </button>
+          <div class="sc-dialog-header-actions">
+            {props.headerActions}
+            <button
+              type="button"
+              class="sc-btn sc-btn-ghost sc-dialog-icon-btn sc-dialog-close"
+              onClick={close}
+              aria-label={props.closeLabel ?? 'Close'}
+              disabled={props.closeDisabled}
+              data-testid={props.closeTestId}
+            >
+              <Icons.x />
+            </button>
+          </div>
         </div>
 
         {props.aboveBody}

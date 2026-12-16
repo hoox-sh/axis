@@ -61,7 +61,7 @@ export function isAboutModalOpen(): boolean {
 }
 
 /** Modal: versions, philosophy, and stack links. */
-export const AboutModal: Component = () : JSX.Element => {
+export const AboutModal: Component = (): JSX.Element => {
   const close = () => setAboutOpen(false);
 
   return (
@@ -71,8 +71,7 @@ export const AboutModal: Component = () : JSX.Element => {
       title="About AXIS"
       titleId="axis-about-title"
       hint={`v${AXIS_VERSION} · open charting · AGPL-3.0`}
-      class="w-[min(560px,calc(100vw-2*var(--ui-dialog-margin)))] max-h-[min(88vh,720px)] flex flex-col"
-      bodyClass="overflow-y-auto flex flex-col gap-5 text-[0.9em]"
+      class="w-[min(560px,calc(100vw-2*var(--ui-dialog-margin)))]"
       testId="axis-about-modal"
       backdropTestId="axis-about-backdrop"
       closeTestId="axis-about-close"
@@ -92,11 +91,11 @@ export const AboutModal: Component = () : JSX.Element => {
       <section>
         <h3 class="sc-section-title">Versions</h3>
         <div class="grid grid-cols-2 gap-2">
-          <div class="border border-border-soft/80 rounded-[var(--radius-sc)] px-2.5 py-2 bg-bg-base/40">
+          <div class="border border-border-soft/80 rounded-[var(--radius-sc)] px-3 py-2 bg-bg-base/40">
             <span class="font-mono text-[10px] text-accent tracking-wider">AXIS</span>
             <span class="text-text font-medium text-[0.92em] ml-1.5">v{AXIS_VERSION}</span>
           </div>
-          <div class="border border-border-soft/80 rounded-[var(--radius-sc)] px-2.5 py-2 bg-bg-base/40">
+          <div class="border border-border-soft/80 rounded-[var(--radius-sc)] px-3 py-2 bg-bg-base/40">
             <span class="font-mono text-[10px] text-accent tracking-wider">PYNE</span>
             <span class="text-text font-medium text-[0.92em] ml-1.5">v{PYNE_VERSION}</span>
           </div>
@@ -142,7 +141,7 @@ const AboutLink: Component<{ href: string; label: string; hint: string }> = (pro
     href={props.href}
     target="_blank"
     rel="noopener noreferrer"
-    class="flex items-center justify-between gap-2 px-2.5 py-2 border border-border-soft rounded-[var(--radius-sc)] text-text-dim hover:border-accent/50 hover:text-accent transition-colors no-underline"
+    class="flex items-center justify-between gap-2 px-3 py-2 border border-border-soft rounded-[var(--radius-sc)] text-text-dim hover:border-accent/50 hover:text-accent transition-colors no-underline"
   >
     <span class="font-medium text-[0.9em]">{props.label}</span>
     <span class="font-mono text-[10px] text-text-faint truncate">{props.hint}</span>

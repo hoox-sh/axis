@@ -309,13 +309,12 @@ export const VenueManagerPanel = (): JSX.Element => {
       title="Venue Manager"
       titleId="axis-vm-title"
       hint="Probe venue availability — reachable venues stay in the picker, unreachable ones are hidden until they recover."
-      class="w-[min(680px,calc(100vw-2*var(--ui-dialog-margin)))] max-h-[min(86vh,760px)] flex flex-col"
-      bodyClass="overflow-y-auto flex flex-col gap-4 text-[0.9em]"
+      class="w-[min(680px,calc(100vw-2*var(--ui-dialog-margin)))]"
       testId="axis-vm-modal"
       backdropTestId="axis-vm-backdrop"
       closeTestId="axis-vm-close"
       aboveBody={
-        <div class="sc-dialog-body axis-vm-scope-wrap">
+        <div class="axis-vm-scope-wrap">
           <fieldset class="axis-vm-scope" data-testid="axis-vm-scope">
             <legend class="sr-only">Checker scope</legend>
             <For each={SCOPE_CHOICES}>
@@ -342,7 +341,7 @@ export const VenueManagerPanel = (): JSX.Element => {
         </div>
       }
       footer={
-        <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex flex-1 min-w-0 items-center gap-2 flex-wrap">
           <button
             type="button"
             class="sc-btn sc-btn-primary px-3"

@@ -340,7 +340,6 @@ const StorageChangeDialog: Component<StorageChangeDialogProps> = (props) => {
       hintClass="sc-hint truncate"
       hint={`${props.fromEngineLabel} → ${props.toEngineLabel}`}
       class="w-[min(520px,calc(100vw-2*var(--ui-dialog-margin)))]"
-      bodyClass="flex flex-col gap-3 text-[0.9em]"
       bodyId="axis-storage-change-body"
       describedBy="axis-storage-change-body"
       testId="axis-storage-change-dialog"

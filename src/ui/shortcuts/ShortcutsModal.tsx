@@ -60,7 +60,7 @@ export function closeShortcutsModal(): void {
 }
 
 /** Read-only help overlay listing every active binding. */
-export const ShortcutsModal: Component = () : JSX.Element => {
+export const ShortcutsModal: Component = (): JSX.Element => {
   const close = () => closeShortcutsModal();
 
   onSettled(() => {
@@ -99,8 +99,7 @@ export const ShortcutsModal: Component = () : JSX.Element => {
       title="Keyboard shortcuts"
       titleId="axis-shortcuts-title"
       hint="Familiar power-user chords · overrides apply"
-      class="w-[min(640px,calc(100vw-2*var(--ui-dialog-margin)))] max-h-[min(88vh,720px)] flex flex-col"
-      bodyClass="overflow-y-auto flex flex-col gap-5 text-[0.9em]"
+      class="w-[min(640px,calc(100vw-2*var(--ui-dialog-margin)))]"
       testId="axis-shortcuts-modal"
       backdropTestId="axis-shortcuts-backdrop"
       closeLabel="Close shortcuts"
@@ -121,16 +120,14 @@ export const ShortcutsModal: Component = () : JSX.Element => {
     >
       <For each={groups()}>
         {(group) => (
-          <section class="flex flex-col gap-1.5">
-            <h3 class="text-[0.78em] font-semibold uppercase tracking-wider text-text-dim">
-              {SCOPE_LABEL[group.scope]}
-            </h3>
+          <section class="flex flex-col gap-1">
+            <h3 class="sc-section-title">{SCOPE_LABEL[group.scope]}</h3>
             <For each={group.bindings}>
               {(def) => {
                 const chord = getDisplay(def.id, overrides(), platform);
                 return (
                   <div
-                    class="flex items-center justify-between gap-3 rounded-md px-2 py-1.5 hover:bg-bg-hover"
+                    class="flex items-center justify-between gap-3 rounded-md px-2 py-1 hover:bg-bg-hover"
                     data-testid={`axis-shortcut-${def.id}`}
                   >
                     <span class="text-text">{def.description}</span>

@@ -175,19 +175,23 @@
   /*
    * Modal / dialog surface rhythm (user-facing overlays).
    * Backdrop inset keeps the sheet off the viewport edge; header/body/footer
-   * pads + body gap define the internal surface density.
+   * pads + body gap define the internal surface density. Internal spacing
+   * stays on the 4/8 rhythm via the scale-aware space tokens.
    */
   --ui-dialog-margin: clamp(1.25rem, 3.5vw, 2.25rem);
   --ui-dialog-margin-y: clamp(1.5rem, 4.5vh, 2.75rem);
-  --ui-dialog-header-pad-y: 0.85em;
-  --ui-dialog-header-pad-x: 1.15em;
-  --ui-dialog-body-pad-y: 1.1em;
-  --ui-dialog-body-pad-x: 1.2em;
-  --ui-dialog-body-gap: 1.05em;
-  --ui-dialog-footer-pad-y: 0.8em;
-  --ui-dialog-footer-pad-x: 1.15em;
-  --ui-dialog-footer-gap: 0.6em;
-  --ui-dialog-section-gap: 1.15em;
+  --ui-dialog-header-pad-y: var(--ui-space-12);
+  --ui-dialog-header-pad-x: var(--ui-space-16);
+  --ui-dialog-body-pad-y: var(--ui-space-16);
+  --ui-dialog-body-pad-x: var(--ui-space-16);
+  --ui-dialog-body-gap: var(--ui-space-12);
+  --ui-dialog-footer-pad-y: var(--ui-space-12);
+  --ui-dialog-footer-pad-x: var(--ui-space-16);
+  --ui-dialog-footer-gap: var(--ui-space-8);
+  --ui-dialog-section-gap: var(--ui-space-16);
+  /* Dialog type scale — body floors at 12px, title clears it by one step. */
+  --ui-dialog-font: max(12px, calc(12.5px * var(--ui-scale)));
+  --ui-dialog-title: max(13px, calc(14px * var(--ui-scale)));
   /* Keyboard focus — thin, no outer halo (inputs use border only).
    * Inset ring is for selected chips / capsules so idle vs on never swaps
    * a 0↔1px border (footprint-stable). Press is 1px translate, not scale. */
@@ -4520,12 +4524,20 @@ body.axis-ticker-dragging {
   -webkit-backdrop-filter: blur(3px);
   box-sizing: border-box;
 }
-/* Top-aligned variant (search-heavy sheets open near the top on small screens) */
+/* Top-aligned variant (search-heavy sheets open near the top on small screens).
+ * Centres from the sm breakpoint; the phone block below still turns it into a
+ * bottom sheet at ≤767px. */
 .sc-dialog-backdrop--start {
   align-items: flex-start;
   padding-top: max(var(--ui-dialog-margin-y), 4.5vh);
 }
-/* Dialog shell polish — chrome uses chip radius (same as chart badges) */
+@media (min-width: 640px) {
+  .sc-dialog-backdrop--start {
+    align-items: center;
+    padding-top: var(--ui-dialog-margin-y);
+  }
+}
+/* Dialog shell polish — panel radius, token-driven header/body/footer rhythm. */
 .sc-dialog {
   background: var(--color-bg-panel);
   border: var(--border-w) solid var(--color-border);
@@ -4539,6 +4551,12 @@ body.axis-ticker-dragging {
   max-width: calc(100vw - 2 * var(--ui-dialog-margin));
   min-width: 0;
   overflow: hidden;
+  font-size: var(--ui-dialog-font);
+}
+@supports (height: 100dvh) {
+  .sc-dialog {
+    max-height: calc(100dvh - 2 * var(--ui-dialog-margin-y));
+  }
 }
 .sc-dialog-accent {
   height: 2px;
@@ -4548,15 +4566,58 @@ body.axis-ticker-dragging {
 }
 .sc-dialog-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 0.85em;
+  gap: var(--ui-space-12);
   padding: var(--ui-dialog-header-pad-y) var(--ui-dialog-header-pad-x);
   border-bottom: var(--border-w) solid var(--color-border);
   flex-shrink: 0;
+  min-width: 0;
+}
+.sc-dialog-header-main {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-12);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sc-dialog-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sc-dialog-title {
+  font-size: var(--ui-dialog-title);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
 }
 .sc-dialog-header .sc-hint {
-  margin-top: 0.2em;
+  margin-top: var(--ui-space-4);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.sc-dialog-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-4);
+  flex-shrink: 0;
+}
+/* Square icon-only header buttons (close, refresh) share one hit target. */
+.sc-dialog-icon-btn {
+  width: var(--ui-control-h);
+  height: var(--ui-control-h);
+  min-height: var(--ui-control-h);
+  padding: 0;
+  flex-shrink: 0;
+  font-size: max(12px, calc(14px * var(--ui-scale)));
+}
+.sc-dialog-close {
+  color: var(--color-text-dim);
+}
+.sc-dialog-close:hover {
+  color: var(--color-text);
 }
 .sc-dialog-body {
   padding: var(--ui-dialog-body-pad-y) var(--ui-dialog-body-pad-x);
@@ -4564,12 +4625,15 @@ body.axis-ticker-dragging {
   flex-direction: column;
   gap: var(--ui-dialog-body-gap);
   overflow: auto;
+  overscroll-behavior: contain;
   flex: 1;
   min-height: 0;
+  font-size: var(--ui-dialog-font);
 }
 /* Nested sections inside dialog bodies (settings groups, form blocks) */
 .sc-dialog-body .sc-section-title {
-  margin-top: 0.15em;
+  margin-top: var(--ui-space-4);
+  margin-bottom: var(--ui-space-8);
 }
 .sc-dialog-body .sc-section-title:first-child {
   margin-top: 0;
@@ -4577,16 +4641,25 @@ body.axis-ticker-dragging {
 .sc-dialog-body > .sc-field,
 .sc-dialog-body > label,
 .sc-dialog-body > .flex.flex-col {
-  gap: 0.35em;
+  gap: var(--ui-space-4);
 }
 .sc-dialog-footer {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: var(--ui-dialog-footer-gap);
   padding: var(--ui-dialog-footer-pad-y) var(--ui-dialog-footer-pad-x);
   border-top: var(--border-w) solid var(--color-border);
   background: var(--color-bg-base);
   flex-shrink: 0;
+  min-width: 0;
+}
+/* Leading footer note sits opposite the actions. */
+.sc-dialog-footer > .sc-hint:first-child {
+  margin-top: 0;
+  margin-right: auto;
+  min-width: 0;
 }
 
 /* ── Right-edge app drawer (Settings / Runtimes / Wire) ───────────── */
@@ -4714,10 +4787,15 @@ body.axis-ticker-dragging {
 .sc-dialog-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4em;
-  padding: 0.65em var(--ui-dialog-header-pad-x) 0.7em;
+  gap: var(--ui-space-4);
+  padding: var(--ui-space-8) var(--ui-dialog-header-pad-x);
   border-bottom: var(--border-w) solid var(--color-border-soft);
   flex-shrink: 0;
+}
+.sc-dialog-tabs > [role='tab']:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--color-accent) 60%, transparent);
+  outline-offset: -1px;
+  box-shadow: var(--ui-focus-ring-inset);
 }
 /* Full-width underline tabs (Managers) — keeps equal segments */
 .sc-dialog-tabs--underline {
@@ -4729,7 +4807,7 @@ body.axis-ticker-dragging {
 .sc-dialog-tabs--underline > [role='tab'] {
   flex: 1 1 0;
   min-width: 0;
-  padding: 0.7em 0.75em;
+  padding: var(--ui-space-8) var(--ui-space-12);
   margin-bottom: calc(-1 * var(--border-w));
 }
 
@@ -7357,14 +7435,14 @@ body.axis-panel-dragging {
 @media (max-width: 767px) {
   .sc-dialog-backdrop {
     align-items: flex-end;
-    padding: 10px var(--ui-safe-right) 0 var(--ui-safe-left);
+    padding: var(--ui-space-8) var(--ui-safe-right) 0 var(--ui-safe-left);
     box-sizing: border-box;
   }
   .sc-dialog {
-    width: 100vw;
-    max-width: 100vw;
-    max-height: calc(100dvh - var(--axis-mobile-header-h) - 12px);
-    border-radius: 10px 10px 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - var(--axis-mobile-header-h) - var(--ui-space-8));
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
     border-left: none;
     border-right: none;
     border-bottom: none;
@@ -7374,11 +7452,24 @@ body.axis-panel-dragging {
     padding-bottom: max(var(--ui-dialog-footer-pad-y), var(--ui-safe-bottom));
   }
 }
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .sc-dialog {
+    animation: none;
+  }
+}
 
 /* ── Coarse pointers: comfortable touch targets inside mobile chrome ── */
 @media (pointer: coarse) {
   .axis-mobile-sheet .sc-btn,
   .axis-mobile-sheet button {
+    min-height: 40px;
+  }
+  .sc-dialog-icon-btn {
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+  }
+  .sc-dialog-footer .sc-btn {
     min-height: 40px;
   }
   .axis-mobile-sheet .axis-panel-handle button {
@@ -7412,14 +7503,15 @@ body.axis-panel-dragging {
 .axis-vm-scope-wrap {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-top: 0;
-  padding-bottom: 0;
+  gap: var(--ui-space-8);
+  padding: var(--ui-dialog-body-pad-y) var(--ui-dialog-body-pad-x) 0;
+  flex-shrink: 0;
+  min-width: 0;
 }
 
 .axis-vm-scope {
   display: flex;
-  gap: 4px;
+  gap: var(--ui-space-4);
   flex-wrap: wrap;
   margin: 0;
   min-inline-size: 0;
@@ -7432,7 +7524,7 @@ body.axis-panel-dragging {
 .axis-vm-scope-btn {
   flex: 1 1 auto;
   margin: 0;
-  padding: 4px 10px;
+  padding: var(--ui-space-4) var(--ui-space-8);
   border: none;
   border-radius: calc(var(--radius-sc) - 2px);
   background: transparent;
@@ -7468,14 +7560,14 @@ body.axis-panel-dragging {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--ui-space-4);
 }
 
 .axis-vm-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
+  gap: var(--ui-space-8);
+  padding: var(--ui-space-8);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-sc);
   background: var(--color-bg-base);
@@ -7554,7 +7646,7 @@ body.axis-panel-dragging {
 
 .axis-vm-row-actions {
   display: flex;
-  gap: 6px;
+  gap: var(--ui-space-4);
   flex-shrink: 0;
 }
 
