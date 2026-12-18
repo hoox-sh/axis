@@ -230,8 +230,13 @@ describe('Phase 4 — ChartSettingsPanel controls', () => {
     expect(src).not.toContain('class="sc-btn sc-btn-ghost px-1.5 py-1"');
   });
 
-  it('keeps the dense checkbox rows and interval select untouched', () => {
-    expect(src).toContain('type="checkbox"');
+  it('uses between Checkbox rows while the interval select stays native', () => {
+    expect(src).toContain('<Checkbox');
+    expect(src).toContain('layout="between"');
+    expect(src).toContain('testId="axis-chart-settings-toggle-logscale"');
+    expect(src).toContain('testId="axis-chart-settings-toggle-autoscale"');
+    expect(src).toContain('testId={`axis-chart-settings-toggle-${key}`}');
+    expect(src).not.toContain('type="checkbox"');
     expect(src).toContain('class="sc-input w-full text-[11px]"');
   });
 });

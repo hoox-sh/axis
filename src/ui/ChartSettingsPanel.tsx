@@ -43,7 +43,7 @@ import {
   onSettled,
 } from 'solid-js';
 import { Icons } from './icons';
-import { Button } from './kit';
+import { Button, Checkbox } from './kit';
 import { store, setStore, setChartType, persist } from '../store';
 import { CHART_TYPES } from '../chart/chart-type';
 import { loadSymbolData } from '../data/load-symbol';
@@ -361,24 +361,20 @@ export const ChartSettingsPanel: Component<ChartSettingsPanelProps> = (props): J
 
           <div class="border-t border-border-soft pt-2.5">
             <div class="flex flex-col gap-2">
-              <label class="flex cursor-pointer items-center justify-between gap-2 text-[11px] text-text-dim">
-                <span>Log scale</span>
-                <input
-                  type="checkbox"
-                  checked={logScale()}
-                  data-testid="axis-chart-settings-toggle-logscale"
-                  onChange={onLog}
-                />
-              </label>
-              <label class="flex cursor-pointer items-center justify-between gap-2 text-[11px] text-text-dim">
-                <span>Auto scale</span>
-                <input
-                  type="checkbox"
-                  checked={autoScale()}
-                  data-testid="axis-chart-settings-toggle-autoscale"
-                  onChange={onAuto}
-                />
-              </label>
+              <Checkbox
+                layout="between"
+                checked={logScale()}
+                label="Log scale"
+                testId="axis-chart-settings-toggle-logscale"
+                onChange={() => onLog()}
+              />
+              <Checkbox
+                layout="between"
+                checked={autoScale()}
+                label="Auto scale"
+                testId="axis-chart-settings-toggle-autoscale"
+                onChange={() => onAuto()}
+              />
             </div>
           </div>
 
@@ -386,15 +382,13 @@ export const ChartSettingsPanel: Component<ChartSettingsPanelProps> = (props): J
             <div class="flex flex-col gap-2">
               <For each={TOGGLES}>
                 {({ key, label }) => (
-                  <label class="flex cursor-pointer items-center justify-between gap-2 text-[11px] text-text-dim">
-                    <span>{label}</span>
-                    <input
-                      type="checkbox"
-                      checked={checked(key)}
-                      data-testid={`axis-chart-settings-toggle-${key}`}
-                      onChange={() => onToggle(key)}
-                    />
-                  </label>
+                  <Checkbox
+                    layout="between"
+                    checked={checked(key)}
+                    label={label}
+                    testId={`axis-chart-settings-toggle-${key}`}
+                    onChange={() => onToggle(key)}
+                  />
                 )}
               </For>
             </div>
