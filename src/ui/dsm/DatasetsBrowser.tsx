@@ -49,6 +49,7 @@ import { Icons } from '../icons';
 import { announce } from '../sr-announce';
 import { CompleteMap } from './CompleteMap';
 import { ScField } from '../Field';
+import { Button } from '../kit';
 import { fmtBytes, fmtDuration, fmtMillis, fmtTime, loadWindowSpanLabel } from './format';
 import { listAllDatasetMetas, totalBarsCached } from './datasets-list';
 import { exportBarsCsv } from './export-csv';
@@ -609,26 +610,28 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
           </select>
         </ScField>
         <Show when={filtersActive()}>
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost sc-btn-sm self-end"
+          <Button
+            variant="ghost"
+            size="sm"
+            class="self-end"
             onClick={clearFilters}
             title="Clear filters"
           >
             Clear
-          </button>
+          </Button>
         </Show>
-        <button
-          type="button"
-          class="sc-btn sc-btn-ghost sc-btn-sm self-end"
+        <Button
+          variant="ghost"
+          size="sm"
+          class="self-end"
+          icon={<Icons.refresh />}
+          iconOnly={false}
           onClick={() => void refresh()}
           disabled={loading()}
           title="Refresh list"
-          aria-label="Refresh dataset list"
-          data-testid={tid('refresh')}
-        >
-          <Icons.refresh />
-        </button>
+          ariaLabel="Refresh dataset list"
+          testId={tid('refresh')}
+        />
       </div>
 
       <div
@@ -895,60 +898,57 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
                             : 'Load to chart'}
                       </span>
                     </button>
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-ghost sc-btn-sm"
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon={<Icons.download />}
                       disabled={!selected() || busy() || !bars().length}
                       onClick={onExportCsv}
-                      data-testid={tid('export-csv')}
+                      testId={tid('export-csv')}
                       title="Export the selected date range / max bars window as CSV"
                     >
-                      <Icons.download />
-                      <span>Export CSV</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-ghost sc-btn-sm"
+                      Export CSV
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon={<Icons.refresh />}
                       disabled={!selected() || busy()}
                       onClick={onBackfill}
-                      data-testid={tid('backfill')}
+                      testId={tid('backfill')}
                       title="Enqueue a background backfill that extends this dataset to now"
                     >
-                      <Icons.refresh />
-                      <span>Backfill to now</span>
-                    </button>
+                      Backfill to now
+                    </Button>
                     <Show
                       when={pendingDelete()}
                       fallback={
-                        <button
-                          type="button"
-                          class="sc-btn sc-btn-ghost sc-btn-sm"
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          icon={<Icons.trash />}
                           disabled={!selected() || busy()}
                           onClick={() => setPendingDelete(true)}
                           title="Delete dataset (bars + metadata, all sinks)"
                         >
-                          <Icons.trash />
-                          <span>Delete</span>
-                        </button>
+                          Delete
+                        </Button>
                       }
                     >
                       <div class="flex items-center gap-1.5 min-w-0">
                         <span class="text-red text-[0.78rem] truncate">Delete this dataset?</span>
-                        <button
-                          type="button"
-                          class="sc-btn sc-btn-ghost sc-btn-sm"
-                          onClick={() => setPendingDelete(false)}
-                        >
+                        <Button variant="ghost" size="sm" onClick={() => setPendingDelete(false)}>
                           No
-                        </button>
-                        <button
-                          type="button"
-                          class="sc-btn sc-btn-ghost sc-btn-sm text-red"
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          class="text-red"
                           disabled={busy()}
                           onClick={() => void onDelete()}
                         >
                           Yes, delete
-                        </button>
+                        </Button>
                       </div>
                     </Show>
                   </div>

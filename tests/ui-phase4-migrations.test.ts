@@ -45,3 +45,23 @@ describe('Phase 4 — Topbar icon controls', () => {
     expect(src).toContain('active={!!store.presentation?.chartOnly}');
   });
 });
+
+describe('Phase 4 — DatasetsBrowser actions', () => {
+  const src = read('src/ui/dsm/DatasetsBrowser.tsx');
+
+  it('uses kit Button for the filter, refresh, export, backfill, and delete actions', () => {
+    expect(src).toContain("from '../kit'");
+    expect(src).toContain('<Button');
+    expect(src).toContain('iconOnly={false}');
+    expect(src).toContain("testId={tid('refresh')}");
+    expect(src).toContain("testId={tid('export-csv')}");
+    expect(src).toContain("testId={tid('backfill')}");
+    expect(src).not.toContain('class="sc-btn sc-btn-ghost sc-btn-sm self-end"');
+    expect(src).not.toContain('class="sc-btn sc-btn-ghost sc-btn-sm text-red"');
+  });
+
+  it('keeps the dense sc-input fields and loading Load button untouched', () => {
+    expect(src).toContain('class="sc-input"');
+    expect(src).toContain('class="sc-btn sc-btn-primary sc-btn-sm"');
+  });
+});
