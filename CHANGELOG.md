@@ -29,6 +29,7 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 
 ### Changed
 
+- **UI kit Phase 5 — alerts Composer unit suffixes + copyable webhooks restored.** The composer's `ScInput` fields regain their dropped adornments: `%` suffixes on `% move` and `Min |%|`, `s` on Cooldown, and `copyable` on the Webhook URL and L2 webhook fields. Test ids, handlers, and native selects are unchanged.
 - **UI kit Phase 5 wave 2 — Watchlist dense inputs on `ScInput`.** Manager/list rename, add-symbol, and alert-price fields use kit `ScInput` (compact `sm` for the three dense rows, mono for the alert price) with preserved test ids, aria labels, focus/select refs, `autofocus`/`inputmode`, placeholders, and key handlers. `ScInput` gained optional `autofocus` and `inputmode` pass-through to keep those native attributes; native selects stay.
 - **UI kit Phase 5 wave 2 — ScriptLibraryPanel save inputs on `ScInput`.** The script-name and description fields use kit `ScInput` with preserved `ax-library-name` footprint class, ref focus/select, placeholder, autocomplete, aria labels, and input handlers. The custom `.ax-library-search` chrome (icon, clear button, kbd hint) and native storage select stay untouched.
 - **UI kit Phase 5 wave 2 — ChartLayoutMenu save-name on `ScInput`.** The saved-layout name field uses kit `ScInput` with preserved `flex-1 min-w-0 text-[11px]` layout classes, placeholder, test id, input handler, and Enter-to-save wiring.

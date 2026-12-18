@@ -178,6 +178,17 @@ describe('Phase 4 — alerts Composer actions', () => {
     expect(src).toContain('<select');
     expect(src).toContain('class="sc-input w-full"');
   });
+
+  it('restores unit suffixes and copyable webhook meta through ScInput adornments', () => {
+    expect(src.match(/suffix="%"/g)?.length).toBe(2);
+    expect(src).toContain('suffix="s"');
+    expect(src.match(/\bcopyable\b/g)?.length).toBe(2);
+    expect(src).toContain('testId="axis-alerts-pct"');
+    expect(src).toContain('testId="axis-alerts-min-abs-pct"');
+    expect(src).toContain('testId="axis-alerts-cooldown"');
+    expect(src).toContain('testId="axis-alerts-webhook"');
+    expect(src).toContain('testId="axis-alerts-l2"');
+  });
 });
 
 describe('Phase 4 — ChartLayoutMenu actions', () => {

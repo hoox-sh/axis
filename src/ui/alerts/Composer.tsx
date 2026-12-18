@@ -531,6 +531,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
                 placeholder="e.g. 2"
                 value={pct()}
                 onInput={(e) => setPct(e.currentTarget.value)}
+                suffix="%"
                 testId="axis-alerts-pct"
               />
             </Field>
@@ -750,6 +751,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
                 placeholder={String(DEFAULT_ONCHAIN_TVL_MIN_ABS_PCT)}
                 value={minAbsPct()}
                 onInput={(e) => setMinAbsPct(e.currentTarget.value)}
+                suffix="%"
                 testId="axis-alerts-min-abs-pct"
               />
             </Field>
@@ -815,6 +817,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
                 placeholder="https://… (optional)"
                 value={webhookUrl()}
                 onInput={(e) => setWebhookUrl(e.currentTarget.value)}
+                copyable
                 testId="axis-alerts-webhook"
               />
             </Field>
@@ -826,6 +829,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
                 placeholder="https://… PYNE/HOOX L2 (optional)"
                 value={l2WebhookUrl()}
                 onInput={(e) => setL2WebhookUrl(e.currentTarget.value)}
+                copyable
                 testId="axis-alerts-l2"
               />
             </Field>
@@ -839,6 +843,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
                 placeholder="optional"
                 value={cooldownSec()}
                 onInput={(e) => setCooldownSec(e.currentTarget.value)}
+                suffix="s"
                 testId="axis-alerts-cooldown"
               />
             </Field>
