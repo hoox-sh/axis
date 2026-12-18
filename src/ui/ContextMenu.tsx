@@ -20,22 +20,73 @@
 /**
  * Pointer-positioned context menu (portaled to `document.body`).
  *
- * Closes on outside pointerdown, Escape, scroll, and resize. Arrow keys move
- * between enabled rows.
+ * Internally composed from the solid-ui-style ContextMenu parts in
+ * `./kit/solid/context-menu` over the UI SDK menu primitive: placement,
+ * outside-press dismissal, keyboard navigation, focus and item roles come from
+ * the primitive; the shell keeps the pointer coordinates API, Escape
+ * capture/stop, scroll/resize dismissal and first-item focus contract.
  *
  * @module ui/ContextMenu
  */
 
-import { type Component, For, createSignal, onSettled } from 'solid-js';
-import { Portal } from '@solidjs/web';
-import { clampMenuPosition, type ContextMenuEntry } from './context-menu';
-import { dismissOnOutside } from './dismiss-on-outside';
+import { type Component, For, createMemo, onSettled } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import type { ContextMenuItem as ContextMenuRow, ContextMenuEntry } from './context-menu';
 import { cleanupCollector } from '../store/cleanup-collector';
+import {
+  ContextMenu as SolidContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSeparator,
+} from './kit/solid/context-menu';
+
+type RadioCluster = {
+  kind: 'radio';
+  entries: ContextMenuRow[];
+  value: string | null;
+};
+
+type EntryCluster = {
+  kind: 'entry';
+  entry: ContextMenuEntry;
+};
+
+type Cluster = RadioCluster | EntryCluster;
+
+function isRadioEntry(entry: ContextMenuEntry): entry is ContextMenuRow {
+  return entry.type === 'item' && entry.checked != null && entry.id.startsWith('type.');
+}
+
+function clusterEntries(items: ContextMenuEntry[]): Cluster[] {
+  const out: Cluster[] = [];
+  for (const entry of items) {
+    if (isRadioEntry(entry)) {
+      const last = out[out.length - 1];
+      if (last?.kind === 'radio') {
+        last.entries.push(entry);
+      } else {
+        out.push({ kind: 'radio', entries: [entry], value: null });
+      }
+      continue;
+    }
+    out.push({ kind: 'entry', entry });
+  }
+  return out.map((cluster) => {
+    if (cluster.kind !== 'radio') return cluster;
+    return {
+      ...cluster,
+      value: cluster.entries.find((entry) => entry.checked)?.id ?? null,
+    };
+  });
+}
 
 /**
  * Portal-rendered context menu at a pointer position. Clamps itself into the
- * viewport, closes on outside pointerdown / Escape, and reports the chosen row
- * id to the caller.
+ * viewport, closes on outside pointerdown / Escape / scroll / resize, and
+ * reports the chosen row id to the caller.
  */
 export const ContextMenu: Component<{
   x: number;
@@ -46,140 +97,128 @@ export const ContextMenu: Component<{
   onSelect: (id: string) => void;
 }> = (props): JSX.Element => {
   let root: HTMLDivElement | undefined;
-  const [pos, setPos] = createSignal({ x: props.x, y: props.y });
-
-  const itemButtons = () => {
-    if (!root) return [] as HTMLButtonElement[];
-    return Array.from(
-      root.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)'),
-    );
-  };
-
-  const focusAt = (index: number) => {
-    const buttons = itemButtons();
-    if (!buttons.length) return;
-    const i = (index + buttons.length) % buttons.length;
-    buttons[i]?.focus();
-  };
+  const clusters = createMemo(() => clusterEntries(props.items));
 
   onSettled(() => {
     const cleanups = cleanupCollector();
-    const rect = root?.getBoundingClientRect();
-    const vw = window.innerWidth || 0;
-    const vh = window.innerHeight || 0;
-    if (rect && rect.width > 0) {
-      setPos(clampMenuPosition(props.x, props.y, rect.width, rect.height, vw, vh));
-    }
-    queueMicrotask(() => focusAt(0));
+
+    queueMicrotask(() => {
+      const first = root?.querySelector<HTMLElement>(
+        '[role^="menuitem"]:not([aria-disabled="true"])',
+      );
+      first?.focus();
+    });
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        props.onClose();
-        return;
-      }
-      const buttons = itemButtons();
-      if (!buttons.length) return;
-      const cur = buttons.indexOf(document.activeElement as HTMLButtonElement);
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        focusAt(cur < 0 ? 0 : cur + 1);
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        focusAt(cur < 0 ? buttons.length - 1 : cur - 1);
-      } else if (e.key === 'Home') {
-        e.preventDefault();
-        focusAt(0);
-      } else if (e.key === 'End') {
-        e.preventDefault();
-        focusAt(buttons.length - 1);
-      }
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      props.onClose();
     };
     const onScroll = (e: Event) => {
       const t = e.target as Node | null;
       if (root && t && (t === root || root.contains(t))) return;
       props.onClose();
     };
-    const onDismiss = () => props.onClose();
-    // Escape is handled above (capture + stopPropagation), so only the
-    // outside-pointer dismiss comes from the shared helper here.
-    const disposeDismiss = dismissOnOutside({
-      inside: () => [root],
-      onDismiss: () => props.onClose(),
-      escape: false,
-    });
+    const onResize = () => props.onClose();
+
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('scroll', onScroll, true);
-    window.addEventListener('resize', onDismiss);
+    window.addEventListener('resize', onResize);
     cleanups.add(() => {
-      disposeDismiss();
       document.removeEventListener('keydown', onKey, true);
       window.removeEventListener('scroll', onScroll, true);
-      window.removeEventListener('resize', onDismiss);
+      window.removeEventListener('resize', onResize);
     });
     return () => cleanups.dispose();
   });
 
   return (
-    <Portal>
-      <div
-        ref={root}
-        class="axis-context-menu"
-        role="dialog"
-        aria-label={props.label}
+    <SolidContextMenu
+      open={true}
+      onOpenChange={(open) => {
+        if (!open) props.onClose();
+      }}
+    >
+      <ContextMenuContent
+        anchor={{ x: props.x, y: props.y }}
+        side="bottom"
+        align="start"
+        sideOffset={0}
+        collisionPadding={8}
+        finalFocus="none"
+        class="axis-context-menu flex flex-col gap-[0.15em] min-w-[11.5rem]"
         data-testid="axis-context-menu"
-        style={{ left: `${pos().x}px`, top: `${pos().y}px` }}
-        onContextMenu={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
+        aria-label={props.label}
+        ref={(el) => {
+          if (el) root = el as HTMLDivElement;
         }}
       >
-        {/* Dialog shell so the shortcut hub leaves Escape for this menu. */}
-        <div role="menu" aria-label={props.label}>
-          <For each={props.items}>
-            {(entry) => {
-              if (entry.type === 'sep') return <hr class="axis-context-sep" />;
-              const onClick = () => {
-                if (entry.disabled) return;
-                props.onSelect(entry.id);
-                props.onClose();
-              };
-              const row = {
-                class: [
-                  'axis-context-item',
-                  {
-                    'is-active': !!entry.checked,
-                    'is-danger': !!entry.danger,
-                  },
-                ],
-                disabled: !!entry.disabled,
-                'data-testid': `axis-context-${entry.id}`,
-                onClick,
-              };
-              if (entry.checked == null) {
-                return (
-                  <button type="button" role="menuitem" {...row}>
-                    <span class="axis-context-label">{entry.label}</span>
-                  </button>
-                );
-              }
-              if (entry.id.startsWith('type.')) {
-                return (
-                  <button type="button" role="menuitemradio" aria-checked={(entry.checked) ? 'true' : 'false'} {...row}>
-                    <span class="axis-context-label">{entry.label}</span>
-                  </button>
-                );
-              }
+        <For each={clusters()}>
+          {(cluster) => {
+            if (cluster.kind === 'radio') {
               return (
-                <button type="button" role="menuitemcheckbox" aria-checked={(entry.checked) ? 'true' : 'false'} {...row}>
-                  <span class="axis-context-label">{entry.label}</span>
-                </button>
+                <ContextMenuRadioGroup
+                  value={cluster.value}
+                  onValueChange={(value) => {
+                    if (value) props.onSelect(value);
+                  }}
+                >
+                  <For each={cluster.entries}>
+                    {(entry) => (
+                      <ContextMenuRadioItem
+                        value={entry.id}
+                        disabled={!!entry.disabled}
+                        closeOnSelect={true}
+                        data-testid={`axis-context-${entry.id}`}
+                      >
+                        <span class="axis-context-label">{entry.label}</span>
+                      </ContextMenuRadioItem>
+                    )}
+                  </For>
+                </ContextMenuRadioGroup>
               );
-            }}
-          </For>
-        </div>
-      </div>
-    </Portal>
+            }
+
+            const entry = cluster.entry;
+            if (entry.type === 'sep') {
+              return <ContextMenuSeparator class="axis-context-sep" />;
+            }
+
+            const selectEntry = (_event?: unknown) => {
+              if (entry.disabled) return;
+              props.onSelect(entry.id);
+            };
+
+            if (entry.checked == null) {
+              return (
+                <ContextMenuItem
+                  value={entry.id}
+                  disabled={!!entry.disabled}
+                  destructive={!!entry.danger}
+                  onSelect={selectEntry}
+                  data-testid={`axis-context-${entry.id}`}
+                >
+                  <span class="axis-context-label">{entry.label}</span>
+                </ContextMenuItem>
+              );
+            }
+
+            return (
+              <ContextMenuCheckboxItem
+                value={entry.id}
+                checked={!!entry.checked}
+                disabled={!!entry.disabled}
+                closeOnSelect={true}
+                onCheckedChange={selectEntry}
+                data-testid={`axis-context-${entry.id}`}
+              >
+                <span class="axis-context-label">{entry.label}</span>
+              </ContextMenuCheckboxItem>
+            );
+          }}
+        </For>
+      </ContextMenuContent>
+    </SolidContextMenu>
   );
 };

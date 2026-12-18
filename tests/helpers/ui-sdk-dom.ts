@@ -26,7 +26,10 @@ function listenerMap() {
     map.get(type)?.delete(fn);
   };
   const dispatch = (type: string, ev: Event) => {
-    for (const fn of [...(map.get(type) ?? [])]) fn(ev);
+    for (const fn of [...(map.get(type) ?? [])]) {
+      if ((ev as unknown as Record<string, unknown>).__stopped) break;
+      fn(ev);
+    }
   };
   return { map, add, remove, dispatch };
 }
@@ -147,6 +150,22 @@ export function installUiSdkDom() {
   docRecord.addEventListener = docListeners.add;
   docRecord.removeEventListener = docListeners.remove;
 
+  // Bubble element events to ancestors and the document so Solid's delegated
+  // listeners (click/keydown) and the UI SDK's document listeners both fire.
+  const baseDispatch = proto.dispatchEvent as (this: MiniElement, ev: Event) => boolean;
+  proto.dispatchEvent = function (this: MiniElement, ev: Event) {
+    const event = ev as unknown as Record<string, unknown>;
+    if (event.target == null) event.target = this;
+    baseDispatch.call(this, ev);
+    let node = this.parentElement;
+    while (node && !event.__stopped) {
+      baseDispatch.call(node, ev);
+      node = node.parentElement;
+    }
+    if (!event.__stopped) docListeners.dispatch(ev.type, ev);
+    return true;
+  };
+
   const windowListeners = listenerMap();
   const windowRecord = window as unknown as Record<string, unknown>;
   windowRecord.addEventListener = windowListeners.add;
@@ -169,9 +188,11 @@ export function installUiSdkDom() {
       composedPath: () => (opts.target ? [opts.target] : []),
       stopPropagation() {
         stopped = true;
+        (ev as Record<string, unknown>).__stopped = true;
       },
       stopImmediatePropagation() {
         stopped = true;
+        (ev as Record<string, unknown>).__stopped = true;
       },
     };
     ev.preventDefault = () => {
@@ -199,9 +220,11 @@ export function installUiSdkDom() {
       composedPath: () => (opts.target ? [opts.target] : []),
       stopPropagation() {
         stopped = true;
+        (ev as Record<string, unknown>).__stopped = true;
       },
       stopImmediatePropagation() {
         stopped = true;
+        (ev as Record<string, unknown>).__stopped = true;
       },
     };
     ev.preventDefault = () => {
