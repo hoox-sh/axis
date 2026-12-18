@@ -483,6 +483,114 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 
+/* ScInput adornments — the shell carries the box chrome when any slot is set;
+   the inner input goes rest-to-transparent and keeps only type/mono grammar. */
+.sc-input-shell {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-4);
+  background-color: var(--color-bg-elev);
+  border: var(--border-w-input) solid var(--color-border);
+  border-radius: var(--radius-input);
+  padding: 0 var(--ui-pad-x);
+  min-height: var(--ui-control-h);
+  margin: 0.05em 0;
+  box-sizing: border-box;
+}
+.sc-input-shell--sm {
+  min-height: calc(22px * var(--ui-scale));
+  padding: 0 var(--ui-space-8);
+}
+.sc-input-shell:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: var(--ui-focus-ring-inset);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+.sc-input-shell .sc-input {
+  border: 0;
+  background: none;
+  padding: 0;
+  min-height: 0;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+.sc-input-shell .sc-input:focus,
+.sc-input-shell .sc-input:focus-visible {
+  border: 0;
+  box-shadow: none;
+  outline: none;
+}
+.sc-input-shell--sm .sc-input {
+  font-size: var(--ui-label);
+}
+.sc-input-shell--mono .sc-input {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.sc-input-shell[data-invalid='true'] {
+  border-color: var(--color-red);
+}
+.sc-input-adorn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--color-text-faint);
+}
+.sc-input-shell:focus-within .sc-input-adorn {
+  color: var(--color-accent);
+}
+.sc-input-adorn svg {
+  width: 12px;
+  height: 12px;
+}
+.sc-input-suffix {
+  flex-shrink: 0;
+  color: var(--color-text-faint);
+  font-size: var(--ui-label);
+  white-space: nowrap;
+}
+.sc-input-action {
+  appearance: none;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(18px * var(--ui-scale));
+  height: calc(18px * var(--ui-scale));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--color-text-faint);
+  cursor: pointer;
+}
+.sc-input-action:hover {
+  color: var(--color-text);
+  background: var(--color-bg-hover);
+}
+.sc-input-action:active {
+  transform: translateY(var(--ui-press-y));
+}
+.sc-input-action:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: var(--ui-focus-ring-inset);
+  outline: 1px solid color-mix(in srgb, var(--color-accent) 60%, transparent);
+  outline-offset: -1px;
+}
+.sc-input-action svg {
+  width: 11px;
+  height: 11px;
+}
+.sc-input-kbd {
+  flex-shrink: 0;
+}
+.sc-input-shell .sc-input[type='search']::-webkit-search-cancel-button {
+  display: none;
+}
+
 /* Keyboard focus for buttons — inset ring + in-box outline (offset -1px)
    so the ring never shifts layout. Ghosts with a transparent rest border
    still show the in-box outline. */

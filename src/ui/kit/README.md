@@ -79,6 +79,13 @@ blocks, and `Badge` over read-only `ax-chip--tag` spans. `Field`/`Input`/
 dense rows) when their layout is checked. `<Input compact />` is the studio
 shell (`ax-*`), not the compact `sc-*` input.
 
+`ScInput` adornment slots (`icon`, `suffix`, `clearable`, `copyable`, `kbd`)
+are opt-in: with none set the DOM stays the bare `<input class="sc-input">`;
+with any set it renders the `.sc-input-shell` wrapper. `class` follows the
+root (input when bare, shell when adorned) while `testId`, `ref`, and event
+handlers always stay on the input. `kbd` is render-only — surfaces keep their
+own `/` and Escape key handling.
+
 Remaining raw consumers are listed in `.oo/proofs/ui-component-library.md`
 (mostly Topbar, DatasetsBrowser, OnChainPanel, ScriptSettingsModal, and
 chart/dock controls).

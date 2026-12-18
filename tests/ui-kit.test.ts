@@ -227,6 +227,98 @@ describe('compact kit primitives', () => {
     expect(mono).toContain('font-variant-numeric: tabular-nums');
   });
 
+  it('ScInput adornment slots stay opt-in with shell classes and bare-mode fallback', () => {
+    const src = read('src/ui/kit/Input.tsx');
+    for (const prop of [
+      'icon?: JSX.Element',
+      'suffix?: JSX.Element | string',
+      'clearable?: boolean',
+      'copyable?: boolean',
+      'kbd?: string',
+    ]) {
+      expect(src).toContain(prop);
+    }
+    expect(src).toContain("'sc-input-shell'");
+    expect(src).toContain("'sc-input-shell--sm'");
+    expect(src).toContain("'sc-input-shell--mono'");
+    expect(src).toContain('class="sc-input-adorn"');
+    expect(src).toContain('class="sc-input-suffix"');
+    expect(src).toContain('sc-input-action sc-input-clear');
+    expect(src).toContain('sc-input-action sc-input-copy');
+    expect(src).toContain('<Kbd class="sc-input-kbd">');
+    expect(src).toContain('data-invalid={props.invalid');
+    expect(src).toContain("new Event('input', { bubbles: true })");
+    expect(src).toContain("new Event('change', { bubbles: true })");
+    expect(src).toContain("from '../clipboard'");
+    expect(src).toContain('copyToClipboard');
+    expect(src).toContain('1200');
+    expect(src).toContain('onCleanup');
+    expect(src).toContain('props.kbd && !props.value && !focused()');
+    expect(src).toContain("copied() ? 'Copied' : 'Copy value'");
+    expect(src).toContain('setFocused(true)');
+    expect(src).toContain('setCopied(true)');
+    // No key handling in the kit: surfaces own `/` and Escape.
+    expect(src).not.toContain('addEventListener');
+    expect(src).not.toContain("'Escape'");
+    // Clearable defaults off (only truthy explicit opt-in).
+    expect(src).toContain('!!props.clearable');
+  });
+
+  it('styles the ScInput shell family on tokens with the one focus definition', () => {
+    const css = read('src/index.css');
+    const shell = ruleBody(css, '.sc-input-shell');
+    expect(shell).toContain('display: flex');
+    expect(shell).toContain('gap: var(--ui-space-4)');
+    expect(shell).toContain('var(--color-bg-elev)');
+    expect(shell).toContain('var(--radius-input)');
+    expect(shell).toContain('var(--ui-control-h)');
+    const sm = ruleBody(css, '.sc-input-shell--sm');
+    expect(sm).toContain('min-height: calc(22px * var(--ui-scale))');
+    expect(sm).toContain('padding: 0 var(--ui-space-8)');
+    const focus = ruleBody(css, '.sc-input-shell:focus-within');
+    expect(focus).toContain('border-color: var(--color-accent)');
+    expect(focus).toContain('box-shadow: var(--ui-focus-ring-inset)');
+    expect(focus).toContain('outline: 2px solid var(--color-accent)');
+    const inner = ruleBody(css, '.sc-input-shell .sc-input');
+    expect(inner).toContain('border: 0');
+    expect(inner).toContain('background: none');
+    expect(inner).toContain('flex: 1');
+    expect(inner).toContain('min-width: 0');
+    const invalid = ruleBody(css, ".sc-input-shell[data-invalid='true']");
+    expect(invalid).toContain('border-color: var(--color-red)');
+    expect(invalid).not.toContain('background');
+    const suffix = ruleBody(css, '.sc-input-suffix');
+    expect(suffix).toContain('font-size: var(--ui-label)');
+    expect(suffix).not.toContain('11.5px');
+    const action = ruleBody(css, '.sc-input-action');
+    expect(action).toContain('width: calc(18px * var(--ui-scale))');
+    expect(action).toContain('height: calc(18px * var(--ui-scale))');
+    expect(action).toContain('var(--radius-chip)');
+    const svg = ruleBody(css, '.sc-input-action svg');
+    expect(svg).toContain('width: 11px');
+    expect(svg).toContain('height: 11px');
+    const kbd = ruleBody(css, '.sc-input-kbd');
+    expect(kbd).toContain('flex-shrink: 0');
+    expect(css).toContain(
+      ".sc-input-shell .sc-input[type='search']::-webkit-search-cancel-button {",
+    );
+    const adorn = ruleBody(css, '.sc-input-adorn');
+    expect(adorn).toContain('var(--color-text-faint)');
+    const adornSvg = ruleBody(css, '.sc-input-adorn svg');
+    expect(adornSvg).toContain('width: 12px');
+  });
+
+  it('coins the adornment terms and documents the class-follows-root rule', () => {
+    const glossary = read('GLOSSARY.md');
+    expect(glossary).toContain('- **adornment** —');
+    expect(glossary).toContain('- **`sc-input-shell`** —');
+    const readme = read('src/ui/kit/README.md');
+    expect(readme).toContain('adornment slots');
+    expect(readme).toContain('class` follows the');
+    const src = read('src/ui/kit/Input.tsx');
+    expect(src).toContain('`class` follows the root');
+  });
+
   it('Panel and Badge render semantic shells on shared classes', () => {
     const panel = read('src/ui/kit/Panel.tsx');
     expect(panel).toContain('class={`sc-panel');

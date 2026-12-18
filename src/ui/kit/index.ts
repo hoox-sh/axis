@@ -11,8 +11,8 @@
  * implementations stay next to the features that own their styling, so
  * existing imports keep working:
  *
- * - compact chrome (`sc-*`): `Button`, `IconButton`, `Checkbox`, `Panel`,
- *   `Badge`, `Kbd`, `ScField`, `Spinner`, `Modal`, `Popover`
+ * - compact chrome (`sc-*`): `Button`, `IconButton`, `Checkbox`, `ScInput`,
+ *   `Panel`, `Badge`, `Kbd`, `ScField`, `Spinner`, `Modal`, `Popover`
  * - studio page scale (`ax-*`): `Field`/`Input`/`Select`/`Textarea`/`Toggle`/
  *   `Hint`/`Card`/`Section`/`Chip`/`Status`/`Tabs`/`EmptyState` and friends
  * - design explorations (`axd-*`): `AppButton` + `useMicrofeedback`
