@@ -30,7 +30,15 @@
  * beyond calling existing load + attach helpers.
  */
 
-import { type Component, For, Show, createMemo, createSignal, onCleanup, createTrackedEffect } from 'solid-js';
+import {
+  type Component,
+  For,
+  Show,
+  createMemo,
+  createSignal,
+  onCleanup,
+  createTrackedEffect,
+} from 'solid-js';
 import {
   isPanelOpen,
   persist,
@@ -71,6 +79,7 @@ import { loadSymbolData } from '../data/load-symbol';
 import { getSource } from '../sources/catalog';
 import { defaultStreamForSource } from '../streams/catalog';
 import { Icons } from './icons';
+import { Button } from './kit';
 import { Spinner } from './Spinner';
 import { FloatableShell } from './panels/FloatableShell';
 
@@ -464,8 +473,8 @@ export const OnChainPanel: Component = (): JSX.Element => {
     <button
       type="button"
       role="tab"
-      aria-selected={(mode() === id) ? 'true' : 'false'}
-      class={["ax-oc-tab", { 'is-active': mode() === id }]}
+      aria-selected={mode() === id ? 'true' : 'false'}
+      class={['ax-oc-tab', { 'is-active': mode() === id }]}
       onClick={() => setMode(id)}
       data-testid={`axis-onchain-mode-${id}`}
     >
@@ -489,7 +498,7 @@ export const OnChainPanel: Component = (): JSX.Element => {
               </span>
               <span class="ax-oc-spacer" />
               <span
-                class={["ax-oc-path-chip", { 'is-worker': llamaPath().via === 'worker' }]}
+                class={['ax-oc-path-chip', { 'is-worker': llamaPath().via === 'worker' }]}
                 title={llamaPath().base}
               >
                 {llamaPath().via === 'worker' ? 'worker' : 'direct'}
@@ -696,16 +705,16 @@ export const OnChainPanel: Component = (): JSX.Element => {
                         <span>{refreshBusy() ? 'Refreshing…' : 'Refresh all'}</span>
                       </button>
                       <Show when={onchainManagerState.series.length}>
-                        <button
-                          type="button"
-                          class="sc-btn sc-btn-ghost sc-btn-sm"
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          icon={<Icons.trash />}
                           onClick={() => clearAllOnchainSeries()}
-                          data-testid="axis-onchain-clear-all"
+                          testId="axis-onchain-clear-all"
                           title="Remove all on-chain series"
                         >
-                          <Icons.trash />
-                          <span>Clear</span>
-                        </button>
+                          Clear
+                        </Button>
                       </Show>
                     </div>
                   </div>
@@ -738,7 +747,7 @@ export const OnChainPanel: Component = (): JSX.Element => {
                             .join(' · ')}
                         >
                           <label
-                            class={["ax-oc-eye", { 'is-off': !s.visible }]}
+                            class={['ax-oc-eye', { 'is-off': !s.visible }]}
                             title={s.visible ? 'Hide series' : 'Show series'}
                           >
                             <input
@@ -792,26 +801,26 @@ export const OnChainPanel: Component = (): JSX.Element => {
                 {/* TVL footer: export + jobs */}
                 <div class="ax-oc-footer" data-testid="axis-onchain-tvl-footer">
                   <div class="ax-oc-actions" data-testid="axis-onchain-export">
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-ghost sc-btn-sm"
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon={<Icons.fileCsv />}
                       onClick={onExportSeries}
-                      data-testid="axis-onchain-export-series"
+                      testId="axis-onchain-export-series"
                       title="Download attached series as long CSV (series,time,value)"
                     >
-                      <Icons.fileCsv />
-                      <span>Export series CSV</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-ghost sc-btn-sm"
+                      Export series CSV
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon={<Icons.download />}
                       onClick={onExportEvents}
-                      data-testid="axis-onchain-export-events"
+                      testId="axis-onchain-export-events"
                       title="Download spike events as CSV"
                     >
-                      <Icons.download />
-                      <span>Export events CSV</span>
-                    </button>
+                      Export events CSV
+                    </Button>
                   </div>
 
                   <Show when={onchainJobsState.jobs.length}>
@@ -839,15 +848,15 @@ export const OnChainPanel: Component = (): JSX.Element => {
                                   <span class="text-[0.68rem] text-muted tabular-nums">
                                     {pct()}%
                                   </span>
-                                  <button
-                                    type="button"
-                                    class="sc-btn sc-btn-ghost sc-btn-sm"
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    icon={<Icons.x />}
+                                    iconOnly={false}
                                     onClick={() => dismissOnchainJob(job.id)}
-                                    data-testid={`axis-onchain-job-dismiss-${job.id}`}
+                                    testId={`axis-onchain-job-dismiss-${job.id}`}
                                     title="Dismiss job"
-                                  >
-                                    <Icons.x />
-                                  </button>
+                                  />
                                 </div>
                               </div>
                               <div
@@ -1074,17 +1083,17 @@ export const OnChainPanel: Component = (): JSX.Element => {
                       <span class="opacity-80">{onchainManagerState.eventSourceLabel}</span>
                     </Show>
                   </div>
-                  <button
-                    type="button"
-                    class="sc-btn sc-btn-ghost sc-btn-sm"
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon={<Icons.trash />}
                     disabled={!eventCount()}
                     onClick={onClearEvents}
-                    data-testid="axis-onchain-clear-events"
+                    testId="axis-onchain-clear-events"
                     title="Clear spike event list"
                   >
-                    <Icons.trash />
-                    <span>Clear events</span>
-                  </button>
+                    Clear events
+                  </Button>
                 </div>
 
                 <Show when={onchainManagerState.eventsLoading}>
@@ -1196,7 +1205,7 @@ export const OnChainPanel: Component = (): JSX.Element => {
                             (ev.payload['pctChange'] as number) < 0);
                         return (
                           <div
-                            class={["ax-oc-event", { 'is-drop': isDrop() }]}
+                            class={['ax-oc-event', { 'is-drop': isDrop() }]}
                             data-testid={`axis-onchain-event-${ev.time}-${ev.type}`}
                           >
                             <div class="flex items-center justify-between gap-2">

@@ -84,3 +84,23 @@ describe('Phase 4 — DsmComposer actions', () => {
     expect(src).toContain('class="sc-input"');
   });
 });
+
+describe('Phase 4 — OnChainPanel actions', () => {
+  const src = read('src/ui/OnChainPanel.tsx');
+
+  it('uses kit Button for clear, export, job dismiss, and clear-events actions', () => {
+    expect(src).toContain("from './kit'");
+    expect(src).toContain('<Button');
+    expect(src).toContain('testId="axis-onchain-clear-all"');
+    expect(src).toContain('testId="axis-onchain-export-series"');
+    expect(src).toContain('testId="axis-onchain-export-events"');
+    expect(src).toContain('axis-onchain-job-dismiss-');
+    expect(src).toContain('testId="axis-onchain-clear-events"');
+  });
+
+  it('keeps loading Spinner actions and dense sc-input/eye controls untouched', () => {
+    expect(src).toContain('<Spinner />');
+    expect(src).toContain('class="axis-search sc-input h-7"');
+    expect(src).toContain("class={['ax-oc-eye'");
+  });
+});
