@@ -56,7 +56,16 @@
  * Independent of chart kline streams — see `src/data/watchlist-live.ts`.
  */
 
-import { type Component, For, createSignal, createMemo, Show, untrack, createTrackedEffect, onSettled } from 'solid-js';
+import {
+  type Component,
+  For,
+  createSignal,
+  createMemo,
+  Show,
+  untrack,
+  createTrackedEffect,
+  onSettled,
+} from 'solid-js';
 import { effectEnabled, effectMs, prefersReducedMotion, setEffectEnabled } from './effects';
 import { noteSparkPrice, seedSpark, sparkPath } from './watchlist-spark';
 import { Portal } from '@solidjs/web';
@@ -98,6 +107,7 @@ import { startWatchlistQuotes } from '../data/watchlist-live';
 import { withChartPrice } from '../market/price-object';
 import { createAlert, listAlerts, subscribeAlerts, type AlertKind } from '../alerts';
 import { Icons } from './icons';
+import { ScInput } from './kit';
 import { dismissOnOutside } from './dismiss-on-outside';
 import { bigPriceSizeClass, formatCompactVolume, rangePercent } from './watchlist-row';
 import { FloatableShell } from './panels/FloatableShell';
@@ -274,7 +284,7 @@ const WatchlistRow: Component<{
             props.expanded ? `Compact view for ${props.sym}` : `Big price view for ${props.sym}`
           }
           aria-label={`Big price view for ${props.sym}`}
-          aria-pressed={(props.expanded) ? 'true' : 'false'}
+          aria-pressed={props.expanded ? 'true' : 'false'}
           data-testid={`axis-watchlist-expand-${props.sym}`}
           onClick={(e) => {
             e.stopPropagation();
@@ -292,7 +302,7 @@ const WatchlistRow: Component<{
           }`}
           title={`Actions for ${props.sym}`}
           aria-label={`Actions for ${props.sym}`}
-          aria-expanded={(!!props.moreOpen) ? 'true' : 'false'}
+          aria-expanded={!!props.moreOpen ? 'true' : 'false'}
           data-testid={`axis-watchlist-more-${props.sym}`}
           onClick={(e) => {
             e.stopPropagation();
@@ -329,10 +339,13 @@ const WatchlistRow: Component<{
     const change = ch();
     return (
       <svg
-        class={["axis-wl-spark", {
-          'is-up': change != null && change >= 0,
-          'is-down': change != null && change < 0,
-        }]}
+        class={[
+          'axis-wl-spark',
+          {
+            'is-up': change != null && change >= 0,
+            'is-down': change != null && change < 0,
+          },
+        ]}
         viewBox={`0 0 ${width} ${height}`}
         width={width}
         height={height}
@@ -348,12 +361,15 @@ const WatchlistRow: Component<{
     // biome-ignore lint/a11y/useSemanticElements: row contains nested buttons; wrapping in <button> would be invalid HTML
     // biome-ignore lint/a11y/useFocusableInteractive: Solid 2 spells the native attribute `tabindex`
     <div
-      class={[`axis-wl-row group ${props.cols} cursor-pointer text-[12px] border-b border-border relative`, {
-        'is-active': props.active,
-        'is-expanded': props.expanded,
-        'is-flash-up': flash() === 'up',
-        'is-flash-down': flash() === 'down',
-      }]}
+      class={[
+        `axis-wl-row group ${props.cols} cursor-pointer text-[12px] border-b border-border relative`,
+        {
+          'is-active': props.active,
+          'is-expanded': props.expanded,
+          'is-flash-up': flash() === 'up',
+          'is-flash-down': flash() === 'down',
+        },
+      ]}
       role="button"
       tabindex={0}
       onClick={() => props.onSelect(props.sym)}
@@ -1156,11 +1172,11 @@ export const Watchlist: Component = (): JSX.Element => {
   const cols = 'grid grid-cols-[minmax(3.75rem,1fr)_auto_auto_auto] items-center gap-x-1.5 px-2';
 
   const managerRenameInput = (kind: 'list' | 'folder') => (
-    <input
-      class="sc-input axis-wl-rename-input"
+    <ScInput
+      class="axis-wl-rename-input"
       value={renameDraft()}
-      aria-label={`Rename ${kind}`}
-      data-testid={`axis-watchlist-rename-${kind}`}
+      ariaLabel={`Rename ${kind}`}
+      testId={`axis-watchlist-rename-${kind}`}
       onInput={(e) => setRenameDraft(e.currentTarget.value)}
       onKeyDown={(e) => {
         if (e.key === 'Enter') {
@@ -1187,7 +1203,7 @@ export const Watchlist: Component = (): JSX.Element => {
     const menuKey = `list:${list.id}`;
     return (
       <div
-        class={["axis-wl-list", { 'is-on': isActive() }]}
+        class={['axis-wl-list', { 'is-on': isActive() }]}
         data-testid={`axis-watchlist-list-row-${list.id}`}
       >
         <Show when={!isRenaming('list', list.id)} fallback={managerRenameInput('list')}>
@@ -1204,10 +1220,10 @@ export const Watchlist: Component = (): JSX.Element => {
         </Show>
         <button
           type="button"
-          class={["axis-wl-icon-btn", { 'is-on': managerMenu() === menuKey }]}
+          class={['axis-wl-icon-btn', { 'is-on': managerMenu() === menuKey }]}
           title={`Actions for ${list.name}`}
           aria-label={`Actions for ${list.name}`}
-          aria-expanded={(managerMenu() === menuKey) ? 'true' : 'false'}
+          aria-expanded={managerMenu() === menuKey ? 'true' : 'false'}
           onClick={() => toggleManagerMenu(menuKey)}
         >
           <Icons.menu size={11} />
@@ -1330,11 +1346,12 @@ export const Watchlist: Component = (): JSX.Element => {
           <Show
             when={!renameOn()}
             fallback={
-              <input
-                class="axis-wl-list-rename sc-input h-6 min-h-6 text-[11px] flex-1 min-w-0"
+              <ScInput
+                class="axis-wl-list-rename flex-1 min-w-0"
+                size="sm"
                 value={renameValue()}
                 autofocus
-                data-testid="axis-watchlist-rename"
+                testId="axis-watchlist-rename"
                 onInput={(e) => setRenameValue(e.currentTarget.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
@@ -1354,9 +1371,9 @@ export const Watchlist: Component = (): JSX.Element => {
           >
             <button
               type="button"
-              class={["axis-wl-current", { 'is-open': managerOpen() }]}
+              class={['axis-wl-current', { 'is-open': managerOpen() }]}
               title="Manage watchlists"
-              aria-expanded={(managerOpen()) ? 'true' : 'false'}
+              aria-expanded={managerOpen() ? 'true' : 'false'}
               aria-haspopup="true"
               data-testid="axis-watchlist-list"
               onClick={() => setManagerOpen((v) => !v)}
@@ -1388,11 +1405,14 @@ export const Watchlist: Component = (): JSX.Element => {
           </button>
           <button
             type="button"
-            class={["sc-btn sc-btn-ghost px-1", {
-              'text-accent': effectEnabled('watchlist.tick'),
-              'text-text-faint': !effectEnabled('watchlist.tick'),
-            }]}
-            aria-pressed={(effectEnabled('watchlist.tick')) ? 'true' : 'false'}
+            class={[
+              'sc-btn sc-btn-ghost px-1',
+              {
+                'text-accent': effectEnabled('watchlist.tick'),
+                'text-text-faint': !effectEnabled('watchlist.tick'),
+              },
+            ]}
+            aria-pressed={effectEnabled('watchlist.tick') ? 'true' : 'false'}
             title={
               prefersReducedMotion()
                 ? 'Tick flash stays off while reduced motion is on'
@@ -1488,7 +1508,7 @@ export const Watchlist: Component = (): JSX.Element => {
                   const menuKey = `folder:${folder.id}`;
                   return (
                     <div class="axis-wl-folder" data-testid={`axis-watchlist-folder-${folder.id}`}>
-                      <div class={["axis-wl-folder-row", { 'is-open': !folder.collapsed }]}>
+                      <div class={['axis-wl-folder-row', { 'is-open': !folder.collapsed }]}>
                         <button
                           type="button"
                           class="axis-wl-folder-toggle"
@@ -1496,7 +1516,7 @@ export const Watchlist: Component = (): JSX.Element => {
                           aria-label={
                             folder.collapsed ? `Expand ${folder.name}` : `Collapse ${folder.name}`
                           }
-                          aria-expanded={(!folder.collapsed) ? 'true' : 'false'}
+                          aria-expanded={!folder.collapsed ? 'true' : 'false'}
                           onClick={() => setWatchlistFolderCollapsed(folder.id, !folder.collapsed)}
                         >
                           <Icons.chevronDown
@@ -1523,10 +1543,10 @@ export const Watchlist: Component = (): JSX.Element => {
                         </button>
                         <button
                           type="button"
-                          class={["axis-wl-icon-btn", { 'is-on': managerMenu() === menuKey }]}
+                          class={['axis-wl-icon-btn', { 'is-on': managerMenu() === menuKey }]}
                           title={`Actions for ${folder.name}`}
                           aria-label={`Actions for ${folder.name}`}
-                          aria-expanded={(managerMenu() === menuKey) ? 'true' : 'false'}
+                          aria-expanded={managerMenu() === menuKey ? 'true' : 'false'}
                           onClick={() => toggleManagerMenu(menuKey)}
                         >
                           <Icons.menu size={11} />
@@ -1720,11 +1740,12 @@ export const Watchlist: Component = (): JSX.Element => {
 
         <div class="border-t border-border px-2 py-1.5 flex-shrink-0">
           <div class="axis-wl-add">
-            <input
-              class="sc-input h-7 min-h-7 text-[11px] placeholder:text-text-faint bg-transparent"
+            <ScInput
+              size="sm"
+              class="placeholder:text-text-faint bg-transparent"
               placeholder="Add symbol…"
-              aria-label="Add symbol"
-              data-testid="axis-watchlist-add"
+              ariaLabel="Add symbol"
+              testId="axis-watchlist-add"
               value={addValue()}
               onInput={(e) => setAddValue(e.currentTarget.value)}
               onKeyDown={(e) => {
@@ -1808,7 +1829,7 @@ export const Watchlist: Component = (): JSX.Element => {
                       class={`sc-btn sc-btn-ghost text-[10px] px-1.5 h-6 min-h-6 ${
                         alertKind() === opt.id ? 'is-active' : ''
                       }`}
-                      aria-pressed={(alertKind() === opt.id) ? 'true' : 'false'}
+                      aria-pressed={alertKind() === opt.id ? 'true' : 'false'}
                       title={
                         opt.id === 'price_cross'
                           ? 'Fires when price crosses the level in either direction'
@@ -1838,15 +1859,17 @@ export const Watchlist: Component = (): JSX.Element => {
                   )}
                 </For>
               </div>
-              <input
-                class="sc-input w-full h-7 min-h-7 text-[11px] font-mono mb-1"
+              <ScInput
+                size="sm"
+                mono
                 inputmode="decimal"
+                class="w-full mb-1"
                 placeholder={
                   alertLastPrice() != null ? `Price (last ${fmtPrice(alertLastPrice())})` : 'Price'
                 }
                 value={alertPrice()}
-                aria-label="Alert price"
-                data-testid="axis-watchlist-alert-price"
+                ariaLabel="Alert price"
+                testId="axis-watchlist-alert-price"
                 onInput={(e) => setAlertPrice(e.currentTarget.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {

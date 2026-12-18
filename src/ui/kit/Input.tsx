@@ -39,6 +39,8 @@ export type ScInputProps = {
   name?: string;
   spellcheck?: boolean;
   autocomplete?: string;
+  autofocus?: boolean;
+  inputmode?: 'text' | 'none' | 'search' | 'numeric' | 'url' | 'decimal' | 'email' | 'tel';
   testId?: string;
   /** Accessible name when no visible label wraps the control. */
   ariaLabel?: string;
@@ -82,6 +84,8 @@ export function ScInput(props: ScInputProps): JSX.Element {
       name={props.name}
       spellcheck={props.spellcheck}
       autocomplete={props.autocomplete}
+      autofocus={props.autofocus}
+      inputmode={props.inputmode}
       min={props.min}
       max={props.max}
       step={props.step}

@@ -28,6 +28,7 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 
 ### Changed
 
+- **UI kit Phase 5 wave 2 — Watchlist dense inputs on `ScInput`.** Manager/list rename, add-symbol, and alert-price fields use kit `ScInput` (compact `sm` for the three dense rows, mono for the alert price) with preserved test ids, aria labels, focus/select refs, `autofocus`/`inputmode`, placeholders, and key handlers. `ScInput` gained optional `autofocus` and `inputmode` pass-through to keep those native attributes; native selects stay.
 - **UI kit Phase 5 wave 2 — ScriptLibraryPanel save inputs on `ScInput`.** The script-name and description fields use kit `ScInput` with preserved `ax-library-name` footprint class, ref focus/select, placeholder, autocomplete, aria labels, and input handlers. The custom `.ax-library-search` chrome (icon, clear button, kbd hint) and native storage select stay untouched.
 - **UI kit Phase 5 wave 2 — ChartLayoutMenu save-name on `ScInput`.** The saved-layout name field uses kit `ScInput` with preserved `flex-1 min-w-0 text-[11px]` layout classes, placeholder, test id, input handler, and Enter-to-save wiring.
 - **UI kit Phase 5 wave 2 — SymbolModal search on `ScInput`.** The symbol picker search field uses kit `ScInput` (mono, `text-[0.95em]`) with preserved label wrapper, ref focus/select, test id, placeholder, spellcheck/autocomplete, and input/keydown handlers.

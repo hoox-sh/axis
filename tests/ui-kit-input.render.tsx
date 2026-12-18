@@ -87,6 +87,16 @@ describe('kit ScInput', () => {
     view.dispose();
   });
 
+  it('passes through autofocus and inputmode', () => {
+    const view = mount(() => (
+      <ScInput testId="axis-sc-input-native" autofocus inputmode="decimal" />
+    ));
+    const input = document.querySelector('[data-testid="axis-sc-input-native"]') as MiniElement;
+    expect(input.getAttribute('inputmode')).toBe('decimal');
+    expect(input.hasAttribute('autofocus')).toBe(true);
+    view.dispose();
+  });
+
   it('leaves invalid/busy attrs absent when false', () => {
     const view = mount(() => <ScInput testId="axis-sc-input-plain" />);
     const input = document.querySelector('[data-testid="axis-sc-input-plain"]') as MiniElement;

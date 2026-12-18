@@ -16,6 +16,44 @@ import { join } from 'node:path';
 const ROOT = join(import.meta.dir, '..');
 const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf-8');
 
+describe('Phase 5 wave 2 — Watchlist dense inputs', () => {
+  const src = read('src/ui/Watchlist.tsx');
+
+  it('uses ScInput for all four dense inputs with preserved ids, labels, and handlers', () => {
+    expect(src).toContain("from './kit'");
+    expect(src.match(/<ScInput/g)?.length).toBe(4);
+    expect(src).not.toContain('class="sc-input axis-wl-rename-input"');
+    expect(src).not.toContain(
+      'class="axis-wl-list-rename sc-input h-6 min-h-6 text-[11px] flex-1 min-w-0"',
+    );
+    expect(src).not.toContain(
+      'class="sc-input h-7 min-h-7 text-[11px] placeholder:text-text-faint bg-transparent"',
+    );
+    expect(src).not.toContain('class="sc-input w-full h-7 min-h-7 text-[11px] font-mono mb-1"');
+    // Manager rename
+    expect(src).toContain('class="axis-wl-rename-input"');
+    expect(src).toContain('ariaLabel={`Rename ${kind}`}');
+    expect(src).toContain('testId={`axis-watchlist-rename-${kind}`}');
+    expect(src).toContain('el.select()');
+    // List rename
+    expect(src).toContain('class="axis-wl-list-rename flex-1 min-w-0"');
+    expect(src).toContain('autofocus');
+    expect(src).toContain('testId="axis-watchlist-rename"');
+    // Add symbol
+    expect(src).toContain('class="placeholder:text-text-faint bg-transparent"');
+    expect(src).toContain('placeholder="Add symbol…"');
+    expect(src).toContain('ariaLabel="Add symbol"');
+    expect(src).toContain('testId="axis-watchlist-add"');
+    // Alert price
+    expect(src).toContain('inputmode="decimal"');
+    expect(src).toContain('ariaLabel="Alert price"');
+    expect(src).toContain('testId="axis-watchlist-alert-price"');
+    expect(src).toContain('class="w-full mb-1"');
+    // Native selects stay native.
+    expect(src).toContain('<select');
+  });
+});
+
 describe('Phase 5 wave 2 — ScriptLibraryPanel save inputs', () => {
   const src = read('src/ui/ScriptLibraryPanel.tsx');
 
