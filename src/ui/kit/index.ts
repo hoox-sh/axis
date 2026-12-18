@@ -46,6 +46,26 @@ export type {
   DialogTitleProps,
   DialogTriggerProps,
 } from './solid/dialog';
+export {
+  Popover as PopoverRoot,
+  PopoverArrow,
+  PopoverCloseButton,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from './solid/popover';
+export type {
+  PopoverArrowProps,
+  PopoverCloseButtonProps,
+  PopoverContentProps,
+  PopoverDescriptionProps,
+  PopoverHeaderProps,
+  PopoverProps as SolidPopoverProps,
+  PopoverTitleProps,
+  PopoverTriggerProps,
+} from './solid/popover';
 
 // ── Compact kit primitives (new canonical names) ───────────────────────────
 export { Button, IconButton } from './Button';

@@ -6,6 +6,7 @@ import type { JSX } from '@solidjs/web';
 
 import { Portal } from '@solidjs/web';
 import { dismissOnOutside } from './dismiss-on-outside';
+import { Popover as SolidPopover, PopoverContent } from './kit/solid/popover';
 
 /**
  * The shared popover shell.
@@ -115,6 +116,10 @@ function PopoverShell(props: PopoverProps) {
       }
     }
     setPos({ top, left });
+    if (panelEl) {
+      panelEl.style.setProperty('top', `${top}px`);
+      panelEl.style.setProperty('left', `${left}px`);
+    }
   };
 
   // Place once mounted (the panel must exist to measure its height) and
@@ -141,18 +146,42 @@ function PopoverShell(props: PopoverProps) {
 
   return (
     <Portal>
-      {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is a prop — `menu` and `dialog` both take an accessible name */}
-      <div
-        ref={panelEl}
-        class={`fixed z-[200] ${props.class ?? ''}`}
-        style={{ top: `${pos().top}px`, left: `${pos().left}px` }}
-        role={props.role ?? 'dialog'}
-        aria-label={props.label}
-        aria-modal={props.role === 'menu' ? undefined : 'true'}
-        data-testid={props.testId}
-      >
-        {props.children}
-      </div>
+      {/* modal={false} + dismissible={false}: the shell keeps its own
+          measure-and-clamp placement, outside-dismiss and Escape handlers
+          (and aria-modal) so existing contracts do not change; the UI SDK
+          Popover supplies the composition, state attributes and inline
+          content shell. */}
+      <SolidPopover open={true} modal={false} dismissible={false}>
+        <PopoverContent
+          inline
+          class={`fixed z-[200] ${props.class ?? ''}`}
+          style={{ top: `${pos().top}px`, left: `${pos().left}px` }}
+          aria-label={props.label}
+          data-testid={props.testId}
+          initialFocus="none"
+          finalFocus="none"
+          render={(partProps) => {
+            const {
+              children: _children,
+              ref: _ref,
+              ...rest
+            } = partProps as Record<string, unknown>;
+            return (
+              // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is a prop — `menu` and `dialog` both take an accessible name
+              <div
+                {...rest}
+                ref={(el) => {
+                  if (el) panelEl = el as HTMLDivElement;
+                }}
+                role={props.role ?? 'dialog'}
+                aria-modal={props.role === 'menu' ? undefined : 'true'}
+              >
+                {props.children}
+              </div>
+            );
+          }}
+        />
+      </SolidPopover>
     </Portal>
   );
 }
