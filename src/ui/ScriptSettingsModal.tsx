@@ -442,6 +442,9 @@ export const ScriptSettingsModal: Component = (): JSX.Element => {
           <div class="flex items-center gap-1.5">
             <ScInput
               class="ss-search flex-1"
+              icon={<Icons.search size={12} />}
+              kbd="/"
+              clearable
               placeholder="Filter inputs"
               ariaLabel="Filter script inputs"
               value={query()}
@@ -967,6 +970,21 @@ const StrategyField: Component<{
   const t = () => props.field.type;
   const val = () => props.field.value ?? props.field.default;
 
+  /** Unit lives in the suffix, not the label (Storybook guidance). */
+  const suffix = () => {
+    switch (props.field.id) {
+      case 'margin_long':
+      case 'margin_short':
+        return '%';
+      case 'leverage':
+        return '×';
+      case 'slippage':
+        return 'ticks';
+      default:
+        return undefined;
+    }
+  };
+
   const [numDraft, setNumDraft] = createSignal<string | null>(null);
   const [textDraft, setTextDraft] = createSignal<string | null>(null);
   const [numFocused, setNumFocused] = createSignal(false);
@@ -1034,6 +1052,7 @@ const StrategyField: Component<{
           min={props.field.min ?? undefined}
           max={props.field.max ?? undefined}
           step={props.field.step ?? (t() === 'int' ? 1 : 'any')}
+          suffix={suffix()}
           ariaLabel={props.field.title || undefined}
           onInput={(e) => {
             const v = e.currentTarget.value;

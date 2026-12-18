@@ -151,6 +151,20 @@ describe('Phase 4 — ScriptSettingsModal actions', () => {
     expect(src).toContain('<textarea');
     expect(src).toContain('class="sc-input w-full"');
   });
+
+  it('restores search icon/kbd/clear and strategy unit suffixes through ScInput adornments', () => {
+    expect(src).toContain('icon={<Icons.search size={12} />}');
+    expect(src).toContain('kbd="/"');
+    expect(src).toContain('clearable');
+    expect(src).toContain('const suffix = () => {');
+    expect(src).toContain("return '%';");
+    expect(src).toContain("return '×';");
+    expect(src).toContain("return 'ticks';");
+    expect(src).toContain('suffix={suffix()}');
+    // Escape-to-clear stays surface-owned in onKeyDown.
+    expect(src).toContain("if (e.key !== 'Escape') return;");
+    expect(src).toContain('testId="axis-script-settings-search"');
+  });
 });
 
 describe('Phase 4 — alerts Composer actions', () => {
