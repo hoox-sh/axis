@@ -74,7 +74,7 @@ import { readCachedLibrarySource } from '../storage/library-publish-io';
 import { runAndApply } from '../indicators/runner';
 import type { RunResult } from '../indicators/runner';
 import { Icons } from './icons';
-import { Spinner } from './Spinner';
+import { Button } from './kit';
 import { useEventListener } from './use-event-listener';
 import { StudioInput } from './studio';
 import { copyToClipboard } from './clipboard';
@@ -416,43 +416,26 @@ export const ScriptSettingsModal: Component = (): JSX.Element => {
       testId="axis-script-settings"
       footer={
         <>
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost"
-            onClick={onReset}
-            disabled={!canReset() || busy()}
-          >
+          <Button variant="ghost" onClick={onReset} disabled={!canReset() || busy()}>
             Reset
-          </button>
+          </Button>
           <div class="flex-1" />
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost"
-            onClick={() => closeScriptSettings()}
-            disabled={busy()}
-          >
+          <Button variant="ghost" onClick={() => closeScriptSettings()} disabled={busy()}>
             Cancel
-          </button>
-          <button
-            type="button"
-            class="sc-btn"
-            onClick={() => void onApply(false)}
-            disabled={busy()}
-          >
+          </Button>
+          <Button onClick={() => void onApply(false)} disabled={busy()}>
             Save
-          </button>
-          <button
-            type="button"
-            class="sc-btn sc-btn-primary"
+          </Button>
+          <Button
+            variant="primary"
+            loading={busy()}
+            icon={busy() ? undefined : <Icons.play />}
             onClick={() => void onApply(true)}
-            disabled={busy() || !targetMeta()?.code?.trim()}
-            data-testid="axis-script-settings-apply"
+            disabled={!targetMeta()?.code?.trim()}
+            testId="axis-script-settings-apply"
           >
-            <Show when={busy()} fallback={<Icons.play />}>
-              <Spinner />
-            </Show>
             Apply &amp; run
-          </button>
+          </Button>
         </>
       }
       aboveBody={
@@ -474,18 +457,16 @@ export const ScriptSettingsModal: Component = (): JSX.Element => {
               }}
               testId="axis-script-settings-search"
             />
-            <button
-              type="button"
-              class={`sc-btn sc-btn-ghost ${copied() ? 'ss-copied' : ''}`}
+            <Button
+              variant="ghost"
+              class={copied() ? 'ss-copied' : undefined}
+              icon={copied() ? <Icons.check size={12} /> : <Icons.copy size={12} />}
+              iconOnly={false}
               title="Copy all input values"
-              aria-label="Copy all input values"
+              ariaLabel="Copy all input values"
               onClick={onCopyInputs}
               disabled={fields().length === 0 || busy()}
-            >
-              <Show when={copied()} fallback={<Icons.copy size={12} />}>
-                <Icons.check size={12} />
-              </Show>
-            </button>
+            />
           </div>
           <Show when={inputCount() > 0}>
             <div class="text-[10px] text-text-faint" data-testid="axis-script-settings-summary">
@@ -548,9 +529,9 @@ export const ScriptSettingsModal: Component = (): JSX.Element => {
                 <span>
                   No inputs match <strong class="text-text">“{query()}”</strong>
                 </span>
-                <button type="button" class="sc-btn sc-btn-ghost" onClick={() => setQuery('')}>
+                <Button variant="ghost" onClick={() => setQuery('')}>
                   Clear filter
-                </button>
+                </Button>
               </div>
             }
           >

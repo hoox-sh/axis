@@ -104,3 +104,25 @@ describe('Phase 4 — OnChainPanel actions', () => {
     expect(src).toContain("class={['ax-oc-eye'");
   });
 });
+
+describe('Phase 4 — ScriptSettingsModal actions', () => {
+  const src = read('src/ui/ScriptSettingsModal.tsx');
+
+  it('uses kit Button for footer, copy, and clear-filter actions', () => {
+    expect(src).toContain("from './kit'");
+    expect(src).toContain('<Button');
+    expect(src).toContain('testId="axis-script-settings-apply"');
+    expect(src).toContain('loading={busy()}');
+    expect(src).toContain('ariaLabel="Copy all input values"');
+    expect(src).toContain('iconOnly={false}');
+    expect(src).toContain('Clear filter');
+    expect(src).not.toContain('class="sc-btn sc-btn-primary"');
+    expect(src).not.toContain('class="sc-btn sc-btn-ghost"');
+  });
+
+  it('keeps the dense custom sc-field rows and checkbox rows untouched', () => {
+    expect(src).toContain('class={`sc-field ${props.compact');
+    expect(src).toContain('type="checkbox"');
+    expect(src).toContain('class="sc-input w-full"');
+  });
+});

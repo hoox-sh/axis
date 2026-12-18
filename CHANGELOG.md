@@ -30,6 +30,7 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 - **UI kit Phase 4 — DatasetsBrowser actions on `Button`.** The filter Clear, Refresh, Export CSV, Backfill to now, Delete, and delete-confirm actions now use the kit `Button` (ghost/small, `iconOnly={false}` on the square refresh to keep its compact footprint). Test ids, titles, disabled states, and `aria-label` are preserved. Dense `.sc-input` filters and the loading Load button remain on their compact markup.
 - **UI kit Phase 4 — DsmComposer submit on `Button`.** The backfill submit action now uses the kit `Button` (`type="submit"`, primary, `ax-dsm-start`, play glyph, preserved test id). The dense `.ax-dsm-check` checkbox rows and `.sc-input` fields are unchanged.
 - **UI kit Phase 4 — OnChainPanel actions on `Button`.** Clear series, Export series/events CSV, job dismiss, and Clear events now use the kit `Button` (ghost/small; square job dismiss keeps `iconOnly={false}` for its compact footprint) with preserved test ids and titles. Loading `Spinner` actions, dense `.sc-input` fields, and the eye checkbox toggle remain on their existing markup.
+- **UI kit Phase 4 — ScriptSettingsModal actions on `Button`.** Reset, Cancel, Save, Apply & run (`loading={busy()}`), Copy all inputs (`iconOnly={false}`), and Clear filter now use the kit `Button` with preserved test id, aria label, disabled states, and `ss-copied` styling. Dense custom `.sc-field` rows, checkbox rows, and `.sc-input` fields stay on their existing markup.
 
 ## [2.33.0] — 2026-12-16
 
