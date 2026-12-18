@@ -54,12 +54,12 @@ describe('Phase 5 wave 2 — Watchlist dense inputs', () => {
   });
 });
 
-describe('Phase 5 wave 2 — ScriptLibraryPanel save inputs', () => {
+describe('Phase 5 wave 2 — ScriptLibraryPanel save + search inputs', () => {
   const src = read('src/ui/ScriptLibraryPanel.tsx');
 
-  it('uses ScInput for the script name and description while custom search stays', () => {
+  it('uses ScInput for the script name, description, and adorned search', () => {
     expect(src).toContain("from './kit'");
-    expect(src.match(/<ScInput/g)?.length).toBe(2);
+    expect(src.match(/<ScInput/g)?.length).toBe(3);
     expect(src).toContain('class="ax-library-name"');
     expect(src).not.toContain('class="sc-input ax-library-name"');
     expect(src).toContain('placeholder="Script name"');
@@ -71,9 +71,26 @@ describe('Phase 5 wave 2 — ScriptLibraryPanel save inputs', () => {
     expect(src).toContain('placeholder="Description (optional)"');
     expect(src).toContain('value={desc()}');
     expect(src).toContain('ariaLabel="Script description"');
-    // Custom ax-* search chrome (icon + clear/kbd adornments) and native select stay.
-    expect(src).toContain('class="ax-library-search-input"');
+    // Search migrated to ScInput adornments; `/` focus, Escape, and test id stay panel-owned.
+    expect(src).not.toContain('ax-library-search');
+    expect(src).not.toContain('ax-library-kbd');
+    expect(src).toContain('type="search"');
+    expect(src).toContain('icon={<Icons.search size={12} />}');
+    expect(src).toContain('kbd="/"');
+    expect(src).toContain('clearable');
+    expect(src).toContain('testId="axis-library-builtin-search"');
+    expect(src).toContain('ariaLabel="Find across scripts"');
+    expect(src).toContain('findInput = el');
+    expect(src).toContain('bindSlashToSearch(() => findInput)');
+    expect(src).toContain("if (e.key === 'Escape' && query())");
     expect(src).toContain('class="sc-input ax-library-select"');
+  });
+
+  it('retires the .ax-library-search CSS family now that its last consumer is gone', () => {
+    const css = read('src/ui/library/library.css');
+    expect(css).not.toContain('.ax-library-search');
+    expect(css).not.toContain('.ax-library-kbd');
+    expect(css).toContain('.ax-library .sc-input-shell');
   });
 });
 

@@ -30,72 +30,6 @@
   /* Cover the shell body's 12px top padding while stuck. */
   box-shadow: 0 -12px 0 0 var(--ax-lib-surface);
 }
-.ax-library-search {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 6px 0 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 7px;
-  background: var(--color-bg-elev);
-  color: var(--color-text-faint);
-  transition:
-    border-color 120ms ease,
-    box-shadow 120ms ease;
-}
-.ax-library-search:focus-within {
-  border-color: var(--ax-lib-edge);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 14%, transparent);
-  color: var(--color-accent);
-}
-.ax-library-search-input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
-  font-size: 11.5px;
-  padding: 0;
-}
-.ax-library-search-input::placeholder {
-  color: var(--color-text-faint);
-}
-.ax-library-search-input::-webkit-search-cancel-button {
-  display: none;
-}
-.ax-library-kbd {
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1;
-  padding: 3px 5px;
-  border: 1px solid var(--color-border-soft);
-  border-radius: 4px;
-  color: var(--color-text-faint);
-  background: var(--color-bg);
-}
-.ax-library-search-clear {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--color-text-faint);
-  cursor: pointer;
-}
-.ax-library-search-clear:hover {
-  color: var(--color-text);
-  background: var(--color-bg-hover);
-}
-
 .ax-library-tabs {
   display: flex;
   gap: 2px;
@@ -1006,7 +940,6 @@
   .ax-library-card,
   .ax-library-action,
   .ax-library-tab,
-  .ax-library-search,
   .ax-library-chevron {
     transition: none;
   }
@@ -1022,16 +955,6 @@
 }
 .ax-library-panel {
   gap: 8px;
-}
-.ax-library-search {
-  height: auto;
-  min-height: 32px;
-  gap: 8px;
-  padding-inline: 8px;
-}
-.ax-library-search:focus-within {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }
 .ax-library-tabs {
   flex-wrap: nowrap;
@@ -1108,7 +1031,7 @@
 .ax-library button:focus-visible,
 .ax-library select:focus-visible,
 .ax-library [role='tab']:focus-visible,
-.ax-library input:focus-visible:not(.ax-library-search-input) {
+.ax-library input:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
@@ -1136,7 +1059,7 @@
     min-block-size: 44px;
     min-inline-size: 44px;
   }
-  .ax-library-search {
+  .ax-library .sc-input-shell {
     min-block-size: 44px;
   }
 }

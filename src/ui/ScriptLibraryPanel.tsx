@@ -763,41 +763,28 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
     <div class="ax-library flex flex-col gap-2 text-[12px]" aria-busy={busy() ? 'true' : 'false'}>
       {/* ── Sticky command bar ─────────────────────────────────────── */}
       <div class="ax-library-toolbar">
-        <div class="ax-library-search">
-          <Icons.search size={13} />
-          <input
-            ref={findInput}
-            type="search"
-            class="ax-library-search-input"
-            placeholder="Find scripts… (rsi, macd, name)"
-            aria-label="Find across scripts"
-            value={query()}
-            onInput={(e) => setQuery(e.currentTarget.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape' && query()) {
-                e.preventDefault();
-                setQuery('');
-              }
-            }}
-            data-testid="axis-library-builtin-search"
-            autocomplete="off"
-            spellcheck={false}
-          />
-          <Show when={query()} fallback={<kbd class="ax-library-kbd">/</kbd>}>
-            <button
-              type="button"
-              class="ax-library-search-clear"
-              aria-label="Clear search"
-              title="Clear search (Esc)"
-              onClick={() => {
-                setQuery('');
-                findInput?.focus();
-              }}
-            >
-              <Icons.x size={11} />
-            </button>
-          </Show>
-        </div>
+        <ScInput
+          ref={(el) => {
+            findInput = el;
+          }}
+          type="search"
+          placeholder="Find scripts… (rsi, macd, name)"
+          ariaLabel="Find across scripts"
+          value={query()}
+          onInput={(e) => setQuery(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && query()) {
+              e.preventDefault();
+              setQuery('');
+            }
+          }}
+          testId="axis-library-builtin-search"
+          autocomplete="off"
+          spellcheck={false}
+          icon={<Icons.search size={12} />}
+          kbd="/"
+          clearable
+        />
 
         <div class="ax-library-tabs" role="tablist" aria-label="Script library">
           <button
