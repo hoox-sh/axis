@@ -1,0 +1,47 @@
+/**
+ * Copyright (c) 2026 HOOX · AXIS · hoox-sh (jango_blockchained)
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * solid-ui / shadcn semantic slots → AXIS VOID tokens.
+ * Alias-only: every value is a var() reference (one recipe color-mix),
+ * never a literal. Keep out of @theme — @theme freezes var() to a hex
+ * and would break [data-theme='light'] and runtime theme application.
+ * Single source of truth stays src/theme (manager/apply/resolve) +
+ * the --color-* tokens it writes.
+ */
+
+:root {
+  /* Surfaces */
+  --background: var(--color-bg-base);
+  --foreground: var(--color-text);
+  --card: var(--color-bg-panel);
+  --card-foreground: var(--color-text);
+  --popover: var(--color-bg-panel);
+  --popover-foreground: var(--color-text);
+
+  /* Roles */
+  --primary: var(--color-accent);
+  --primary-foreground: var(--color-text);
+  --secondary: var(--color-bg-elev);
+  --secondary-foreground: var(--color-text);
+  --muted: var(--color-bg-hover);
+  --muted-foreground: var(--color-text-dim);
+  /* shadcn "accent" = hover surface, NOT brand. Brand is --color-accent. */
+  --accent: var(--color-bg-hover);
+  --accent-foreground: var(--color-text);
+
+  /* Danger — AXIS tint grammar (sc-btn-danger / sc-badge--danger), never a
+     solid red fill; --color-red is contrast-floored by buildChromeCssVars. */
+  --destructive: color-mix(in srgb, var(--color-red) 12%, var(--color-bg-elev));
+  --destructive-foreground: var(--color-red);
+
+  /* Edges + focus */
+  --border: var(--color-border);
+  --input: var(--color-border);
+  --ring: var(--color-border-focus);
+
+  /* --radius is NOT redeclared: @theme already pins --radius to
+     --radius-chip and the whole rounded-xs…3xl ladder onto 2/4/6.
+     Components use rounded-sm(2) / rounded-md(4) / rounded-lg(6), never
+     shadcn's calc(--radius ± n) derivations. */
+}

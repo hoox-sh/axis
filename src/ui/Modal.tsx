@@ -28,6 +28,10 @@
  * This component owns that chrome once. The Escape listener is installed only
  * while the dialog is open, so a closed modal holds no listener.
  *
+ * Internally the chrome is composed from the solid-ui-style Dialog parts in
+ * `./kit/solid/dialog` (UI SDK primitives); the public `Modal` API and the
+ * focus trap / Escape / backdrop / ARIA contracts stay unchanged.
+ *
  * @module ui/Modal
  */
 
@@ -38,6 +42,12 @@ import { useEventListener } from './use-event-listener';
 import { installFocusTrap } from './focus-trap';
 import { Icons } from './icons';
 import { IconButton } from './kit/Button';
+import {
+  Dialog as SolidDialog,
+  DialogContent,
+  DialogOverlay,
+  DialogTitle,
+} from './kit/solid/dialog';
 
 /** Props for {@link Modal}. */
 export interface ModalProps {
@@ -122,7 +132,9 @@ export function Modal(props: ModalProps): JSX.Element {
 
 /** The mounted part of the modal — owns the listeners and the focus trap. */
 function ModalShell(props: ModalProps) {
-  const close = () => (props.onCloseClick ?? props.onClose)();
+  // One optional parameter keeps the handler from being mistaken for a Solid
+  // props getter by hyperscript test runtimes.
+  const close = (_event?: unknown) => (props.onCloseClick ?? props.onClose)();
 
   useEventListener<KeyboardEvent>(window, 'keydown', (e) => {
     if (e.key !== 'Escape') return;
@@ -140,71 +152,77 @@ function ModalShell(props: ModalProps) {
   };
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: backdrop is an intentional click-away dismiss surface for the dialog
-    <div
-      class={`sc-dialog-backdrop ${props.backdropClass ?? ''}`}
-      onClick={onBackdrop}
-      role="presentation"
-      data-testid={props.backdropTestId}
-    >
-      <div
-        class={`sc-dialog ${props.class ?? ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={props.titleId}
-        aria-describedby={props.describedBy}
-        data-testid={props.testId}
-        tabindex={-1}
-        onKeyDown={props.onKeyDown}
-        ref={(el) => {
-          if (!el) return;
-          // Tab cycles inside the dialog; dispose restores prior focus on close.
-          const dispose = installFocusTrap(el, {
-            autoFocus: props.autoFocus !== false,
-            returnElement: props.returnElement,
-          });
-          onCleanup(dispose);
-          props.onDialogRef?.(el);
-        }}
+    // modal={false}: Modal keeps its own focus trap, Escape and backdrop
+    // handlers (and aria-modal) so existing contracts do not change; the UI
+    // SDK Dialog supplies the composition, state attributes and portal.
+    <SolidDialog open={true} modal={false} dismissible={false} closeOnOutsidePress={false}>
+      <DialogOverlay
+        class={`sc-dialog-backdrop ${props.backdropClass ?? ''}`}
+        onClick={onBackdrop}
+        role="presentation"
+        data-testid={props.backdropTestId}
       >
-        <div class="sc-dialog-accent" />
+        <DialogContent
+          inline
+          overlay={false}
+          class={`sc-dialog flex flex-col p-0 gap-0 w-auto max-w-none bg-transparent border-0 shadow-none ring-0 ${props.class ?? ''}`}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={props.titleId}
+          aria-describedby={props.describedBy}
+          data-testid={props.testId}
+          tabindex={-1}
+          onKeyDown={props.onKeyDown}
+          ref={(el) => {
+            if (!el) return;
+            // Tab cycles inside the dialog; dispose restores prior focus on close.
+            const dispose = installFocusTrap(el, {
+              autoFocus: props.autoFocus !== false,
+              returnElement: props.returnElement,
+            });
+            onCleanup(dispose);
+            props.onDialogRef?.(el);
+          }}
+        >
+          <div class="sc-dialog-accent" />
 
-        <div class="sc-dialog-header">
-          <div class="sc-dialog-header-main">
-            {props.headerLead}
-            <div class="sc-dialog-heading">
-              <div id={props.titleId} class="sc-dialog-title">
-                {props.title}
+          <div class="sc-dialog-header">
+            <div class="sc-dialog-header-main">
+              {props.headerLead}
+              <div class="sc-dialog-heading">
+                <DialogTitle id={props.titleId} class="sc-dialog-title">
+                  {props.title}
+                </DialogTitle>
+                {props.hint != null && (
+                  <div class={props.hintClass ?? 'sc-hint'} data-testid={props.hintTestId}>
+                    {props.hint}
+                  </div>
+                )}
               </div>
-              {props.hint != null && (
-                <div class={props.hintClass ?? 'sc-hint'} data-testid={props.hintTestId}>
-                  {props.hint}
-                </div>
-              )}
+            </div>
+            <div class="sc-dialog-header-actions">
+              {props.headerActions}
+              <IconButton
+                variant="ghost"
+                class="sc-dialog-icon-btn sc-dialog-close"
+                onClick={close}
+                ariaLabel={props.closeLabel ?? 'Close'}
+                disabled={props.closeDisabled}
+                testId={props.closeTestId}
+                icon={<Icons.x />}
+              />
             </div>
           </div>
-          <div class="sc-dialog-header-actions">
-            {props.headerActions}
-            <IconButton
-              variant="ghost"
-              class="sc-dialog-icon-btn sc-dialog-close"
-              onClick={close}
-              ariaLabel={props.closeLabel ?? 'Close'}
-              disabled={props.closeDisabled}
-              testId={props.closeTestId}
-              icon={<Icons.x />}
-            />
+
+          {props.aboveBody}
+
+          <div id={props.bodyId} class={`sc-dialog-body ${props.bodyClass ?? ''}`}>
+            {props.children}
           </div>
-        </div>
 
-        {props.aboveBody}
-
-        <div id={props.bodyId} class={`sc-dialog-body ${props.bodyClass ?? ''}`}>
-          {props.children}
-        </div>
-
-        {props.footer && <div class="sc-dialog-footer">{props.footer}</div>}
-      </div>
-    </div>
+          {props.footer && <div class="sc-dialog-footer">{props.footer}</div>}
+        </DialogContent>
+      </DialogOverlay>
+    </SolidDialog>
   );
 }

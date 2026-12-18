@@ -22,6 +22,31 @@
  * @module ui/kit
  */
 
+// ── Class merge + solid-ui copy-in primitives ──────────────────────────────
+export { cn } from './cn';
+export {
+  Dialog as DialogRoot,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogOverlay,
+  DialogTitle,
+  DialogTrigger,
+} from './solid/dialog';
+export type {
+  DialogCloseProps,
+  DialogContentProps,
+  DialogDescriptionProps,
+  DialogFooterProps,
+  DialogHeaderProps,
+  DialogOverlayProps,
+  DialogProps,
+  DialogTitleProps,
+  DialogTriggerProps,
+} from './solid/dialog';
+
 // ── Compact kit primitives (new canonical names) ───────────────────────────
 export { Button, IconButton } from './Button';
 export type { ButtonProps, IconButtonProps, ButtonSize, ButtonVariant } from './Button';

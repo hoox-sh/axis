@@ -76,14 +76,50 @@ describe('ui kit entry point', () => {
     expect(entry).toContain("from '../Spinner'");
   });
 
-  it('does not introduce a second CSS layer or new dependency', () => {
+  it('keeps the approved solid-ui kit dependencies and no second CSS layer', () => {
     const pkg = JSON.parse(read('package.json'));
     expect(pkg.dependencies).not.toHaveProperty('@radix-ui/react');
-    expect(pkg.dependencies).not.toHaveProperty('class-variance-authority');
+    expect(pkg.dependencies).not.toHaveProperty('solid-ui');
+    expect(pkg.dependencies['@ui-sdk/solid']).toBe('0.1.0-beta.25');
+    expect(pkg.dependencies['@ui-sdk/core']).toBe('0.1.0-beta.25');
+    expect(pkg.dependencies).toHaveProperty('class-variance-authority');
+    expect(pkg.dependencies).toHaveProperty('clsx');
+    expect(pkg.dependencies).toHaveProperty('tailwind-merge');
     const button = read('src/ui/kit/Button.tsx');
     expect(button).toContain("from './button-classes'");
     expect(button).not.toContain('class="axd-btn');
     expect(button).not.toContain('class="ax-btn');
+  });
+
+  it('keeps the shadcn alias layer alias-only, outside @theme, and radius untouched', () => {
+    const alias = read('src/ui/kit/solid-alias.css');
+    const css = read('src/index.css');
+    expect(alias).toContain(':root {');
+    expect(alias).not.toMatch(/@theme\s*\{/);
+    expect(alias).not.toMatch(/--radius\s*:/);
+    expect(alias).toContain('--background: var(--color-bg-base);');
+    expect(alias).toContain('--popover: var(--color-bg-panel);');
+    expect(alias).toContain('--accent: var(--color-bg-hover);');
+    expect(alias).toContain(
+      '--destructive: color-mix(in srgb, var(--color-red) 12%, var(--color-bg-elev));',
+    );
+    expect(alias).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(css).toContain("@import './ui/kit/solid-alias.css';");
+  });
+
+  it('keeps copied solid-ui primitives attributed and free of shadcn sizing', () => {
+    const dialog = read('src/ui/kit/solid/dialog.tsx');
+    expect(dialog).toContain('Adapted from Solid UI');
+    expect(dialog).toContain('MIT License');
+    expect(dialog).toContain('shadcn/ui');
+    expect(dialog).toContain("from '@ui-sdk/solid/dialog'");
+    const dialogCode = dialog.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    expect(dialogCode).not.toMatch(/\bh-9\b|\bh-10\b/);
+    expect(dialogCode).not.toContain('text-xs');
+    expect(dialogCode).not.toContain('rounded-[min(var(--radius-4xl),24px)]');
+    const upstream = read('src/ui/kit/UPSTREAM.md');
+    expect(upstream).toContain('src/ui/kit/solid/dialog.tsx');
+    expect(upstream).toContain('0.1.0-beta.25');
   });
 });
 

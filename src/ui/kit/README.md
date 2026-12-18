@@ -7,9 +7,14 @@ import { Button, Checkbox, Field, Input, Panel } from '../kit';
 ```
 
 The kit is a barrel over the canonical primitives that already live next to
-their styling plus the compact primitives that were missing. No second CSS
-system, no new dependencies, and existing imports (`ui/studio`, `ui/Modal`,
-`ui/Popover`, `ui/Field`, `ui/Spinner`) keep working.
+their styling plus the compact primitives that were missing. Existing imports
+(`ui/studio`, `ui/Modal`, `ui/Popover`, `ui/Field`, `ui/Spinner`) keep working.
+
+solid-ui copy-in primitives live under `src/ui/kit/solid/` and resolve their
+semantic colors through the `shadcn alias layer` (`solid-alias.css`, imported
+from `src/index.css` outside `@theme`). `cn` (`cn.ts`) is the only class-merge
+helper. The alias layer is not a second token system: the theme manager and
+`--color-*` tokens stay the single source of truth.
 
 ## Style layers
 
@@ -42,6 +47,27 @@ uses `Button`/`IconButton` (`.sc-btn`).
 - **No parallel kit.** Add a primitive here only when at least two consumers
   need the same shape; keep the implementation in the owning module and
   re-export it from this entry point.
+
+## Copied solid-ui components
+
+Every file copied or adapted from Solid UI/shadcn starts with the existing AXIS
+AGPL-3.0-only header **plus**:
+
+```ts
+// Adapted from Solid UI (https://github.com/stefan-karger/solid-ui)
+// MIT License — Copyright (c) 2023 Stefan E-K; Copyright (c) 2026 Solid UI contributors;
+// portions adapted from shadcn/ui, Copyright (c) 2023 shadcn.
+```
+
+- Record the upstream path/URL and the upstream commit or registry version in
+  the file header or the `UPSTREAM.md` table in `src/ui/kit/`.
+- Inline Lucide icons keep their ISC notice (already present in solid-ui source
+  comments).
+- Copy only the component file(s) + `cn`; never copy `solid-ui.css`, presets,
+  or demo pages. Apply the token map's sizing/type/radius constraints (no
+  shadcn `h-9`/`h-10`, `text-xs`, or `rounded-[min(var(--radius-4xl),24px)]`).
+- Re-export approved primitives from `src/ui/kit/index.ts`; keep the public
+  overlay wrappers (`Modal`, `Popover`) as the consumer API.
 
 ## Migration notes
 

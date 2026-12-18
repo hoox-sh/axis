@@ -13,6 +13,12 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **UI kit Phase 1+2 — solid-ui infrastructure and Dialog behind Modal.** Added exact-pinned `@ui-sdk/solid@0.1.0-beta.25` and `@ui-sdk/core@0.1.0-beta.25` plus `class-variance-authority`, `clsx`, and `tailwind-merge`. `src/ui/kit/cn.ts` is the single class-merge helper; `src/ui/kit/solid-alias.css` is the alias-only `:root` shadcn slot layer (var() references, one `color-mix` for `--destructive`, never inside `@theme`, `--radius` untouched) imported from `src/index.css`. Documented the MIT attribution header rule in `src/ui/kit/README.md`, added `src/ui/kit/UPSTREAM.md`, coined `shadcn alias layer` and `slot` in `GLOSSARY.md`, and created `src/ui/kit/solid/`. First vertical slice: `src/ui/kit/solid/dialog.tsx` copies the solid-ui Dialog composition over `@ui-sdk/solid/dialog` with AXIS token-map sizing/type/radius overrides, wrapped behind the existing `src/ui/Modal.tsx` API (focus trap, Escape, `role="dialog"`, `aria-modal`, title→`aria-labelledby`, accent strip, scrim, existing modal-shell tests unchanged). Added `tests/ui-kit-dialog.render.tsx` (registered in `test` / `test:unit`) and `src/stories/Dialog.stories.tsx`. Canonical `Button`/`StudioButton`/`AppButton`/`Badge`/`Kbd`/`Spinner` are not replaced.
+
 ## [2.33.0] — 2026-12-16
 
 Tag `v2.33.0` · 2026-12-16.
