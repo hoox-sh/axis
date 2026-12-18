@@ -28,6 +28,7 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 
 ### Changed
 
+- **UI kit Phase 5 — SavedTab checks on `Checkbox`.** Select-all uses inline kit `Checkbox` with `indeterminate` (native property via the kit effect) and row checks use inline `Checkbox` with preserved `aria-label`, title, and test ids; retired the dead `.ax-results-selectall`/`.ax-results-rowcheck` CSS.
 - **UI kit Phase 5 — ChartSettingsPanel toggles on `Checkbox`.** Log scale, auto scale, and label toggles use between-layout kit `Checkbox` rows with preserved test ids; the interval `<select>` stays native.
 - **UI kit Phase 5 — ScriptSettingsModal bool rows on `Checkbox`, inputs on `ScInput`.** Bool input rows (input fields and strategy props) use inline kit `Checkbox`; text/number/color/search fields use kit `ScInput` with event-style handlers, preserved ids, min/max/step, local draft/focus logic, and Escape-to-clear search. Custom `.sc-field` chrome, reset/modified dots, color swatch, selects, and textarea stay untouched.
 - **UI kit Phase 5 — OnChainPanel fields on `ScInput`.** Protocol search uses compact `ScInput size="sm"`, pool address uses mono `ScInput`, and DEX pool search uses `ScInput`; test ids and Spinner labels stay. Retired the dead `.axis-search` CSS; the custom `ax-oc-eye` icon toggle stays.

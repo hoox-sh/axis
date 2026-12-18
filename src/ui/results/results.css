@@ -121,23 +121,6 @@
 .ax-results-selectbar {
   padding-top: 0;
 }
-.ax-results-selectall {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--color-text-dim);
-  font-size: max(10px, 0.76rem);
-  cursor: pointer;
-  user-select: none;
-}
-.ax-results-selectall input,
-.ax-results-rowcheck input {
-  width: 0.85rem;
-  height: 0.85rem;
-  margin: 0;
-  accent-color: var(--color-accent);
-  cursor: pointer;
-}
 .ax-results-saved-row {
   align-items: flex-start;
   gap: 0.55rem;
@@ -145,12 +128,6 @@
 .ax-results-saved-row.is-selected {
   background: color-mix(in srgb, var(--color-accent) 7%, transparent);
   box-shadow: inset 2px 0 0 var(--color-accent);
-}
-.ax-results-rowcheck {
-  display: inline-flex;
-  align-items: center;
-  padding-top: 0.55rem;
-  cursor: pointer;
 }
 
 /* ── Plot stat strip ─────────────────────────────────────────────── */

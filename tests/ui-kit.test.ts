@@ -176,6 +176,7 @@ describe('compact kit primitives', () => {
     expect(src).toContain("export type CheckboxLayout = 'stack' | 'inline' | 'between'");
     expect(src).toContain('layout?: CheckboxLayout');
     expect(src).toContain('trailing?: JSX.Element');
+    expect(src).toContain('ariaLabel?: string');
     expect(src).toContain('indeterminate?: boolean');
     expect(src).toContain('inputEl.indeterminate = !!indeterminate');
     expect(src).toContain('sc-settings-check--${layout()}');

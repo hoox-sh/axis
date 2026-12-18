@@ -41,6 +41,7 @@ import { MAX_RESULTS_PER_SCRIPT } from '../../storage/local';
 import { Icons } from '../icons';
 import { Spinner } from '../Spinner';
 import { StudioHint } from '../studio';
+import { Checkbox } from '../kit';
 import { confirmDestructive } from '../confirm-destructive';
 import {
   defaultSavedLabel,
@@ -223,25 +224,14 @@ export function SavedTab(props: SavedTabProps): JSX.Element {
 
         <Show when={props.runs().length > 0}>
           <div class="ax-toolbar ax-results-selectbar">
-            <label class="ax-results-selectall">
-              <input
-                type="checkbox"
-                checked={allVisibleSelected()}
-                ref={(el) => {
-                  createEffect(
-                    () => [selectedRuns().size, allVisibleSelected()] as const,
-                    ([size, all]) => {
-                      el.indeterminate = size > 0 && !all;
-                    },
-                  );
-                }}
-                onChange={toggleSelectAll}
-                data-testid="axis-results-saved-selectall"
-              />
-              <span>
-                {selectedRuns().size > 0 ? `${selectedRuns().size} selected` : 'Select all'}
-              </span>
-            </label>
+            <Checkbox
+              layout="inline"
+              checked={allVisibleSelected()}
+              indeterminate={selectedRuns().size > 0 && !allVisibleSelected()}
+              label={selectedRuns().size > 0 ? `${selectedRuns().size} selected` : 'Select all'}
+              onChange={() => toggleSelectAll()}
+              testId="axis-results-saved-selectall"
+            />
             <span class="ax-toolbar-spacer" />
             <Show when={selectedRuns().size > 0}>
               <button
@@ -309,18 +299,18 @@ export function SavedTab(props: SavedTabProps): JSX.Element {
                 const stats = readSavedStats(run.stats);
                 return (
                   <li
-                    class={["ax-row ax-results-saved-row", { 'is-selected': isRunSelected(run) }]}
+                    class={['ax-row ax-results-saved-row', { 'is-selected': isRunSelected(run) }]}
                     data-testid="axis-results-saved-row"
                   >
-                    <label class="ax-results-rowcheck" title="Select this run">
-                      <input
-                        type="checkbox"
-                        checked={isRunSelected(run)}
-                        onChange={() => toggleRun(run)}
-                        aria-label={`Select ${run.label || defaultSavedLabel(run)}`}
-                        data-testid="axis-results-saved-rowcheck"
-                      />
-                    </label>
+                    <Checkbox
+                      layout="inline"
+                      checked={isRunSelected(run)}
+                      label={<span class="sr-only">Select this run</span>}
+                      title="Select this run"
+                      ariaLabel={`Select ${run.label || defaultSavedLabel(run)}`}
+                      onChange={() => toggleRun(run)}
+                      testId="axis-results-saved-rowcheck"
+                    />
                     <div class="ax-entity">
                       <div class="ax-entity-body">
                         <div class="ax-entity-head">
@@ -390,9 +380,12 @@ export function SavedTab(props: SavedTabProps): JSX.Element {
                             <span class="ax-saved-stat" title="Max drawdown">
                               <span class="ax-saved-stat-k">Max DD</span>
                               <span
-                                class={["ax-saved-stat-v", {
-                                  'ax-table-neg': (stats.maxDD ?? 0) > 0.00005,
-                                }]}
+                                class={[
+                                  'ax-saved-stat-v',
+                                  {
+                                    'ax-table-neg': (stats.maxDD ?? 0) > 0.00005,
+                                  },
+                                ]}
                               >
                                 {stats.maxDD != null
                                   ? stats.maxDD > 0.00005

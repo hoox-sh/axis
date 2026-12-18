@@ -41,6 +41,8 @@ export type CheckboxProps = {
   trailing?: JSX.Element;
   /** Tooltip on the row shell. */
   title?: string;
+  /** Accessible name override (icon-only or sr-only row labels). */
+  ariaLabel?: string;
   disabled?: boolean;
   testId?: string;
   class?: string;
@@ -88,6 +90,7 @@ export function Checkbox(props: CheckboxProps): JSX.Element {
         checked={props.checked}
         disabled={props.disabled}
         aria-describedby={props.hint ? hintId() : undefined}
+        aria-label={props.ariaLabel}
         data-testid={props.testId}
         onChange={(e) => props.onChange(e.currentTarget.checked)}
       />
