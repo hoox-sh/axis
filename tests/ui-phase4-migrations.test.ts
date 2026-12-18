@@ -145,3 +145,23 @@ describe('Phase 4 — alerts Composer actions', () => {
     expect(src).toContain('class="sc-input w-full"');
   });
 });
+
+describe('Phase 4 — ChartLayoutMenu actions', () => {
+  const src = read('src/ui/ChartLayoutMenu.tsx');
+
+  it('uses kit Button for save and delete actions', () => {
+    expect(src).toContain("from './kit'");
+    expect(src).toContain('<Button');
+    expect(src).toContain('testId="axis-layout-save"');
+    expect(src).toContain('ariaLabel={`Delete ');
+    expect(src).toContain('iconOnly={false}');
+    expect(src).not.toContain('class="sc-btn sc-btn-primary px-2"');
+  });
+
+  it('keeps the anchor trigger (ref/aria-haspopup) and role=menuitem items untouched', () => {
+    expect(src).toContain('ref={btnEl}');
+    expect(src).toContain('aria-haspopup="menu"');
+    expect(src).toContain('role="menuitem"');
+    expect(src).toContain('class="sc-input flex-1 min-w-0 text-[11px]"');
+  });
+});

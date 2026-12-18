@@ -37,6 +37,7 @@ import { CHART_GRID_MODES, type ChartGridMode } from '../chart/layout';
 import { layoutCells, matchingSavedLayoutName } from '../chart/layout-glyph';
 import { LAYOUT_RECIPES, applyLayoutRecipe, type LayoutRecipe } from '../chart/layout-recipes';
 import { Icons } from './icons';
+import { Button } from './kit';
 import { Popover } from './Popover';
 import { loadSymbolData } from '../data/load-symbol';
 import { getSlotBars } from '../chart/chart-registry';
@@ -135,9 +136,9 @@ export const ChartLayoutMenu: Component = (): JSX.Element => {
         type="button"
         class={`sc-btn sc-btn-ghost ${open() ? 'is-active' : ''}`}
         title="Chart layouts — multi-chart grid and saved layouts"
-        aria-expanded={(open()) ? 'true' : 'false'}
+        aria-expanded={open() ? 'true' : 'false'}
         aria-haspopup="menu"
-        aria-pressed={(open()) ? 'true' : 'false'}
+        aria-pressed={open() ? 'true' : 'false'}
         data-testid="axis-btn-layouts"
         onClick={() => setOpen((o) => !o)}
       >
@@ -275,15 +276,15 @@ export const ChartLayoutMenu: Component = (): JSX.Element => {
               }}
               data-testid="axis-layout-save-name"
             />
-            <button
-              type="button"
-              class="sc-btn sc-btn-primary px-2"
+            <Button
+              variant="primary"
+              class="px-2"
               title="Save current grid + panel chrome"
-              data-testid="axis-layout-save"
+              testId="axis-layout-save"
               onClick={onSave}
             >
               Save
-            </button>
+            </Button>
           </div>
           <Show
             when={saved().length > 0}
@@ -308,15 +309,15 @@ export const ChartLayoutMenu: Component = (): JSX.Element => {
                         {lay.chartLayout?.mode || '1'}
                       </span>
                     </button>
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-ghost px-1 opacity-60 hover:opacity-100 hover:text-[var(--color-down)]"
+                    <Button
+                      variant="ghost"
+                      class="px-1 opacity-60 hover:opacity-100 hover:text-[var(--color-down)]"
+                      icon={<Icons.x />}
+                      iconOnly={false}
                       title="Delete layout"
-                      aria-label={`Delete ${lay.name}`}
+                      ariaLabel={`Delete ${lay.name}`}
                       onClick={() => deleteChartLayout(lay.id)}
-                    >
-                      <Icons.x />
-                    </button>
+                    />
                   </li>
                 )}
               </For>
