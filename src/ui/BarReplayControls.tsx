@@ -51,6 +51,7 @@ import {
 import { stopLive } from '../streams/multiplex';
 import { barPlane } from '../stores/bars';
 import { Icons } from './icons';
+import { Button } from './kit';
 import { cleanupCollector } from '../store/cleanup-collector';
 
 function applyVisibleToChart(fit = false) {
@@ -226,44 +227,47 @@ export const BarReplayControls: Component = (): JSX.Element => {
             Replay
           </span>
 
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost px-1.5"
+          <Button
+            variant="ghost"
+            class="px-1.5"
             title="Step back one bar"
-            aria-label="Step back"
-            data-testid="axis-bar-replay-step-back"
+            ariaLabel="Step back"
+            testId="axis-bar-replay-step-back"
             disabled={st().cursorIndex <= 0}
             onClick={() => onStep(-1)}
           >
             ‹
-          </button>
+          </Button>
 
-          <button
-            type="button"
-            class={`sc-btn px-1.5 ${st().playing ? 'border-[var(--color-warning)] text-[var(--color-warning)]' : ''}`}
+          <Button
+            class={
+              st().playing
+                ? 'px-1.5 border-[var(--color-warning)] text-[var(--color-warning)]'
+                : 'px-1.5'
+            }
+            icon={st().playing ? undefined : <Icons.play />}
+            iconOnly={false}
             title={st().playing ? 'Pause' : 'Play'}
-            aria-label={st().playing ? 'Pause' : 'Play'}
-            data-testid="axis-bar-replay-play"
+            ariaLabel={st().playing ? 'Pause' : 'Play'}
+            testId="axis-bar-replay-play"
             onClick={onTogglePlay}
           >
             {st().playing ? (
               <span class="font-mono text-[11px] leading-none px-0.5">❚❚</span>
-            ) : (
-              <Icons.play />
-            )}
-          </button>
+            ) : undefined}
+          </Button>
 
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost px-1.5"
+          <Button
+            variant="ghost"
+            class="px-1.5"
             title="Step forward one bar"
-            aria-label="Step forward"
-            data-testid="axis-bar-replay-step-fwd"
+            ariaLabel="Step forward"
+            testId="axis-bar-replay-step-fwd"
             disabled={barsLen() > 0 && st().cursorIndex >= barsLen() - 1}
             onClick={() => onStep(1)}
           >
             ›
-          </button>
+          </Button>
 
           <span class="sc-sep" aria-hidden="true" />
 
@@ -305,17 +309,17 @@ export const BarReplayControls: Component = (): JSX.Element => {
 
           <span class="sc-sep" aria-hidden="true" />
 
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost px-1.5"
+          <Button
+            variant="ghost"
+            class="px-1.5"
+            icon={<Icons.x />}
             title="Exit bar replay"
-            aria-label="Exit replay"
-            data-testid="axis-bar-replay-exit"
+            ariaLabel="Exit replay"
+            testId="axis-bar-replay-exit"
             onClick={onExit}
           >
-            <Icons.x />
             Exit
-          </button>
+          </Button>
         </div>
       </div>
     </Show>

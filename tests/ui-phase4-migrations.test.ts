@@ -165,3 +165,22 @@ describe('Phase 4 — ChartLayoutMenu actions', () => {
     expect(src).toContain('class="sc-input flex-1 min-w-0 text-[11px]"');
   });
 });
+
+describe('Phase 4 — BarReplayControls actions', () => {
+  const src = read('src/ui/BarReplayControls.tsx');
+
+  it('uses kit Button for step, play, and exit controls', () => {
+    expect(src).toContain("from './kit'");
+    expect(src).toContain('<Button');
+    expect(src).toContain('testId="axis-bar-replay-step-back"');
+    expect(src).toContain('testId="axis-bar-replay-play"');
+    expect(src).toContain('testId="axis-bar-replay-step-fwd"');
+    expect(src).toContain('testId="axis-bar-replay-exit"');
+    expect(src).not.toContain('class="sc-btn sc-btn-ghost px-1.5"');
+  });
+
+  it('keeps the native speed select and range scrubber untouched', () => {
+    expect(src).toContain('class="sc-input min-w-[5.5em] text-[11px]"');
+    expect(src).toContain('data-testid="axis-bar-replay-scrub"');
+  });
+});
