@@ -65,3 +65,22 @@ describe('Phase 4 — DatasetsBrowser actions', () => {
     expect(src).toContain('class="sc-btn sc-btn-primary sc-btn-sm"');
   });
 });
+
+describe('Phase 4 — DsmComposer actions', () => {
+  const src = read('src/ui/dsm/DsmComposer.tsx');
+
+  it('uses kit Button for the submit action', () => {
+    expect(src).toContain("from '../kit'");
+    expect(src).toContain('<Button');
+    expect(src).toContain('type="submit"');
+    expect(src).toContain('variant="primary"');
+    expect(src).toContain('class="ax-dsm-start"');
+    expect(src).toContain("testId={tid('start')}");
+    expect(src).not.toContain('class="sc-btn sc-btn-primary ax-dsm-start"');
+  });
+
+  it('keeps the dense ax-dsm-check rows and sc-input fields untouched', () => {
+    expect(src).toContain('class="ax-dsm-check"');
+    expect(src).toContain('class="sc-input"');
+  });
+});

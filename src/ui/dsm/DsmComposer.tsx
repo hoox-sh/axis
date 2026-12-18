@@ -29,6 +29,7 @@ import { normalizeLoadSymbol } from '../../data/symbol-exchange';
 import { Icons } from '../icons';
 import { announce } from '../sr-announce';
 import { ScField } from '../Field';
+import { Button } from '../kit';
 import {
   BACKFILL_PRESETS,
   dateInputDaysAgo,
@@ -258,8 +259,8 @@ export const DsmComposer: Component<DsmComposerProps> = (props): JSX.Element => 
           {(p) => (
             <button
               type="button"
-              class={["ax-dsm-chip", { 'is-active': activePreset() === p.id }]}
-              aria-pressed={(activePreset() === p.id) ? 'true' : 'false'}
+              class={['ax-dsm-chip', { 'is-active': activePreset() === p.id }]}
+              aria-pressed={activePreset() === p.id ? 'true' : 'false'}
               title={`Accumulate to ${dateInputDaysAgo(p.days)} UTC`}
               data-testid={tid(`preset-${p.id}`)}
               onClick={() => applyPreset(p.days)}
@@ -271,7 +272,7 @@ export const DsmComposer: Component<DsmComposerProps> = (props): JSX.Element => 
       </div>
 
       <div
-        class={["ax-dsm-estimate", { 'is-capped': estimate().capped }]}
+        class={['ax-dsm-estimate', { 'is-capped': estimate().capped }]}
         data-testid={tid('estimate')}
         aria-live="polite"
       >
@@ -310,10 +311,15 @@ export const DsmComposer: Component<DsmComposerProps> = (props): JSX.Element => 
         <span>Apply to chart when complete</span>
       </label>
 
-      <button type="submit" class="sc-btn sc-btn-primary ax-dsm-start" data-testid={tid('start')}>
-        <Icons.play size={12} />
-        <span>Start background backfill</span>
-      </button>
+      <Button
+        type="submit"
+        variant="primary"
+        class="ax-dsm-start"
+        icon={<Icons.play size={12} />}
+        testId={tid('start')}
+      >
+        Start background backfill
+      </Button>
 
       <Show when={formError()}>
         <div class="ax-dsm-error" role="alert">
