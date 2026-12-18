@@ -74,9 +74,8 @@ import { readCachedLibrarySource } from '../storage/library-publish-io';
 import { runAndApply } from '../indicators/runner';
 import type { RunResult } from '../indicators/runner';
 import { Icons } from './icons';
-import { Button } from './kit';
+import { Button, Checkbox, ScInput } from './kit';
 import { useEventListener } from './use-event-listener';
-import { StudioInput } from './studio';
 import { copyToClipboard } from './clipboard';
 import { readCollapsedGroups, toggleCollapsedGroup } from './script-settings/prefs';
 
@@ -441,15 +440,14 @@ export const ScriptSettingsModal: Component = (): JSX.Element => {
       aboveBody={
         <div class="ss-top" data-testid="axis-script-settings-top">
           <div class="flex items-center gap-1.5">
-            <StudioInput
+            <ScInput
               class="ss-search flex-1"
-              icon={<Icons.search size={12} />}
-              kbd="/"
               placeholder="Filter inputs"
               ariaLabel="Filter script inputs"
               value={query()}
-              onInput={(v) => setQuery(v)}
-              onEscape={() => {
+              onInput={(e) => setQuery(e.currentTarget.value)}
+              onKeyDown={(e) => {
+                if (e.key !== 'Escape') return;
                 setQuery('');
                 document
                   .querySelector<HTMLInputElement>('[data-testid="axis-script-settings-search"]')
@@ -810,39 +808,38 @@ const InputField: Component<{
         </div>
       </Show>
       <Show when={t() === 'bool'}>
-        <label
-          class={`inline-flex items-center gap-2 text-[12px] text-text ${enabled() ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'}`}
-        >
-          <input
-            id={id()}
-            type="checkbox"
-            class="accent-[var(--color-accent)]"
-            checked={!!val()}
-            disabled={!enabled()}
-            onChange={(e) => props.onChange(e.currentTarget.checked)}
-          />
-          {val() ? 'On' : 'Off'}
-        </label>
+        <Checkbox
+          id={id()}
+          layout="inline"
+          checked={!!val()}
+          label={val() ? 'On' : 'Off'}
+          disabled={!enabled()}
+          class={enabled() ? '' : 'opacity-60 cursor-not-allowed'}
+          onChange={(checked) => props.onChange(checked)}
+        />
       </Show>
       <Show when={t() === 'int' || t() === 'float' || t() === 'price'}>
-        <StudioInput
+        <ScInput
           id={id()}
           type="number"
           mono
-          compact={props.compact}
+          size={props.compact ? 'sm' : 'md'}
+          class="w-full"
           value={val() == null ? '' : String(val())}
           min={props.field.min ?? undefined}
           max={props.field.max ?? undefined}
           step={props.field.step ?? (t() === 'int' ? 1 : 'any')}
           disabled={!enabled()}
           ariaLabel={props.field.title || undefined}
-          onChange={(v) => enabled() && commitNumber(v)}
-          onBlur={(v) => {
-            if (enabled()) commitNumber(v);
+          onChange={(e) => enabled() && commitNumber(e.currentTarget.value)}
+          onBlur={(e) => {
+            if (enabled()) commitNumber(e.currentTarget.value);
             setNumFocused(false);
             setNumDraft(null);
           }}
-          onEnter={(v) => enabled() && commitNumber(v)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && enabled()) commitNumber(e.currentTarget.value);
+          }}
         />
       </Show>
       <Show when={t() === 'color'}>
@@ -857,15 +854,15 @@ const InputField: Component<{
               if (enabled()) props.onChange(e.currentTarget.value);
             }}
           />
-          <StudioInput
+          <ScInput
             class="flex-1"
             mono
             value={textDisplay()}
             disabled={!enabled()}
-            clearable={false}
             ariaLabel={`${props.field.title || 'Color'} hex value`}
-            onInput={(v) => {
+            onInput={(e) => {
               if (!enabled()) return;
+              const v = e.currentTarget.value;
               setTextDraft(v);
               props.onChange(v);
             }}
@@ -913,16 +910,18 @@ const InputField: Component<{
         <Show
           when={t() === 'text'}
           fallback={
-            <StudioInput
+            <ScInput
               id={id()}
               mono={t() !== 'string'}
-              compact={props.compact}
+              size={props.compact ? 'sm' : 'md'}
+              class="w-full"
               value={String(val() ?? '')}
               placeholder={t() === 'timeframe' ? 'e.g. 1D / 240' : undefined}
               disabled={!enabled()}
               ariaLabel={props.field.title || undefined}
-              onInput={(v) => {
+              onInput={(e) => {
                 if (!enabled()) return;
+                const v = e.currentTarget.value;
                 setTextDraft(v);
                 props.onChange(v);
               }}
@@ -967,21 +966,6 @@ const StrategyField: Component<{
   const id = () => `axis-sp-${props.field.id}`;
   const t = () => props.field.type;
   const val = () => props.field.value ?? props.field.default;
-
-  /** Unit lives in the suffix, not the label (Storybook guidance). */
-  const suffix = () => {
-    switch (props.field.id) {
-      case 'margin_long':
-      case 'margin_short':
-        return '%';
-      case 'leverage':
-        return '×';
-      case 'slippage':
-        return 'ticks';
-      default:
-        return undefined;
-    }
-  };
 
   const [numDraft, setNumDraft] = createSignal<string | null>(null);
   const [textDraft, setTextDraft] = createSignal<string | null>(null);
@@ -1032,40 +1016,40 @@ const StrategyField: Component<{
         </Show>
       </label>
       <Show when={t() === 'bool'}>
-        <label class="inline-flex items-center gap-2 text-[12px] text-text cursor-pointer">
-          <input
-            id={id()}
-            type="checkbox"
-            class="accent-[var(--color-accent)]"
-            checked={!!val()}
-            onChange={(e) => props.onChange(e.currentTarget.checked)}
-          />
-          {val() ? 'On' : 'Off'}
-        </label>
+        <Checkbox
+          id={id()}
+          layout="inline"
+          checked={!!val()}
+          label={val() ? 'On' : 'Off'}
+          onChange={(checked) => props.onChange(checked)}
+        />
       </Show>
       <Show when={t() === 'int' || t() === 'float'}>
-        <StudioInput
+        <ScInput
           id={id()}
           type="number"
           mono
+          class="w-full"
           value={numDisplay()}
           min={props.field.min ?? undefined}
           max={props.field.max ?? undefined}
           step={props.field.step ?? (t() === 'int' ? 1 : 'any')}
-          suffix={suffix()}
           ariaLabel={props.field.title || undefined}
-          onInput={(v) => {
+          onInput={(e) => {
+            const v = e.currentTarget.value;
             setNumDraft(v);
             const n = t() === 'int' ? parseInt(v, 10) : parseFloat(v);
             if (v.trim() !== '' && Number.isFinite(n)) props.onChange(n);
           }}
-          onChange={(v) => commitNumber(v)}
-          onBlur={(v) => {
-            commitNumber(v);
+          onChange={(e) => commitNumber(e.currentTarget.value)}
+          onBlur={(e) => {
+            commitNumber(e.currentTarget.value);
             setNumFocused(false);
             setNumDraft(null);
           }}
-          onEnter={(v) => commitNumber(v)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') commitNumber(e.currentTarget.value);
+          }}
         />
       </Show>
       <Show when={t() === 'enum' && props.field.options?.length}>
@@ -1081,11 +1065,13 @@ const StrategyField: Component<{
         </select>
       </Show>
       <Show when={t() === 'string'}>
-        <StudioInput
+        <ScInput
           id={id()}
+          class="w-full"
           value={textDisplay()}
           ariaLabel={props.field.title || undefined}
-          onInput={(v) => {
+          onInput={(e) => {
+            const v = e.currentTarget.value;
             setTextDraft(v);
             props.onChange(v);
           }}

@@ -139,9 +139,16 @@ describe('Phase 4 — ScriptSettingsModal actions', () => {
     expect(src).not.toContain('class="sc-btn sc-btn-ghost"');
   });
 
-  it('keeps the dense custom sc-field rows and checkbox rows untouched', () => {
+  it('uses kit Checkbox/ScInput while keeping custom sc-field chrome, dots, and native controls', () => {
     expect(src).toContain('class={`sc-field ${props.compact');
-    expect(src).toContain('type="checkbox"');
+    expect(src).toContain('<Checkbox');
+    expect(src).toContain('layout="inline"');
+    expect(src).toContain('<ScInput');
+    expect(src).not.toContain('StudioInput');
+    expect(src).toContain('ss-field-modified');
+    expect(src).toContain('ss-field-reset');
+    expect(src).toContain('type="color"');
+    expect(src).toContain('<textarea');
     expect(src).toContain('class="sc-input w-full"');
   });
 });
