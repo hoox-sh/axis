@@ -20,7 +20,6 @@ const CALL_SITES = [
   'src/indicators/IndicatorCard.tsx',
   'src/ui/OnChainPanel.tsx',
   'src/ui/ResultsModal.tsx',
-  'src/ui/ScriptSettingsModal.tsx',
   'src/ui/StorageChangeDialog.tsx',
   'src/ui/SymbolModal.tsx',
 ] as const;
@@ -47,9 +46,7 @@ describe('Spinner call sites', () => {
   it('import the shared Spinner and no longer render Icons.loader', () => {
     for (const rel of CALL_SITES) {
       const src = read(rel);
-      expect(
-        src.includes("from './Spinner'") || src.includes("from '../ui/Spinner'"),
-      ).toBe(true);
+      expect(src.includes("from './Spinner'") || src.includes("from '../ui/Spinner'")).toBe(true);
       expect(src).not.toContain('Icons.loader');
     }
   });

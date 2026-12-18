@@ -18,7 +18,11 @@ import {
   pointerPrice,
   type PaneHitBox,
 } from '../src/chart/context-menu';
-import { dispatchChartMenu, scrollChartToLatest, type ChartMenuEnv } from '../src/chart/context-actions';
+import {
+  dispatchChartMenu,
+  scrollChartToLatest,
+  type ChartMenuEnv,
+} from '../src/chart/context-actions';
 import { clampMenuPosition } from '../src/ui/context-menu';
 import { DrawingLayer } from '../src/chart/drawing-layer';
 import type { Drawing } from '../src/chart/drawing-types';
@@ -43,12 +47,7 @@ const pricePlot = {
   timeScale: 40,
 };
 
-const pricePane = box(
-  'price',
-  'price',
-  { left: 10, top: 20, width: 400, height: 300 },
-  pricePlot,
-);
+const pricePane = box('price', 'price', { left: 10, top: 20, width: 400, height: 300 }, pricePlot);
 
 describe('classifyChartPointer', () => {
   it('splits plot, right price scale, and time scale', () => {
@@ -368,6 +367,6 @@ describe('context menu wiring', () => {
   it('opens the dock menu from a title-bar right-click', () => {
     expect(shellSrc).toContain('onContextMenu=');
     expect(shellSrc).toContain('setMenuCursor({ x: e.clientX, y: e.clientY })');
-    expect(shellSrc).toContain("class={[\"axis-panel-menu-pop\", { 'is-cursor': !!menuCursor() }]}");
+    expect(shellSrc).toContain("class={['axis-panel-menu-pop', { 'is-cursor': !!menuCursor() }]}");
   });
 });
