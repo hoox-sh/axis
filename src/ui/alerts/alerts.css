@@ -158,7 +158,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   padding: 2px 5px;
-  border-radius: 4px;
+  border-radius: var(--radius-input);
   background: color-mix(in srgb, var(--color-accent) 7%, transparent);
   color: var(--color-text-dim);
   font-size: 10px;
@@ -359,7 +359,7 @@
 }
 .ax-alerts-count {
   padding: 0 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   background: color-mix(in srgb, var(--color-border-soft) 70%, transparent);
   color: var(--color-text-faint);
   font-family: var(--font-mono);
@@ -438,7 +438,7 @@
   height: 18px;
   padding: 0 4px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   background: transparent;
   color: var(--color-text-dim);
   font: inherit;
@@ -563,7 +563,7 @@
   flex-shrink: 0;
   padding: 1px 4px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   color: var(--color-text-dim);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -652,7 +652,7 @@
   height: 13px;
   min-width: 13px;
   padding: 0 2px;
-  border-radius: 3px;
+  border-radius: var(--radius-chip);
   background: color-mix(in srgb, var(--color-border-soft) 55%, transparent);
   color: var(--color-text-faint);
   font-family: var(--font-mono);

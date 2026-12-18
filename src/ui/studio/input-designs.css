@@ -88,7 +88,7 @@
   min-height: 1.4rem;
   padding: 0.1rem 0.45rem;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 10px;
   letter-spacing: 0.05em;

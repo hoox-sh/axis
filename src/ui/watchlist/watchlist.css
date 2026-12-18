@@ -65,7 +65,7 @@
 .axis-wl-count {
   flex-shrink: 0;
   padding: 1px 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   background: color-mix(in srgb, var(--color-border-soft) 65%, transparent);
   color: var(--color-text-faint);
   font-family: var(--font-mono);

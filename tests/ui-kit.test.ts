@@ -430,3 +430,89 @@ describe('design invariants', () => {
     expect(symbol).toContain('<IconButton');
   });
 });
+
+describe('badge and tab chrome tokens', () => {
+  it('keeps badge radii on the chip token', () => {
+    const index = read('src/index.css');
+    for (const selector of [
+      '.axis-draw-badge',
+      '.axis-draw-count',
+      '.axis-extra-price-badge',
+      '.axis-slot-badge',
+      '.axis-pane-badge-chip',
+    ]) {
+      expect(ruleBody(index, selector), selector).toContain('border-radius: var(--radius-chip)');
+    }
+    const studio = read('src/ui/studio/studio.css');
+    expect(ruleBody(studio, '.ax-cap')).toContain('border-radius: var(--radius-chip)');
+    expect(ruleBody(studio, 'span.ax-chip,\n.ax-chip--tag')).toContain(
+      'border-radius: var(--radius-chip)',
+    );
+    const theme = read('src/ui/theme-panel/theme-panel.css');
+    expect(ruleBody(theme, '.ax-theme-preview-badge')).toContain(
+      'border-radius: var(--radius-chip)',
+    );
+    expect(ruleBody(theme, '.ax-theme-tab-count')).toContain('border-radius: var(--radius-chip)');
+    const layers = read('src/ui/layers/layers.css');
+    expect(ruleBody(layers, '.ax-layers-badge')).toContain('border-radius: var(--radius-chip)');
+  });
+
+  it('keeps tab containers and triggers on the 2/4/6 ladder', () => {
+    const theme = read('src/ui/theme-panel/theme-panel.css');
+    expect(ruleBody(theme, '.ax-theme-tabs')).toContain('border-radius: var(--radius-panel)');
+    expect(ruleBody(theme, '.ax-theme-tab')).toContain('border-radius: var(--radius-input)');
+    expect(ruleBody(theme, '.ax-theme-filterbar')).toContain('border-radius: var(--radius-panel)');
+    expect(ruleBody(theme, '.ax-theme-filter')).toContain('border-radius: var(--radius-input)');
+    expect(ruleBody(theme, '.ax-theme-group-tab')).toContain('border-radius: var(--radius-input)');
+
+    const library = read('src/ui/library/library.css');
+    expect(ruleBody(library, '.ax-library-tabs')).toContain('border-radius: var(--radius-panel)');
+    expect(ruleBody(library, '.ax-library-tab')).toContain('border-radius: var(--radius-input)');
+
+    const onchain = read('src/ui/onchain/onchain.css');
+    expect(ruleBody(onchain, '.ax-oc-tab')).toContain('border-radius: var(--radius-chip)');
+    const alerts = read('src/ui/alerts/alerts.css');
+    expect(ruleBody(alerts, '.ax-alerts-chip')).toContain('border-radius: var(--radius-chip)');
+  });
+
+  it('keeps compact badge and tab type at the 10px floor', () => {
+    const index = read('src/index.css');
+    for (const selector of [
+      '.axis-extra-price-badge',
+      '.axis-extra-ticker-paused-chip',
+      '.axis-draw-count',
+      '.axis-slot-badge',
+      '.axis-pane-badge-name',
+      '.axis-pane-badge-value',
+      '.axis-editor-status-btn',
+      '.axis-mtab',
+    ]) {
+      expect(ruleBody(index, selector), selector).toContain('max(10px,');
+    }
+    const theme = read('src/ui/theme-panel/theme-panel.css');
+    expect(ruleBody(theme, '.ax-theme-tab-count')).toContain('max(10px,');
+    expect(ruleBody(theme, '.ax-theme-preview-badge')).toContain('max(10px,');
+  });
+
+  it('keeps tab active states footprint-stable and focus-visible', () => {
+    const research = read('src/ui/research-chrome.css');
+    expect(ruleBody(research, ".ax-tables [role='tab']")).toContain('font-weight: 600');
+    expect(research).not.toContain(
+      ".ax-tables [role='tab'][aria-selected='true'] {\n  font-weight",
+    );
+    const studio = read('src/ui/studio/studio.css');
+    expect(ruleBody(studio, ".ax-tab[aria-selected='true'],\n.ax-tab.is-active")).not.toContain(
+      'font-weight',
+    );
+    expect(
+      ruleBody(
+        studio,
+        ".ax-chip.is-on,\n.ax-chip[aria-pressed='true'],\n.ax-chip[aria-selected='true']",
+      ),
+    ).not.toContain('font-weight');
+    const theme = read('src/ui/theme-panel/theme-panel.css');
+    expect(theme).toContain('.ax-theme-tab:focus-visible');
+    expect(theme).toContain('.ax-theme-filter:focus-visible');
+    expect(theme).toContain('.ax-theme-group-tab:focus-visible');
+  });
+});

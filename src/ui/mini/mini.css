@@ -228,7 +228,7 @@
   gap: 2px;
   padding: 0 4px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   color: var(--color-text-dim);
   font-size: 10px;
   font-variant-numeric: tabular-nums;

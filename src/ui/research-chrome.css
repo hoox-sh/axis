@@ -241,10 +241,8 @@
   flex: none;
   scroll-snap-align: start;
   min-block-size: 24px;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-.ax-tables [role='tab'][aria-selected='true'] {
   font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 .ax-tables [role='tab'][aria-selected='true']::after {
   content: '';

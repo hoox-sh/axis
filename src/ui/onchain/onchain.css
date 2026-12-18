@@ -50,7 +50,7 @@
   flex-shrink: 0;
   padding: 1px 5px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   color: var(--color-text-faint);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -73,7 +73,7 @@
   height: 20px;
   padding: 0 7px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   background: transparent;
   color: var(--color-text-dim);
   font: inherit;

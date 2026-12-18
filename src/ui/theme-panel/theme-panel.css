@@ -105,10 +105,10 @@
   min-height: 1.75rem;
   padding: 0.15rem 0.55rem;
   border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-chip, 4px);
+  border-radius: var(--radius-chip);
   background: color-mix(in srgb, var(--color-bg-base) 45%, transparent);
   color: var(--color-text-dim);
-  font-size: 0.76rem;
+  font-size: max(10px, 0.76rem);
   font-weight: 550;
   white-space: nowrap;
 }
@@ -135,7 +135,7 @@
   padding: 3px;
   overflow-x: auto;
   border: 1px solid var(--color-border);
-  border-radius: 9px;
+  border-radius: var(--radius-panel);
   background: var(--color-bg-panel);
   scrollbar-width: none;
 }
@@ -152,7 +152,7 @@
   min-height: 2.25rem;
   padding: 0.35rem 0.7rem;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--radius-input);
   background: transparent;
   color: var(--color-text-dim);
   font: inherit;
@@ -179,11 +179,11 @@
 .ax-theme-tab-count {
   min-width: 1.45em;
   padding: 0.05em 0.32em;
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   background: var(--color-bg-elev);
   color: var(--color-text-faint);
   font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
+  font-size: max(10px, 0.68rem);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -273,11 +273,11 @@
   min-height: 1.7rem;
   padding: 0.12rem 0.5rem;
   border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-chip, 4px);
+  border-radius: var(--radius-chip);
   background: var(--color-bg-base);
   color: var(--color-text-faint);
   font-family: var(--font-mono, monospace);
-  font-size: 0.7rem;
+  font-size: max(10px, 0.7rem);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -290,7 +290,7 @@
   gap: 2px;
   padding: 3px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-panel);
   background: var(--color-bg-base);
 }
 
@@ -301,11 +301,11 @@
   min-height: 1.85rem;
   padding: 0.15rem 0.55rem;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-input);
   background: transparent;
   color: var(--color-text-dim);
   font: inherit;
-  font-size: 0.76rem;
+  font-size: max(10px, 0.76rem);
   font-weight: 600;
   cursor: pointer;
 }
@@ -324,7 +324,7 @@
 .ax-theme-filter-count {
   color: var(--color-text-faint);
   font-family: var(--font-mono, monospace);
-  font-size: 0.66rem;
+  font-size: max(10px, 0.66rem);
   font-variant-numeric: tabular-nums;
 }
 
@@ -492,9 +492,9 @@
   min-height: 1.6rem;
   padding: 0.1rem 0.45rem;
   border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-chip, 4px);
+  border-radius: var(--radius-chip);
   color: var(--color-text-dim);
-  font-size: 0.7rem;
+  font-size: max(10px, 0.7rem);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -526,10 +526,10 @@
   padding: 0.18rem 0.45rem;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   background: color-mix(in srgb, var(--color-bg-panel) 78%, transparent);
   color: var(--color-text-dim);
-  font-size: 0.68rem;
+  font-size: max(10px, 0.68rem);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -572,17 +572,17 @@
 
 .ax-theme-preview-change {
   padding: 0.08rem 0.32rem;
-  border-radius: var(--radius-chip, 4px);
+  border-radius: var(--radius-chip);
   font-family: var(--font-mono, monospace);
-  font-size: 0.66rem;
+  font-size: max(10px, 0.66rem);
   font-variant-numeric: tabular-nums;
 }
 
 .ax-theme-preview-action {
   padding: 0.08rem 0.38rem;
   border: 1px solid;
-  border-radius: var(--radius-chip, 4px);
-  font-size: 0.66rem;
+  border-radius: var(--radius-chip);
+  font-size: max(10px, 0.66rem);
   font-weight: 700;
 }
 
@@ -732,11 +732,11 @@
   min-height: 2rem;
   padding: 0.35rem 0.45rem;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-input);
   background: transparent;
   color: var(--color-text-dim);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: max(10px, 0.8rem);
   font-weight: 550;
   text-align: left;
   cursor: pointer;
@@ -773,7 +773,7 @@
 .ax-theme-group-count {
   color: var(--color-text-faint);
   font-family: var(--font-mono, monospace);
-  font-size: 0.64rem;
+  font-size: max(10px, 0.64rem);
   font-variant-numeric: tabular-nums;
 }
 
@@ -784,11 +784,11 @@
   min-width: 1.15rem;
   height: 1.15rem;
   padding: 0 0.2rem;
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   background: color-mix(in srgb, var(--color-accent) 18%, transparent);
   color: var(--color-accent);
   font-family: var(--font-mono, monospace);
-  font-size: 0.62rem;
+  font-size: max(10px, 0.62rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1042,6 +1042,21 @@
   .ax-theme-token-head-actions .ax-input-shell {
     min-width: 0;
     width: 100%;
+  }
+}
+
+.ax-theme-tab:focus-visible,
+.ax-theme-filter:focus-visible,
+.ax-theme-group-tab:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  .ax-theme-tab:focus-visible,
+  .ax-theme-filter:focus-visible,
+  .ax-theme-group-tab:focus-visible {
+    outline-color: Highlight;
   }
 }
 

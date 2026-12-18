@@ -237,7 +237,7 @@
   height: 18px;
   padding: 0 5px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   background: transparent;
   color: var(--color-text-dim);
   font: inherit;
@@ -353,7 +353,7 @@
 }
 .ax-dsm-count {
   padding: 0 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   background: color-mix(in srgb, var(--color-border-soft) 70%, transparent);
   color: var(--color-text-faint);
   font-family: var(--font-mono);
