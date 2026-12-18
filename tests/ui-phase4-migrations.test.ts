@@ -218,3 +218,17 @@ describe('Phase 4 — FloatableShell dock chrome', () => {
     expect(src).toContain('sc-float-panel-header');
   });
 });
+
+describe('Phase 4 — CompareSymbolControl actions', () => {
+  const src = read('src/ui/CompareSymbolControl.tsx');
+
+  it('uses kit Button with active wiring for compare toggles', () => {
+    expect(src).toContain("from './kit'");
+    expect(src).toContain('<Button');
+    expect(src).toContain('testId="axis-compare-enabled"');
+    expect(src).toContain('testId="axis-compare-normalize-main"');
+    expect(src).toContain('active={store.compare.enabled}');
+    expect(src).toContain('active={store.compare.normalizeMain}');
+    expect(src).not.toContain('class={`sc-btn sc-btn-ghost ${store.compare.enabled');
+  });
+});

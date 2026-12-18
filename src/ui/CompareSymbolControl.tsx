@@ -42,6 +42,7 @@ import {
 } from '../store';
 import { fetchCompareBars } from '../chart/compare-overlay';
 import { HooxLoader } from './HooxLoader';
+import { Button } from './kit';
 import { TopbarField } from './TopbarField';
 
 /**
@@ -102,16 +103,15 @@ export const CompareSymbolControl: Component = (): JSX.Element => {
 
   return (
     <Show when={canCompare() || store.compare.enabled}>
-      <button
-        type="button"
-        class={`sc-btn sc-btn-ghost ${store.compare.enabled ? 'is-active' : ''}`}
+      <Button
+        variant="ghost"
+        active={store.compare.enabled}
         title="Overlay another symbol for comparison"
-        aria-pressed={(store.compare.enabled) ? 'true' : 'false'}
-        data-testid="axis-compare-enabled"
+        testId="axis-compare-enabled"
         onClick={() => onToggle(!store.compare.enabled)}
       >
         Compare
-      </button>
+      </Button>
       <Show when={store.compare.enabled}>
         <TopbarField
           id="axis-compare-symbol"
@@ -150,18 +150,16 @@ export const CompareSymbolControl: Component = (): JSX.Element => {
           <option value="absolute">Abs</option>
         </TopbarField>
         <Show when={store.compare.mode === 'percent'}>
-          <button
-            type="button"
-            class={`sc-btn sc-btn-ghost text-[0.85em] hidden md:inline-flex ${
-              store.compare.normalizeMain ? 'is-active' : ''
-            }`}
+          <Button
+            variant="ghost"
+            active={store.compare.normalizeMain}
+            class="text-[0.85em] hidden md:inline-flex"
             title="Also plot main symbol as % from the first common bar"
-            aria-pressed={(store.compare.normalizeMain) ? 'true' : 'false'}
-            data-testid="axis-compare-normalize-main"
+            testId="axis-compare-normalize-main"
             onClick={() => setCompareNormalizeMain(!store.compare.normalizeMain)}
           >
             Dual %
-          </button>
+          </Button>
         </Show>
         <Show when={store.compare.loading}>
           <span role="status" aria-label="Loading compare symbol">
