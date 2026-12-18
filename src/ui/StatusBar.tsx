@@ -51,6 +51,7 @@ import {
   ROLLING_WINDOW_MAX,
 } from '../store';
 import { Icons } from './icons';
+import { ScInput } from './kit';
 import type { RunResult } from '../indicators/runner';
 import { buildStrategyReport, formatMoney } from '../results/strategy';
 import { windowAxisFromMeta } from '../results/window-axis';
@@ -196,18 +197,20 @@ export const StatusBar: Component = (): JSX.Element => {
                 </button>
               }
             >
-              <input
+              <ScInput
                 ref={(el) => {
                   inputEl = el;
                 }}
                 type="number"
-                class="sc-input h-5 w-20 px-1 py-0 text-[11px] font-mono tabular-nums"
+                size="sm"
+                mono
+                class="w-20"
                 min={ROLLING_WINDOW_MIN}
                 max={ROLLING_WINDOW_MAX}
                 step={100}
                 value={draft()}
-                aria-label="Chart bars to display (Rolling window)"
-                data-testid="axis-statusbar-bars-input"
+                ariaLabel="Chart bars to display (Rolling window)"
+                testId="axis-statusbar-bars-input"
                 onInput={(e) => setDraft(e.currentTarget.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {

@@ -67,7 +67,7 @@ describe('status shell source contract', () => {
     expect(src).toContain('never hover');
     expect(src).toContain('data-testid="axis-statusbar"');
     expect(src).toContain('data-testid="axis-statusbar-bars"');
-    expect(src).toContain('data-testid="axis-statusbar-bars-input"');
+    expect(src).toContain('testId="axis-statusbar-bars-input"');
     expect(src).toContain('data-testid="axis-statusbar-counts"');
     expect(src).toContain('data-testid="axis-statusbar-expand"');
     expect(src).toContain('data-testid="axis-statusbar-pnl"');

@@ -28,6 +28,7 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 
 ### Changed
 
+- **UI kit Phase 5 wave 2 — StatusBar bars input on `ScInput`.** The inline chart-bars editor uses compact kit `ScInput` (`size="sm"`, mono, `w-20`) with preserved test id, aria label, min/max/step, ref focus/select, and draft/Enter/Escape/blur wiring; the ad-hoc `h-5 px-1 py-0` footprint moves to the shared 22px `.sc-input-sm` row.
 - **UI kit Phase 5 — PluginConfigRow inline boolean on `Checkbox`.** The inline boolean field uses kit inline `Checkbox` with preserved id/title/checked/disabled wiring; `TopbarField` text/select rows and the stacked `StudioToggle` rows stay unchanged.
 - **UI kit Phase 5 — SavedTab checks on `Checkbox`.** Select-all uses inline kit `Checkbox` with `indeterminate` (native property via the kit effect) and row checks use inline `Checkbox` with preserved `aria-label`, title, and test ids; retired the dead `.ax-results-selectall`/`.ax-results-rowcheck` CSS.
 - **UI kit Phase 5 — ChartSettingsPanel toggles on `Checkbox`.** Log scale, auto scale, and label toggles use between-layout kit `Checkbox` rows with preserved test ids; the interval `<select>` stays native.
