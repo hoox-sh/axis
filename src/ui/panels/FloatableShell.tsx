@@ -32,9 +32,17 @@
  * {@link installPanelWindowBridge} listens for companion-window reattach messages.
  */
 
-import { type Component, For, Show, createEffect, createSignal, createTrackedEffect, type Accessor, onSettled } from 'solid-js';
+import {
+  type Component,
+  For,
+  Show,
+  createEffect,
+  createSignal,
+  createTrackedEffect,
+  type Accessor,
+  onSettled,
+} from 'solid-js';
 import type { JSX } from '@solidjs/web';
-
 
 import { Portal } from '@solidjs/web';
 import { clampMenuPosition } from '../context-menu';
@@ -56,6 +64,7 @@ import {
   getPanelOverlayOpacity,
 } from '../../store';
 import { Icons, PANEL_ICON, type IconProps } from '../icons';
+import { Button } from '../kit';
 import { ResizeHandle } from '../ResizeHandle';
 import {
   PANEL_META,
@@ -1126,14 +1135,17 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
       <Portal mount={mountEl()!}>
         <div
           ref={rootEl}
-          class={[`axis-panel-shell flex flex-col min-h-0 overflow-hidden rounded-md ${dockClass()} ${props.class || ''}`, {
-            'is-dragging': dragging(),
-            'axis-panel-hover-slide': hoverSlideOn(),
-            'is-hover-collapsed': hoverCollapsed(),
-            'is-hover-expanded': hoverSlideOn() && hoverExpanded(),
-            'is-chart-overlay': isEdgeOverlay(),
-            'is-dock-stack-divider': stackIndex() > 0,
-          }]}
+          class={[
+            `axis-panel-shell flex flex-col min-h-0 overflow-hidden rounded-md ${dockClass()} ${props.class || ''}`,
+            {
+              'is-dragging': dragging(),
+              'axis-panel-hover-slide': hoverSlideOn(),
+              'is-hover-collapsed': hoverCollapsed(),
+              'is-hover-expanded': hoverSlideOn() && hoverExpanded(),
+              'is-chart-overlay': isEdgeOverlay(),
+              'is-dock-stack-divider': stackIndex() > 0,
+            },
+          ]}
           style={shellStyle()}
           data-panel-id={props.id}
           data-panel-dock={dock()}
@@ -1199,7 +1211,7 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
                 class={`sc-btn sc-btn-ghost px-1 axis-panel-menu-btn ${menuOpen() ? 'is-open text-accent' : ''}`}
                 title="Click: dock options · Hold: drag panel"
                 aria-label="Panel menu"
-                aria-expanded={(menuOpen()) ? 'true' : 'false'}
+                aria-expanded={menuOpen() ? 'true' : 'false'}
                 aria-haspopup="menu"
                 data-testid={`axis-panel-header-icon-${props.id}`}
                 onPointerDown={onPanelIconPointerDown}
@@ -1211,7 +1223,7 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
               <Show when={menuOpen()}>
                 <div
                   ref={menuPopEl}
-                  class={["axis-panel-menu-pop", { 'is-cursor': !!menuCursor() }]}
+                  class={['axis-panel-menu-pop', { 'is-cursor': !!menuCursor() }]}
                   role="menu"
                   aria-label="Panel menu"
                   style={cursorMenuStyle()}
@@ -1360,27 +1372,30 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
             >
               <Show when={!hoverCollapsed() && props.headerEnd}>{props.headerEnd}</Show>
               <Show when={!hoverCollapsed()}>
-                <button
-                  type="button"
-                  class="sc-btn sc-btn-ghost px-1"
+                <Button
+                  variant="ghost"
+                  class="px-1"
+                  icon={<Icons.x />}
+                  iconOnly={false}
                   title="Close"
-                  aria-label="Close panel"
+                  ariaLabel="Close panel"
                   onClick={close}
-                >
-                  <Icons.x />
-                </button>
+                />
               </Show>
             </div>
           </div>
 
           <div
-            class={[`flex-1 min-h-0 axis-panel-body ${
-              props.id === 'agent' ? 'overflow-hidden flex flex-col' : 'overflow-auto'
-            }`, {
-              'is-hover-hidden': hoverCollapsed(),
-              'p-3': props.id !== 'editor' && props.id !== 'watchlist' && props.id !== 'agent',
-            }]}
-            aria-hidden={(hoverCollapsed() || undefined) ? 'true' : 'false'}
+            class={[
+              `flex-1 min-h-0 axis-panel-body ${
+                props.id === 'agent' ? 'overflow-hidden flex flex-col' : 'overflow-auto'
+              }`,
+              {
+                'is-hover-hidden': hoverCollapsed(),
+                'p-3': props.id !== 'editor' && props.id !== 'watchlist' && props.id !== 'agent',
+              },
+            ]}
+            aria-hidden={hoverCollapsed() || undefined ? 'true' : 'false'}
           >
             {props.children}
           </div>

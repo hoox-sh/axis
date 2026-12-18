@@ -201,3 +201,20 @@ describe('Phase 4 — ChartSettingsPanel controls', () => {
     expect(src).toContain('class="sc-input w-full text-[11px]"');
   });
 });
+
+describe('Phase 4 — FloatableShell dock chrome', () => {
+  const src = read('src/ui/panels/FloatableShell.tsx');
+
+  it('uses kit Button for the panel close action', () => {
+    expect(src).toContain("from '../kit'");
+    expect(src).toContain('<Button');
+    expect(src).toContain('ariaLabel="Close panel"');
+    expect(src).toContain('class="px-1"');
+    expect(src).not.toContain('class="sc-btn sc-btn-ghost px-1"');
+  });
+
+  it('keeps the drag/menu trigger and float-panel header on their own chrome', () => {
+    expect(src).toContain('class={`sc-btn sc-btn-ghost px-1 axis-panel-menu-btn');
+    expect(src).toContain('sc-float-panel-header');
+  });
+});
