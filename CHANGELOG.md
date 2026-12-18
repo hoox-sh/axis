@@ -28,6 +28,7 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 
 ### Changed
 
+- **UI kit Phase 5 wave 2 — ChartLayoutMenu save-name on `ScInput`.** The saved-layout name field uses kit `ScInput` with preserved `flex-1 min-w-0 text-[11px]` layout classes, placeholder, test id, input handler, and Enter-to-save wiring.
 - **UI kit Phase 5 wave 2 — SymbolModal search on `ScInput`.** The symbol picker search field uses kit `ScInput` (mono, `text-[0.95em]`) with preserved label wrapper, ref focus/select, test id, placeholder, spellcheck/autocomplete, and input/keydown handlers.
 - **UI kit Phase 5 wave 2 — StatusBar bars input on `ScInput`.** The inline chart-bars editor uses compact kit `ScInput` (`size="sm"`, mono, `w-20`) with preserved test id, aria label, min/max/step, ref focus/select, and draft/Enter/Escape/blur wiring; the ad-hoc `h-5 px-1 py-0` footprint moves to the shared 22px `.sc-input-sm` row.
 - **UI kit Phase 5 — PluginConfigRow inline boolean on `Checkbox`.** The inline boolean field uses kit inline `Checkbox` with preserved id/title/checked/disabled wiring; `TopbarField` text/select rows and the stacked `StudioToggle` rows stay unchanged.

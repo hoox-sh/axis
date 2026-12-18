@@ -196,7 +196,9 @@ describe('Phase 4 — ChartLayoutMenu actions', () => {
     expect(src).toContain('ref={btnEl}');
     expect(src).toContain('aria-haspopup="menu"');
     expect(src).toContain('role="menuitem"');
-    expect(src).toContain('class="sc-input flex-1 min-w-0 text-[11px]"');
+    expect(src).toContain('<ScInput');
+    expect(src).toContain('testId="axis-layout-save-name"');
+    expect(src).not.toContain('class="sc-input flex-1 min-w-0 text-[11px]"');
   });
 });
 

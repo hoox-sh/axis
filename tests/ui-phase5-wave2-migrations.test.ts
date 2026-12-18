@@ -16,6 +16,21 @@ import { join } from 'node:path';
 const ROOT = join(import.meta.dir, '..');
 const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf-8');
 
+describe('Phase 5 wave 2 — ChartLayoutMenu save-name input', () => {
+  const src = read('src/ui/ChartLayoutMenu.tsx');
+
+  it('uses ScInput with preserved layout classes, placeholder, and handlers', () => {
+    expect(src).toContain("from './kit'");
+    expect(src).toContain('<ScInput');
+    expect(src).toContain('class="flex-1 min-w-0 text-[11px]"');
+    expect(src).not.toContain('class="sc-input flex-1 min-w-0 text-[11px]"');
+    expect(src).toContain('placeholder="Name this layout…"');
+    expect(src).toContain('value={saveName()}');
+    expect(src).toContain('testId="axis-layout-save-name"');
+    expect(src).toContain("if (e.key === 'Enter') onSave();");
+  });
+});
+
 describe('Phase 5 wave 2 — SymbolModal search input', () => {
   const src = read('src/ui/SymbolModal.tsx');
 

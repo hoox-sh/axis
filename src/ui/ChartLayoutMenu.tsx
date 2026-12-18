@@ -37,7 +37,7 @@ import { CHART_GRID_MODES, type ChartGridMode } from '../chart/layout';
 import { layoutCells, matchingSavedLayoutName } from '../chart/layout-glyph';
 import { LAYOUT_RECIPES, applyLayoutRecipe, type LayoutRecipe } from '../chart/layout-recipes';
 import { Icons } from './icons';
-import { Button } from './kit';
+import { Button, ScInput } from './kit';
 import { Popover } from './Popover';
 import { loadSymbolData } from '../data/load-symbol';
 import { getSlotBars } from '../chart/chart-registry';
@@ -266,15 +266,15 @@ export const ChartLayoutMenu: Component = (): JSX.Element => {
             Saved layouts
           </div>
           <div class="mb-2 flex gap-1">
-            <input
-              class="sc-input flex-1 min-w-0 text-[11px]"
+            <ScInput
+              class="flex-1 min-w-0 text-[11px]"
               placeholder="Name this layout…"
               value={saveName()}
               onInput={(e) => setSaveName(e.currentTarget.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') onSave();
               }}
-              data-testid="axis-layout-save-name"
+              testId="axis-layout-save-name"
             />
             <Button
               variant="primary"
