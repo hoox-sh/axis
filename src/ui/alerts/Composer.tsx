@@ -64,8 +64,7 @@ import {
   type OnchainAlertDirection,
 } from '../../alerts';
 import { Icons } from '../icons';
-import { Button } from '../kit';
-import { StudioInput } from '../studio';
+import { Button, Checkbox, ScInput } from '../kit';
 
 /**
  * What the composer should open with.
@@ -447,11 +446,12 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
       </div>
       <form class="ax-alerts-form" onSubmit={onSubmit}>
         <Field label="Name">
-          <StudioInput
+          <ScInput
             type="text"
+            class="w-full"
             placeholder="Optional label"
             value={name()}
-            onInput={setName}
+            onInput={(e) => setName(e.currentTarget.value)}
             testId="axis-alerts-name"
           />
         </Field>
@@ -459,11 +459,12 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
         <div class="ax-alerts-grid-2">
           <Show when={!isOnchainKind(kind())}>
             <Field label="Symbol">
-              <StudioInput
+              <ScInput
                 mono
                 type="text"
+                class="w-full"
                 value={symbol()}
-                onInput={(v) => setSymbol(v.toUpperCase())}
+                onInput={(e) => setSymbol(e.currentTarget.value.toUpperCase())}
                 onFocus={() => {
                   if (!symbol().trim()) setSymbol((store.symbol || 'BTCUSDT').toUpperCase());
                 }}
@@ -494,14 +495,15 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
         <Show when={isPriceKind(kind())}>
           <div class="ax-alerts-with-action">
             <Field label="Price" class="flex-1">
-              <StudioInput
+              <ScInput
                 mono
                 type="number"
+                class="w-full"
                 step="any"
                 min={0}
                 placeholder="Threshold"
                 value={price()}
-                onInput={setPrice}
+                onInput={(e) => setPrice(e.currentTarget.value)}
                 testId="axis-alerts-price"
               />
             </Field>
@@ -520,15 +522,15 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
         <Show when={isPctKind(kind())}>
           <div class="ax-alerts-grid-2">
             <Field label="% move">
-              <StudioInput
+              <ScInput
                 mono
                 type="number"
+                class="w-full"
                 step="any"
                 min={0}
                 placeholder="e.g. 2"
-                suffix="%"
                 value={pct()}
-                onInput={setPct}
+                onInput={(e) => setPct(e.currentTarget.value)}
                 testId="axis-alerts-pct"
               />
             </Field>
@@ -573,27 +575,29 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
           </Show>
           <Show when={!chartDrawings().length}>
             <Field label="Price">
-              <StudioInput
+              <ScInput
                 mono
                 type="number"
+                class="w-full"
                 step="any"
                 min={0}
                 placeholder="Level"
                 value={price()}
-                onInput={setPrice}
+                onInput={(e) => setPrice(e.currentTarget.value)}
                 testId="axis-alerts-price"
               />
             </Field>
           </Show>
           <Field label="Tolerance">
-            <StudioInput
+            <ScInput
               mono
               type="number"
+              class="w-full"
               step="any"
               min={0}
               placeholder="0 (exact)"
               value={tolerance()}
-              onInput={setTolerance}
+              onInput={(e) => setTolerance(e.currentTarget.value)}
               testId="axis-alerts-tolerance"
             />
           </Field>
@@ -697,13 +701,14 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
               </Field>
               <div class="ax-alerts-with-action">
                 <Field label="Threshold" class="flex-1">
-                  <StudioInput
+                  <ScInput
                     mono
                     type="number"
+                    class="w-full"
                     step="any"
                     placeholder="Value"
                     value={threshold()}
-                    onInput={setThreshold}
+                    onInput={(e) => setThreshold(e.currentTarget.value)}
                     testId="axis-alerts-threshold"
                   />
                 </Field>
@@ -724,26 +729,27 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
 
         <Show when={isOnchainKind(kind())}>
           <Field label="Protocol id">
-            <StudioInput
+            <ScInput
               mono
               type="text"
+              class="w-full"
               placeholder="e.g. aave"
               value={protocolId()}
-              onInput={setProtocolId}
+              onInput={(e) => setProtocolId(e.currentTarget.value)}
               testId="axis-alerts-protocol"
             />
           </Field>
           <div class="ax-alerts-grid-2">
             <Field label="Min |%|">
-              <StudioInput
+              <ScInput
                 mono
                 type="number"
+                class="w-full"
                 step="any"
                 min={0}
                 placeholder={String(DEFAULT_ONCHAIN_TVL_MIN_ABS_PCT)}
-                suffix="%"
                 value={minAbsPct()}
-                onInput={setMinAbsPct}
+                onInput={(e) => setMinAbsPct(e.currentTarget.value)}
                 testId="axis-alerts-min-abs-pct"
               />
             </Field>
@@ -785,58 +791,54 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
 
         <Show when={deliveryOpen()}>
           <div class="ax-alerts-delivery">
-            <label class="ax-alerts-check">
-              <input
-                type="checkbox"
-                checked={notifyBrowser()}
-                onChange={(e) => setNotifyBrowser(e.currentTarget.checked)}
-                data-testid="axis-alerts-notify"
-              />
-              <span>Browser notification</span>
-              <span class="ax-alerts-check-meta">({props.notifPerm})</span>
-            </label>
-            <label class="ax-alerts-check">
-              <input
-                type="checkbox"
-                checked={bindInterval()}
-                onChange={(e) => setBindInterval(e.currentTarget.checked)}
-                data-testid="axis-alerts-bind-interval"
-              />
-              <span>This interval only</span>
-              <span class="ax-alerts-check-meta">{store.interval || ''}</span>
-            </label>
+            <Checkbox
+              layout="inline"
+              checked={notifyBrowser()}
+              label="Browser notification"
+              trailing={`(${props.notifPerm})`}
+              testId="axis-alerts-notify"
+              onChange={setNotifyBrowser}
+            />
+            <Checkbox
+              layout="inline"
+              checked={bindInterval()}
+              label="This interval only"
+              trailing={store.interval || ''}
+              testId="axis-alerts-bind-interval"
+              onChange={setBindInterval}
+            />
             <Field label="Webhook URL">
-              <StudioInput
+              <ScInput
                 mono
                 type="url"
+                class="w-full"
                 placeholder="https://… (optional)"
                 value={webhookUrl()}
-                onInput={setWebhookUrl}
-                copyable
+                onInput={(e) => setWebhookUrl(e.currentTarget.value)}
                 testId="axis-alerts-webhook"
               />
             </Field>
             <Field label="L2 webhook">
-              <StudioInput
+              <ScInput
                 mono
                 type="url"
+                class="w-full"
                 placeholder="https://… PYNE/HOOX L2 (optional)"
                 value={l2WebhookUrl()}
-                onInput={setL2WebhookUrl}
-                copyable
+                onInput={(e) => setL2WebhookUrl(e.currentTarget.value)}
                 testId="axis-alerts-l2"
               />
             </Field>
             <Field label="Cooldown (sec)">
-              <StudioInput
+              <ScInput
                 mono
                 type="number"
+                class="w-full"
                 step={1}
                 min={0}
                 placeholder="optional"
-                suffix="s"
                 value={cooldownSec()}
-                onInput={setCooldownSec}
+                onInput={(e) => setCooldownSec(e.currentTarget.value)}
                 testId="axis-alerts-cooldown"
               />
             </Field>

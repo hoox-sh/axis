@@ -146,8 +146,16 @@ describe('Phase 4 — alerts Composer actions', () => {
     expect(src).not.toContain('class="sc-btn sc-btn-ghost"');
   });
 
-  it('keeps the dense ax-alerts-check rows and native selects untouched', () => {
-    expect(src).toContain('class="ax-alerts-check"');
+  it('uses kit ScInput + inline Checkbox rows while native selects stay', () => {
+    expect(src).toContain('<ScInput');
+    expect(src).toContain('<Checkbox');
+    expect(src).toContain('layout="inline"');
+    expect(src).toContain('trailing={`(${props.notifPerm})`}');
+    expect(src).toContain("trailing={store.interval || ''}");
+    expect(src).toContain('testId="axis-alerts-notify"');
+    expect(src).toContain('testId="axis-alerts-bind-interval"');
+    expect(src).not.toContain('ax-alerts-check');
+    expect(src).toContain('<select');
     expect(src).toContain('class="sc-input w-full"');
   });
 });

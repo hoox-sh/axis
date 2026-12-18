@@ -312,22 +312,6 @@
   border-radius: 5px;
   background: color-mix(in srgb, var(--color-bg-panel) 60%, transparent);
 }
-.ax-alerts-check {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 1px;
-  color: var(--color-text-dim);
-  font-size: 10px;
-  cursor: pointer;
-  user-select: none;
-}
-.ax-alerts-check-meta {
-  margin-left: auto;
-  color: var(--color-text-faint);
-  font-family: var(--font-mono);
-  font-size: 10px;
-}
 .ax-alerts-test-row {
   display: flex;
   gap: 4px;
@@ -793,7 +777,6 @@
 .ax-alerts-summary,
 .ax-alerts-chip-count,
 .ax-alerts-fired,
-.ax-alerts-check-meta,
 .ax-alerts-cond {
   font-variant-numeric: tabular-nums lining-nums;
 }
