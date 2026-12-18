@@ -16,6 +16,29 @@ import { join } from 'node:path';
 const ROOT = join(import.meta.dir, '..');
 const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf-8');
 
+describe('Phase 5 wave 2 — ScriptLibraryPanel save inputs', () => {
+  const src = read('src/ui/ScriptLibraryPanel.tsx');
+
+  it('uses ScInput for the script name and description while custom search stays', () => {
+    expect(src).toContain("from './kit'");
+    expect(src.match(/<ScInput/g)?.length).toBe(2);
+    expect(src).toContain('class="ax-library-name"');
+    expect(src).not.toContain('class="sc-input ax-library-name"');
+    expect(src).toContain('placeholder="Script name"');
+    expect(src).toContain('value={name()}');
+    expect(src).toContain('onFocus={onNameFocus}');
+    expect(src).toContain('autocomplete="off"');
+    expect(src).toContain('ariaLabel="Script name"');
+    expect(src).toContain('nameInput = el');
+    expect(src).toContain('placeholder="Description (optional)"');
+    expect(src).toContain('value={desc()}');
+    expect(src).toContain('ariaLabel="Script description"');
+    // Custom ax-* search chrome (icon + clear/kbd adornments) and native select stay.
+    expect(src).toContain('class="ax-library-search-input"');
+    expect(src).toContain('class="sc-input ax-library-select"');
+  });
+});
+
 describe('Phase 5 wave 2 — ChartLayoutMenu save-name input', () => {
   const src = read('src/ui/ChartLayoutMenu.tsx');
 

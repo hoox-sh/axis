@@ -34,7 +34,15 @@
  * (same import path).
  */
 
-import { type Component, For, Show, createMemo, createSignal, createTrackedEffect, onSettled } from 'solid-js';
+import {
+  type Component,
+  For,
+  Show,
+  createMemo,
+  createSignal,
+  createTrackedEffect,
+  onSettled,
+} from 'solid-js';
 import type { ScriptMeta } from '../plugins/types';
 import {
   generateDemoApiKey,
@@ -83,6 +91,7 @@ import {
   type BuiltinScript,
 } from '../indicators/builtins';
 import { Icons } from './icons';
+import { ScInput } from './kit';
 import { HooxLoader } from './HooxLoader';
 import { FloatableShell } from './panels/FloatableShell';
 import { announce, announceError } from './sr-announce';
@@ -751,7 +760,7 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
   };
 
   return (
-    <div class="ax-library flex flex-col gap-2 text-[12px]" aria-busy={(busy()) ? 'true' : 'false'}>
+    <div class="ax-library flex flex-col gap-2 text-[12px]" aria-busy={busy() ? 'true' : 'false'}>
       {/* ── Sticky command bar ─────────────────────────────────────── */}
       <div class="ax-library-toolbar">
         <div class="ax-library-search">
@@ -795,9 +804,9 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
             type="button"
             id={`${uid}-tab-builtin`}
             role="tab"
-            aria-selected={(tab() === 'builtin') ? 'true' : 'false'}
+            aria-selected={tab() === 'builtin' ? 'true' : 'false'}
             aria-controls={`${uid}-panel-builtin`}
-            class={["ax-library-tab", { 'is-on': tab() === 'builtin' }]}
+            class={['ax-library-tab', { 'is-on': tab() === 'builtin' }]}
             onClick={() => setTab('builtin')}
             data-testid="axis-library-tab-builtin"
           >
@@ -811,9 +820,9 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
             type="button"
             id={`${uid}-tab-personal`}
             role="tab"
-            aria-selected={(tab() === 'personal') ? 'true' : 'false'}
+            aria-selected={tab() === 'personal' ? 'true' : 'false'}
             aria-controls={`${uid}-panel-personal`}
-            class={["ax-library-tab", { 'is-on': tab() === 'personal' }]}
+            class={['ax-library-tab', { 'is-on': tab() === 'personal' }]}
             onClick={() => setTab('personal')}
             data-testid="axis-library-tab-personal"
           >
@@ -914,7 +923,7 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
                 <button
                   type="button"
                   class="ax-library-group-head"
-                  aria-expanded={(!collapsedGroups().has('pinned')) ? 'true' : 'false'}
+                  aria-expanded={!collapsedGroups().has('pinned') ? 'true' : 'false'}
                   onClick={() => toggleGroup('pinned')}
                 >
                   <Icons.chevronDown
@@ -939,7 +948,7 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
                   <button
                     type="button"
                     class="ax-library-group-head"
-                    aria-expanded={(!collapsedGroups().has(group.category)) ? 'true' : 'false'}
+                    aria-expanded={!collapsedGroups().has(group.category) ? 'true' : 'false'}
                     onClick={() => toggleGroup(group.category)}
                   >
                     <Icons.chevronDown
@@ -1041,7 +1050,7 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
 
           <div class="ax-library-status" role="status">
             <span
-              class={["ax-library-dot", { 'is-off': !storageConnected() }]}
+              class={['ax-library-dot', { 'is-off': !storageConnected() }]}
               aria-hidden="true"
             />
             <span class="ax-library-status-text">{statusLine() || (busy() ? 'Loading…' : '')}</span>
@@ -1132,15 +1141,17 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
               <span class="ax-library-save-lines">{editorLineCount()} lines</span>
             </div>
             <div class="ax-library-save-row">
-              <input
-                ref={nameInput}
-                class="sc-input ax-library-name"
+              <ScInput
+                ref={(el) => {
+                  nameInput = el;
+                }}
+                class="ax-library-name"
                 placeholder="Script name"
                 value={name()}
                 onFocus={onNameFocus}
                 onInput={(e) => setName(e.currentTarget.value)}
                 autocomplete="off"
-                aria-label="Script name"
+                ariaLabel="Script name"
               />
               <button
                 type="submit"
@@ -1155,7 +1166,7 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
             <button
               type="button"
               class="ax-library-details-toggle"
-              aria-expanded={(detailsOpen()) ? 'true' : 'false'}
+              aria-expanded={detailsOpen() ? 'true' : 'false'}
               onClick={() => setDetailsOpen((v) => !v)}
             >
               {detailsOpen() ? 'Hide details' : 'Description · publish'}
@@ -1165,12 +1176,11 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
               />
             </button>
             <Show when={detailsOpen()}>
-              <input
-                class="sc-input"
+              <ScInput
                 placeholder="Description (optional)"
                 value={desc()}
                 onInput={(e) => setDesc(e.currentTarget.value)}
-                aria-label="Script description"
+                ariaLabel="Script description"
               />
               <button
                 type="button"
@@ -1201,7 +1211,7 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
               <button
                 type="button"
                 class="ax-library-group-head"
-                aria-expanded={(!collapsedGroups().has('published')) ? 'true' : 'false'}
+                aria-expanded={!collapsedGroups().has('published') ? 'true' : 'false'}
                 onClick={() => toggleGroup('published')}
               >
                 <Icons.chevronDown
@@ -1252,8 +1262,8 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
                 <div class="ax-library-sort" role="group" aria-label="Sort scripts">
                   <button
                     type="button"
-                    class={["ax-library-sort-btn", { 'is-on': sort() === 'recent' }]}
-                    aria-pressed={(sort() === 'recent') ? 'true' : 'false'}
+                    class={['ax-library-sort-btn', { 'is-on': sort() === 'recent' }]}
+                    aria-pressed={sort() === 'recent' ? 'true' : 'false'}
                     data-testid="axis-library-sort-recent"
                     title="Newest updated first"
                     onClick={() => setSort('recent')}
@@ -1262,8 +1272,8 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
                   </button>
                   <button
                     type="button"
-                    class={["ax-library-sort-btn", { 'is-on': sort() === 'name' }]}
-                    aria-pressed={(sort() === 'name') ? 'true' : 'false'}
+                    class={['ax-library-sort-btn', { 'is-on': sort() === 'name' }]}
+                    aria-pressed={sort() === 'name' ? 'true' : 'false'}
                     data-testid="axis-library-sort-name"
                     title="Alphabetical by name"
                     onClick={() => setSort('name')}
@@ -1272,8 +1282,8 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
                   </button>
                   <button
                     type="button"
-                    class={["ax-library-sort-btn", { 'is-on': sort() === 'stored' }]}
-                    aria-pressed={(sort() === 'stored') ? 'true' : 'false'}
+                    class={['ax-library-sort-btn', { 'is-on': sort() === 'stored' }]}
+                    aria-pressed={sort() === 'stored' ? 'true' : 'false'}
                     data-testid="axis-library-sort-stored"
                     title="Storage order"
                     onClick={() => setSort('stored')}
@@ -1291,8 +1301,8 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
                   {(f) => (
                     <button
                       type="button"
-                      class={["ax-library-filter", { 'is-on': kind() === f.id }]}
-                      aria-pressed={(kind() === f.id) ? 'true' : 'false'}
+                      class={['ax-library-filter', { 'is-on': kind() === f.id }]}
+                      aria-pressed={kind() === f.id ? 'true' : 'false'}
                       data-testid={`axis-library-filter-${f.id}`}
                       onClick={() => setKind(f.id)}
                     >
