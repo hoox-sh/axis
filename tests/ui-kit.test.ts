@@ -171,6 +171,33 @@ describe('compact kit primitives', () => {
     expect(src).toContain('onChange={(e) => props.onChange(e.currentTarget.checked)}');
   });
 
+  it('Checkbox supports layout variants, trailing meta, and native indeterminate', () => {
+    const src = read('src/ui/kit/Checkbox.tsx');
+    expect(src).toContain("export type CheckboxLayout = 'stack' | 'inline' | 'between'");
+    expect(src).toContain('layout?: CheckboxLayout');
+    expect(src).toContain('trailing?: JSX.Element');
+    expect(src).toContain('indeterminate?: boolean');
+    expect(src).toContain('inputEl.indeterminate = !!indeterminate');
+    expect(src).toContain('sc-settings-check--${layout()}');
+    expect(src).toContain('sc-settings-check-trailing');
+    expect(src).not.toContain('aria-checked');
+    expect(read('src/ui/kit/index.ts')).toContain('CheckboxLayout');
+
+    const css = read('src/index.css');
+    const baseInput = ruleBody(css, ".sc-settings-check input[type='checkbox']");
+    expect(baseInput).toContain('accent-color: var(--color-accent)');
+    const inline = ruleBody(css, '.sc-settings-check--inline');
+    expect(inline).toContain('align-items: center');
+    expect(inline).toContain('padding: 0.15em 0.25em');
+    expect(inline).toContain('margin: 0');
+    const between = ruleBody(css, '.sc-settings-check--between');
+    expect(between).toContain('flex-direction: row-reverse');
+    expect(between).toContain('justify-content: space-between');
+    const trailing = ruleBody(css, '.sc-settings-check-trailing');
+    expect(trailing).toContain('font-size: max(10px, 0.78em)');
+    expect(trailing).toContain('color: var(--color-text-dim)');
+  });
+
   it('ScInput is a native input with size, state, and mono classes', () => {
     const src = read('src/ui/kit/Input.tsx');
     expect(src).toContain("export type ScInputSize = 'md' | 'sm'");
