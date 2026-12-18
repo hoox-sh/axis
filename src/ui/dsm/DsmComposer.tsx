@@ -29,7 +29,7 @@ import { normalizeLoadSymbol } from '../../data/symbol-exchange';
 import { Icons } from '../icons';
 import { announce } from '../sr-announce';
 import { ScField } from '../Field';
-import { Button } from '../kit';
+import { Button, Checkbox, ScInput } from '../kit';
 import {
   BACKFILL_PRESETS,
   dateInputDaysAgo,
@@ -182,9 +182,8 @@ export const DsmComposer: Component<DsmComposerProps> = (props): JSX.Element => 
 
       <div class="ax-dsm-with-action">
         <ScField label="Symbol" class="flex-1">
-          <input
+          <ScInput
             type="text"
-            class="sc-input"
             value={symbol()}
             onInput={(e) => {
               setSymbolDirty(true);
@@ -192,7 +191,7 @@ export const DsmComposer: Component<DsmComposerProps> = (props): JSX.Element => 
             }}
             autocomplete="off"
             spellcheck={false}
-            data-testid={tid('symbol')}
+            testId={tid('symbol')}
           />
         </ScField>
         <button
@@ -206,15 +205,13 @@ export const DsmComposer: Component<DsmComposerProps> = (props): JSX.Element => 
         </button>
       </div>
 
-      <label class="ax-dsm-check">
-        <input
-          type="checkbox"
-          checked={otherProvider()}
-          onChange={(e) => setOtherProvider(e.currentTarget.checked)}
-          data-testid={tid('other-provider')}
-        />
-        <span>Backfill a different source than the chart</span>
-      </label>
+      <Checkbox
+        layout="inline"
+        checked={otherProvider()}
+        label="Backfill a different source than the chart"
+        testId={tid('other-provider')}
+        onChange={setOtherProvider}
+      />
 
       <ScField label="Source / exchange">
         <select
@@ -243,12 +240,11 @@ export const DsmComposer: Component<DsmComposerProps> = (props): JSX.Element => 
           </select>
         </ScField>
         <ScField label="Accumulate to (UTC)">
-          <input
+          <ScInput
             type="date"
-            class="sc-input"
             value={pastDate()}
             onInput={(e) => setPastDate(e.currentTarget.value)}
-            data-testid={tid('past-date')}
+            testId={tid('past-date')}
           />
         </ScField>
       </div>
@@ -301,15 +297,13 @@ export const DsmComposer: Component<DsmComposerProps> = (props): JSX.Element => 
         </p>
       </Show>
 
-      <label class="ax-dsm-check">
-        <input
-          type="checkbox"
-          checked={applyWhenComplete()}
-          onChange={(e) => setApplyWhenComplete(e.currentTarget.checked)}
-          data-testid={tid('apply-when-done')}
-        />
-        <span>Apply to chart when complete</span>
-      </label>
+      <Checkbox
+        layout="inline"
+        checked={applyWhenComplete()}
+        label="Apply to chart when complete"
+        testId={tid('apply-when-done')}
+        onChange={setApplyWhenComplete}
+      />
 
       <Button
         type="submit"

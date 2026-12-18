@@ -85,8 +85,16 @@ describe('Phase 4 — DsmComposer actions', () => {
     expect(src).not.toContain('class="sc-btn sc-btn-primary ax-dsm-start"');
   });
 
-  it('keeps the dense ax-dsm-check rows and sc-input fields untouched', () => {
-    expect(src).toContain('class="ax-dsm-check"');
+  it('uses kit ScInput + inline Checkbox rows while native selects stay', () => {
+    expect(src.match(/<ScInput/g)?.length).toBe(2);
+    expect(src).toContain("testId={tid('symbol')}");
+    expect(src).toContain("testId={tid('past-date')}");
+    expect(src).toContain('<Checkbox');
+    expect(src).toContain('layout="inline"');
+    expect(src).toContain("testId={tid('other-provider')}");
+    expect(src).toContain("testId={tid('apply-when-done')}");
+    expect(src).not.toContain('ax-dsm-check');
+    expect(src).toContain('<select');
     expect(src).toContain('class="sc-input"');
   });
 });

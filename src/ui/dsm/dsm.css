@@ -219,15 +219,6 @@
   align-items: flex-end;
   gap: 4px;
 }
-.ax-dsm-check {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--color-text-dim);
-  font-size: 10px;
-  cursor: pointer;
-  user-select: none;
-}
 .ax-dsm-grid-2 {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
