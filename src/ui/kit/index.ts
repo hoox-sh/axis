@@ -134,6 +134,22 @@ export type {
 } from './solid/select';
 export { Select } from './Select';
 export type { SelectOption, SelectProps } from './Select';
+export {
+  Tooltip as TooltipRoot,
+  TooltipArrow,
+  TooltipContent,
+  TooltipShortcut,
+  TooltipTrigger,
+} from './solid/tooltip';
+export type {
+  TooltipArrowProps,
+  TooltipContentProps,
+  TooltipProps as SolidTooltipProps,
+  TooltipShortcutProps,
+  TooltipTriggerProps,
+} from './solid/tooltip';
+export { Tooltip } from './Tooltip';
+export type { TooltipProps } from './Tooltip';
 
 // ── Compact kit primitives (new canonical names) ───────────────────────────
 export { Button, IconButton } from './Button';
