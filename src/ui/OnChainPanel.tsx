@@ -79,7 +79,7 @@ import { loadSymbolData } from '../data/load-symbol';
 import { getSource } from '../sources/catalog';
 import { defaultStreamForSource } from '../streams/catalog';
 import { Icons } from './icons';
-import { Button } from './kit';
+import { Button, ScInput } from './kit';
 import { Spinner } from './Spinner';
 import { FloatableShell } from './panels/FloatableShell';
 
@@ -594,17 +594,23 @@ export const OnChainPanel: Component = (): JSX.Element => {
                   </div>
                 </div>
 
-                <label class="ax-oc-field" data-testid="axis-onchain-search">
+                <label
+                  class="ax-oc-field"
+                  for="axis-onchain-search-input"
+                  data-testid="axis-onchain-search"
+                >
                   <span class="ax-oc-label">Search protocols</span>
-                  <input
+                  <ScInput
+                    id="axis-onchain-search-input"
                     type="search"
-                    class="axis-search sc-input h-7"
+                    size="sm"
+                    class="w-full"
                     placeholder="e.g. aave, uniswap, lido…"
                     value={query()}
                     onInput={(e) => onSearchInput(e.currentTarget.value)}
                     autocomplete="off"
                     spellcheck={false}
-                    data-testid="axis-onchain-search-input"
+                    testId="axis-onchain-search-input"
                   />
                 </label>
 
@@ -936,11 +942,17 @@ export const OnChainPanel: Component = (): JSX.Element => {
                   </select>
                 </label>
 
-                <label class="ax-oc-field" data-testid="axis-onchain-dex-pool">
+                <label
+                  class="ax-oc-field"
+                  for="axis-onchain-dex-pool-input"
+                  data-testid="axis-onchain-dex-pool"
+                >
                   <span class="ax-oc-label">Pool address</span>
-                  <input
+                  <ScInput
+                    id="axis-onchain-dex-pool-input"
                     type="text"
-                    class="sc-input font-mono text-[0.78rem]"
+                    mono
+                    class="w-full"
                     placeholder={
                       dexNetwork() === 'solana' ? 'Base58 pool address…' : '0x… pool address'
                     }
@@ -948,7 +960,7 @@ export const OnChainPanel: Component = (): JSX.Element => {
                     onInput={(e) => setPoolAddress(e.currentTarget.value)}
                     autocomplete="off"
                     spellcheck={false}
-                    data-testid="axis-onchain-dex-pool-input"
+                    testId="axis-onchain-dex-pool-input"
                   />
                 </label>
 
@@ -986,17 +998,22 @@ export const OnChainPanel: Component = (): JSX.Element => {
                 </Show>
 
                 <div class="border-t border-[var(--border)] pt-2 flex flex-col gap-2">
-                  <label class="ax-oc-field" data-testid="axis-onchain-dex-search">
+                  <label
+                    class="ax-oc-field"
+                    for="axis-onchain-dex-search-input"
+                    data-testid="axis-onchain-dex-search"
+                  >
                     <span class="ax-oc-label">Search pools</span>
-                    <input
+                    <ScInput
+                      id="axis-onchain-dex-search-input"
                       type="search"
-                      class="sc-input"
+                      class="w-full"
                       placeholder="Token / pool name…"
                       value={poolQuery()}
                       onInput={(e) => onPoolSearchInput(e.currentTarget.value)}
                       autocomplete="off"
                       spellcheck={false}
-                      data-testid="axis-onchain-dex-search-input"
+                      testId="axis-onchain-dex-search-input"
                     />
                   </label>
 

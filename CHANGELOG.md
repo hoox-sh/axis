@@ -28,6 +28,7 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 
 ### Changed
 
+- **UI kit Phase 5 — OnChainPanel fields on `ScInput`.** Protocol search uses compact `ScInput size="sm"`, pool address uses mono `ScInput`, and DEX pool search uses `ScInput`; test ids and Spinner labels stay. Retired the dead `.axis-search` CSS; the custom `ax-oc-eye` icon toggle stays.
 - **UI kit Phase 5 — DsmComposer fields on `ScInput` and `Checkbox`.** Symbol and accumulate-to date use kit `ScInput`; the two `.ax-dsm-check` rows use inline kit `Checkbox`. Retired the `.ax-dsm-check` CSS (last consumer); native source/timeframe selects stay.
 - **UI kit Phase 5 — alerts Composer fields on `ScInput` and `Checkbox`.** Replaced the composer's studio inputs with kit `ScInput` (full-width, mono, min/step preserved) and its two `.ax-alerts-check` rows with inline kit `Checkbox` rows carrying trailing permission/interval meta. Retired the `.ax-alerts-check` / `.ax-alerts-check-meta` CSS; native selects stay.
 - **UI kit Phase 5 — DatasetsBrowser dense fields on `ScInput`.** Filter query, load-window From/To dates, and Max bars now use the kit `ScInput` while native source/interval/sort selects keep `sc-input`. Test ids, ref focus, input types, min/max/step, and footprints are preserved.

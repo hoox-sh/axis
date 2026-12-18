@@ -112,9 +112,14 @@ describe('Phase 4 — OnChainPanel actions', () => {
     expect(src).toContain('testId="axis-onchain-clear-events"');
   });
 
-  it('keeps loading Spinner actions and dense sc-input/eye controls untouched', () => {
+  it('uses kit ScInput for the fields while Spinner actions and the eye toggle stay', () => {
     expect(src).toContain('<Spinner />');
-    expect(src).toContain('class="axis-search sc-input h-7"');
+    expect(src.match(/<ScInput/g)?.length).toBe(3);
+    expect(src).toContain('size="sm"');
+    expect(src).toContain('testId="axis-onchain-search-input"');
+    expect(src).toContain('testId="axis-onchain-dex-pool-input"');
+    expect(src).toContain('testId="axis-onchain-dex-search-input"');
+    expect(src).not.toContain('axis-search');
     expect(src).toContain("class={['ax-oc-eye'");
   });
 });
