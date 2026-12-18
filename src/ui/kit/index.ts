@@ -158,6 +158,8 @@ export { buttonClass } from './button-classes';
 export type { ButtonClassOptions } from './button-classes';
 export { Checkbox } from './Checkbox';
 export type { CheckboxProps } from './Checkbox';
+export { ScInput } from './Input';
+export type { ScInputProps, ScInputSize } from './Input';
 export { Panel } from './Panel';
 export type { PanelProps } from './Panel';
 export { Badge } from './Badge';

@@ -440,7 +440,7 @@ textarea {
   border-radius: var(--radius-input);
   padding: var(--ui-pad-y) var(--ui-pad-x);
   margin: 0.05em 0;
-  font-size: calc(12.5px * var(--ui-scale));
+  font-size: max(10px, calc(12.5px * var(--ui-scale)));
   min-height: var(--ui-control-h);
   line-height: 1.25;
   outline: none;
@@ -469,6 +469,18 @@ textarea {
 .sc-input[aria-busy='true'] {
   cursor: wait;
   opacity: var(--ui-busy-opacity);
+}
+.sc-input-sm {
+  min-height: calc(22px * var(--ui-scale));
+  padding: 0 var(--ui-space-8);
+  font-size: var(--ui-label);
+}
+.sc-input[aria-invalid='true'] {
+  border-color: var(--color-red);
+}
+.sc-input--mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Keyboard focus for buttons — inset ring + in-box outline (offset -1px)

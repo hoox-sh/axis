@@ -23,7 +23,7 @@ instead of mixing classes:
 
 | Layer               | Prefix  | Scale                   | Canonical kit exports                                                                                                                                                                                                        |
 | ------------------- | ------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Compact app chrome  | `sc-*`  | 13px root, 28px control | `Button`, `IconButton`, `Checkbox`, `Panel`, `Badge`, `Kbd`, `ScField`, `Spinner`, `Modal`/`Dialog`, `Popover`                                                                                                               |
+| Compact app chrome  | `sc-*`  | 13px root, 28px control | `Button`, `IconButton`, `Checkbox`, `ScInput`, `Panel`, `Badge`, `Kbd`, `ScField`, `Spinner`, `Modal`/`Dialog`, `Popover`                                                                                                    |
 | Studio page scale   | `ax-*`  | larger overlay scale    | `Field`/`Input`/`Select`/`Textarea`/`Toggle`/`Hint`/`ColorInput`/`Range`, `Card`/`Section`/`Panel`/`Stat`/`Code`/`List`/`Row`, `Chip`/`Status`/`EmptyState`, `Tabs`, `AppPage`, `StudioButton`, `StudioFooter`, `StudioJson` |
 | Design explorations | `axd-*` | soft / signal / term    | `AppButton`, `useMicrofeedback`                                                                                                                                                                                              |
 
@@ -75,8 +75,9 @@ Prefer `Button`/`IconButton` over raw `class="sc-btn …"` markup, `Checkbox`
 over raw `<input type="checkbox">` rows, `Panel` over one-off bordered form
 blocks, and `Badge` over read-only `ax-chip--tag` spans. `Field`/`Input`/
 `Select`/`Textarea`/`Toggle` are the studio-scale form primitives; compact
-`.sc-input` forms can migrate to `<Input compact />` when their layout is
-checked.
+`.sc-input` forms can migrate to `<ScInput />` (or `<ScInput size="sm" />` for
+dense rows) when their layout is checked. `<Input compact />` is the studio
+shell (`ax-*`), not the compact `sc-*` input.
 
 Remaining raw consumers are listed in `.oo/proofs/ui-component-library.md`
 (mostly Topbar, DatasetsBrowser, OnChainPanel, ScriptSettingsModal, and

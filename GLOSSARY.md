@@ -21,6 +21,7 @@ Format: **Term** — one line. _Avoid:_ the near-synonym that causes drift.
 - **style layer** — the three deliberate CSS scopes in AXIS: compact `sc-*` (13px chrome, 28px controls), studio `ax-*` (overlay page scale), and design explorations `axd-*` (`AppButton`). Pick the layer the surface belongs to instead of mixing classes. _Avoid:_ theme layer, skin.
 - **shadcn alias layer** — the `:root`-scoped CSS block (`src/ui/kit/solid-alias.css`) mapping solid-ui/shadcn slot names (`--background`, `--primary`, …) onto VOID `--color-*` tokens; alias-only (`var()` references), never values, never in `@theme`. _Avoid:_ token bridge, theme adapter, design-token shim.
 - **slot** — a named semantic input a UI primitive expects to be styled from (`--popover`, `--ring`), as distinct from an AXIS token, which carries a value. _Avoid:_ token (when meaning the foreign name), variable.
+- **ScInput** — the compact `sc-*` text control in the UI kit: a native `<input>` on `.sc-input`, sizes md (28px `--ui-control-h`) and sm (22px, `.sc-input-sm`); labels live in `ScField` (stacked) or `TopbarField` (floating). _Avoid:_ compact Input, small input, kit text field.
 - **Docs** — TODO: what the docs slice owns, and what it never does.
 - **Engineering** — TODO: what the engineering slice owns, and what it never does.
 - **Identity** — TODO: what the identity slice owns, and what it never does.

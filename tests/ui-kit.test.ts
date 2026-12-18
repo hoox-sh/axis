@@ -171,6 +171,34 @@ describe('compact kit primitives', () => {
     expect(src).toContain('onChange={(e) => props.onChange(e.currentTarget.checked)}');
   });
 
+  it('ScInput is a native input with size, state, and mono classes', () => {
+    const src = read('src/ui/kit/Input.tsx');
+    expect(src).toContain("export type ScInputSize = 'md' | 'sm'");
+    expect(src).toContain("'sc-input'");
+    expect(src).toContain("'sc-input-sm'");
+    expect(src).toContain("'sc-input--mono'");
+    expect(src).toContain('aria-invalid={props.invalid ?');
+    expect(src).toContain('aria-busy={props.busy ?');
+    expect(src).toContain('data-testid={props.testId}');
+    expect(src).toContain('<input');
+    expect(src).not.toContain('aria-checked');
+    expect(read('src/ui/kit/index.ts')).toContain("export { ScInput } from './Input'");
+
+    const css = read('src/index.css');
+    const base = ruleBody(css, '.sc-input');
+    expect(base).toContain('font-size: max(10px, calc(12.5px * var(--ui-scale)))');
+    const sm = ruleBody(css, '.sc-input-sm');
+    expect(sm).toContain('min-height: calc(22px * var(--ui-scale))');
+    expect(sm).toContain('padding: 0 var(--ui-space-8)');
+    expect(sm).toContain('font-size: var(--ui-label)');
+    const invalid = ruleBody(css, ".sc-input[aria-invalid='true']");
+    expect(invalid).toContain('border-color: var(--color-red)');
+    expect(invalid).not.toContain('background');
+    const mono = ruleBody(css, '.sc-input--mono');
+    expect(mono).toContain('font-family: var(--font-mono)');
+    expect(mono).toContain('font-variant-numeric: tabular-nums');
+  });
+
   it('Panel and Badge render semantic shells on shared classes', () => {
     const panel = read('src/ui/kit/Panel.tsx');
     expect(panel).toContain('class={`sc-panel');
