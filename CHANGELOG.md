@@ -34,6 +34,7 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 - **UI kit Phase 4 — Alerts composer actions on `Button`.** Create/Save (`type="submit"`, primary, `flex-1`) and Cancel now use the kit `Button` with preserved test ids. The dense `.ax-alerts-check` checkbox rows (with trailing meta) and native `.sc-input` selects stay on their existing markup.
 - **UI kit Phase 4 — ChartLayoutMenu save/delete on `Button`.** Save and per-layout delete now use the kit `Button` (primary/ghost, `iconOnly={false}` on the delete glyph) with preserved test id and aria label. The popover trigger (button ref + `aria-haspopup`) and `role="menuitem"` rows stay hand-rolled; the name input stays `.sc-input`.
 - **UI kit Phase 4 — Bar replay controls on `Button`.** Step back/forward, Play/Pause, and Exit now use the kit `Button` with preserved test ids, aria labels, disabled states, and the playing warning tint. The native speed select and scrub range stay unchanged.
+- **UI kit Phase 4 — ChartSettingsPanel controls on `Button`.** The close glyph and chart-type buttons now use the kit `Button` with preserved test ids, titles, aria label, and selected tint. The dense checkbox rows and interval select stay unchanged.
 
 ## [2.33.0] — 2026-12-16
 

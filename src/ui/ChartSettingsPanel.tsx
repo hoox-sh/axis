@@ -33,8 +33,17 @@
  * @module ui/ChartSettingsPanel
  */
 
-import { type Component, For, Show, createSignal, createUniqueId, createTrackedEffect, onSettled } from 'solid-js';
+import {
+  type Component,
+  For,
+  Show,
+  createSignal,
+  createUniqueId,
+  createTrackedEffect,
+  onSettled,
+} from 'solid-js';
 import { Icons } from './icons';
+import { Button } from './kit';
 import { store, setStore, setChartType, persist } from '../store';
 import { CHART_TYPES } from '../chart/chart-type';
 import { loadSymbolData } from '../data/load-symbol';
@@ -304,15 +313,15 @@ export const ChartSettingsPanel: Component<ChartSettingsPanelProps> = (props): J
               <Icons.settings class="h-3.5 w-3.5 text-accent" />
               Chart settings
             </div>
-            <button
-              type="button"
-              class="sc-btn sc-btn-ghost px-1.5 py-1"
+            <Button
+              variant="ghost"
+              class="px-1.5 py-1"
+              icon={<Icons.x />}
+              iconOnly={false}
               title="Close"
-              aria-label="Close chart settings"
+              ariaLabel="Close chart settings"
               onClick={() => props.onClose?.()}
-            >
-              <Icons.x />
-            </button>
+            />
           </div>
 
           <div class="flex flex-col gap-1">
@@ -320,17 +329,16 @@ export const ChartSettingsPanel: Component<ChartSettingsPanelProps> = (props): J
             <div class="flex flex-wrap gap-1">
               <For each={CHART_TYPES}>
                 {(t) => (
-                  <button
-                    type="button"
-                    class={`sc-btn px-2 py-1.5 text-[11px] ${
+                  <Button
+                    class={`px-2 py-1.5 text-[11px] ${
                       store.chartType === t.id ? 'border-accent text-accent bg-accent/10' : ''
                     }`}
                     title={t.description}
-                    data-testid={`axis-chart-settings-type-${t.id}`}
+                    testId={`axis-chart-settings-type-${t.id}`}
                     onClick={() => setChartType(t.id)}
                   >
                     {t.short}
-                  </button>
+                  </Button>
                 )}
               </For>
             </div>

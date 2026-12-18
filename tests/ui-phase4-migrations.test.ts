@@ -184,3 +184,20 @@ describe('Phase 4 — BarReplayControls actions', () => {
     expect(src).toContain('data-testid="axis-bar-replay-scrub"');
   });
 });
+
+describe('Phase 4 — ChartSettingsPanel controls', () => {
+  const src = read('src/ui/ChartSettingsPanel.tsx');
+
+  it('uses kit Button for close and chart-type buttons', () => {
+    expect(src).toContain("from './kit'");
+    expect(src).toContain('<Button');
+    expect(src).toContain('ariaLabel="Close chart settings"');
+    expect(src).toContain('testId={`axis-chart-settings-type-');
+    expect(src).not.toContain('class="sc-btn sc-btn-ghost px-1.5 py-1"');
+  });
+
+  it('keeps the dense checkbox rows and interval select untouched', () => {
+    expect(src).toContain('type="checkbox"');
+    expect(src).toContain('class="sc-input w-full text-[11px]"');
+  });
+});
