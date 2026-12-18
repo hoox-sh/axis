@@ -38,6 +38,7 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 - **UI kit Phase 4 — FloatableShell close on `Button`.** The docked/floating panel close action now uses the kit `Button` (`iconOnly={false}` to keep the compact `px-1` footprint) with preserved title and aria label. The panel-menu trigger (pointer-hold drag + `aria-haspopup`) and `.sc-float-panel` header stay on their existing chrome.
 - **UI kit Phase 4 — CompareSymbolControl toggles on `Button`.** Compare and Dual % now use the kit `Button` with `active`/`aria-pressed` wiring, preserving test ids, titles, and the responsive hidden/inline-flex classes.
 - **UI kit Phase 4 — ScreenshotMenu controls on `Button`.** Scope, scale, Copy, and Download actions now use the kit `Button` with preserved test ids, selected tint classes, titles, and disabled states. The popover trigger (button ref + `aria-haspopup`) and dense checkbox rows stay hand-rolled.
+- **UI kit Phase 5 — overlay cleanup audit.** Re-evaluated `@ui-sdk/solid` / `@ui-sdk/core`: pinned `0.1.0-beta.25` is still the npm `latest` (a newer `0.1.0-beta.26` sits on the `beta` tag; both remain pre-release, no upgrade taken). Removed the now-unused `escape: false` branch from `src/ui/dismiss-on-outside.ts` (only the migrated ContextMenu passed it). The remaining hand-rolled overlay helpers (`focus-trap`, `ResizeHandle`, `use-event-listener`, `context-menu` clamping, and the Popover/ContextMenu/Modal shells) stay because they still have live consumers and/or contract tests.
 
 ## [2.33.0] — 2026-12-16
 

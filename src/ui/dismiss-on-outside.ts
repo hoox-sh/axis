@@ -10,23 +10,20 @@
  *   click that lands on another control still closes the popover first.
  * - A pointer inside any element returned by `inside()` is ignored (typically
  *   the trigger button plus the popover panel).
- * - Escape closes by default; pass `escape: false` when the owner already
- *   handles keys (ContextMenu does its own arrow-key handling).
+ * - Escape closes.
  *
  * @module ui/dismiss-on-outside
  */
 
 /**
- * Configuration for {@link dismissOnOutside}: the inside test, the dismiss
- * callback, and whether Escape also closes.
+ * Configuration for {@link dismissOnOutside}: the inside test and the dismiss
+ * callback.
  */
 export interface DismissOnOutsideOptions {
   /** Elements that count as "inside" (trigger + panel). Evaluated per event. */
   inside: () => ReadonlyArray<Element | null | undefined>;
   /** Called on outside pointerdown or Escape. Must be idempotent. */
   onDismiss: () => void;
-  /** Close on Escape (default true). */
-  escape?: boolean;
 }
 
 /**
@@ -35,7 +32,6 @@ export interface DismissOnOutsideOptions {
  */
 export function dismissOnOutside(opts: DismissOnOutsideOptions): () => void {
   if (typeof document === 'undefined') return () => {};
-  const closeOnEscape = opts.escape !== false;
 
   const onPointer = (e: PointerEvent) => {
     const t = e.target as Node | null;
@@ -47,10 +43,10 @@ export function dismissOnOutside(opts: DismissOnOutsideOptions): () => void {
   };
 
   document.addEventListener('pointerdown', onPointer, true);
-  if (closeOnEscape) document.addEventListener('keydown', onKey);
+  document.addEventListener('keydown', onKey);
 
   return () => {
     document.removeEventListener('pointerdown', onPointer, true);
-    if (closeOnEscape) document.removeEventListener('keydown', onKey);
+    document.removeEventListener('keydown', onKey);
   };
 }
