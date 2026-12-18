@@ -107,6 +107,33 @@ export {
   TabsTrigger,
 } from './solid/tabs';
 export type { TabsContentProps, TabsListProps, TabsProps, TabsTriggerProps } from './solid/tabs';
+export {
+  Select as SelectRoot,
+  SelectContent,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  selectContentClass,
+  selectItemClass,
+  selectTriggerClass,
+  SelectTrigger,
+  SelectValue,
+} from './solid/select';
+export type {
+  SelectContentProps,
+  SelectGroupLabelProps,
+  SelectGroupProps,
+  SelectItemProps,
+  SelectLabelProps,
+  SelectProps as SolidSelectProps,
+  SelectSeparatorProps,
+  SelectTriggerProps,
+  SelectValueProps,
+} from './solid/select';
+export { Select } from './Select';
+export type { SelectOption, SelectProps } from './Select';
 
 // ── Compact kit primitives (new canonical names) ───────────────────────────
 export { Button, IconButton } from './Button';
@@ -186,7 +213,6 @@ export { StudioJson } from '../studio';
 export {
   StudioField as Field,
   StudioInput as Input,
-  StudioSelect as Select,
   StudioTextarea as Textarea,
   StudioToggle as Toggle,
   StudioHint as Hint,

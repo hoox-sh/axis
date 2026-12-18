@@ -60,13 +60,15 @@ export const GitSettingsForm: Component<{
       <Field label="Provider">
         <Select
           compact
+          label="Provider"
+          items={[
+            { value: 'github', label: 'GitHub' },
+            { value: 'gitlab', label: 'GitLab' },
+          ]}
           value={props.provider}
           onChange={(value) => props.onProvider(value as 'github' | 'gitlab')}
           testId="axis-git-provider"
-        >
-          <option value="github">GitHub</option>
-          <option value="gitlab">GitLab</option>
-        </Select>
+        />
       </Field>
 
       <div class="flex flex-col gap-1.5">

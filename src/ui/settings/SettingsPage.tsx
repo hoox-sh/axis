@@ -80,6 +80,7 @@ import type { SettingsTabId } from '../studio/types';
 import { isSettingsTabId } from '../studio/types';
 import { openStudioPage } from '../studio/open-studio';
 import { openVenueManager } from '../venue-manager-signals';
+import { Select } from '../kit';
 import {
   AppButton,
   StudioChip,
@@ -89,7 +90,6 @@ import {
   StudioInput,
   StudioRange,
   StudioSection,
-  StudioSelect,
   StudioStatus,
   StudioTabs,
   StudioToggle,
@@ -673,16 +673,14 @@ export function SettingsPage(props: {
                   for="axis-chart-interval"
                   hint="The interval the chart opens with. Changing it saves the workspace value and reloads the active symbol."
                 >
-                  <StudioSelect
+                  <Select
                     id="axis-chart-interval"
+                    label="Chart interval"
+                    items={WATCHLIST_INTERVALS.map((i) => ({ value: i, label: i }))}
                     value={chartInterval()}
                     icon={<Icons.clock />}
                     onChange={setChartInterval}
-                  >
-                    <For each={[...WATCHLIST_INTERVALS]}>
-                      {(i) => <option value={i}>{i}</option>}
-                    </For>
-                  </StudioSelect>
+                  />
                 </StudioField>
                 <StudioField
                   label="Historical bars"
@@ -729,15 +727,16 @@ export function SettingsPage(props: {
                   for="axis-watchlist-refresh"
                   hint="Poll interval when WebSocket quotes fail."
                 >
-                  <StudioSelect
+                  <Select
                     id="axis-watchlist-refresh"
+                    label="Watchlist REST fallback"
+                    items={WATCHLIST_REFRESH_OPTIONS.map((o) => ({
+                      value: String(o.value),
+                      label: o.label,
+                    }))}
                     value={String(refreshSec())}
                     onChange={(v) => setRefreshSec(Number(v))}
-                  >
-                    <For each={[...WATCHLIST_REFRESH_OPTIONS]}>
-                      {(o) => <option value={o.value}>{o.label}</option>}
-                    </For>
-                  </StudioSelect>
+                  />
                 </StudioField>
                 <StudioToggle
                   id="axis-autoload"
@@ -841,20 +840,24 @@ export function SettingsPage(props: {
                   for="axis-rerun-on"
                   hint={rerunPresentation().hint}
                 >
-                  <StudioSelect
+                  <Select
                     id="axis-rerun-on"
+                    label="Indicator re-run"
+                    items={[
+                      {
+                        value: 'every-tick',
+                        label: 'Each price update',
+                        disabled: !rerunPresentation().everyTickEnabled,
+                      },
+                      { value: 'bar-close', label: 'Bar close only' },
+                    ]}
                     value={rerunPresentation().shown}
                     icon={<Icons.zap />}
                     onChange={(v) => {
                       if (v === 'every-tick' && !rerunPresentation().everyTickEnabled) return;
                       setRerunOn(v === 'bar-close' ? 'bar-close' : 'every-tick');
                     }}
-                  >
-                    <option value="every-tick" disabled={!rerunPresentation().everyTickEnabled}>
-                      Each price update
-                    </option>
-                    <option value="bar-close">Bar close only</option>
-                  </StudioSelect>
+                  />
                 </StudioField>
               </StudioSection>
 
@@ -1033,8 +1036,13 @@ export function SettingsPage(props: {
                   for="axis-studio-storage"
                   hint="Cloud uses the Worker URL and key below (shared with MCP). Git credentials stay in Script Library."
                 >
-                  <StudioSelect
+                  <Select
                     id="axis-studio-storage"
+                    label="Storage"
+                    items={storages().map((s) => ({
+                      value: s.id,
+                      label: `${s.name}${s.builtIn ? '' : ' (plugin)'}`,
+                    }))}
                     value={storage()}
                     icon={<Icons.database />}
                     // Switching storage copies the library now; it is an action,
@@ -1044,16 +1052,7 @@ export function SettingsPage(props: {
                       promptStorageChange(getActiveStorageId(), id);
                     }}
                     testId="axis-studio-storage"
-                  >
-                    <For each={storages()}>
-                      {(s) => (
-                        <option value={s.id}>
-                          {s.name}
-                          {s.builtIn ? '' : ' (plugin)'}
-                        </option>
-                      )}
-                    </For>
-                  </StudioSelect>
+                  />
                 </StudioField>
               </StudioSection>
             </div>

@@ -164,6 +164,10 @@ export function installUiSdkDom() {
   if (!globals.PointerEvent) globals.PointerEvent = class PointerEvent {};
   if (!globals.KeyboardEvent) globals.KeyboardEvent = class KeyboardEvent {};
   if (!globals.Event) globals.Event = class Event {};
+  if (!globals.HTMLFieldSetElement) globals.HTMLFieldSetElement = class HTMLFieldSetElement {};
+  if (!globals.HTMLFormElement) globals.HTMLFormElement = class HTMLFormElement {};
+  if (!globals.HTMLSelectElement) globals.HTMLSelectElement = class HTMLSelectElement {};
+  if (!globals.HTMLTextAreaElement) globals.HTMLTextAreaElement = class HTMLTextAreaElement {};
 
   // The popup layer listens on the document for outside presses/Escape.
   const docListeners = listenerMap();
@@ -176,7 +180,28 @@ export function installUiSdkDom() {
   const baseDispatch = proto.dispatchEvent as (this: MiniElement, ev: Event) => boolean;
   proto.dispatchEvent = function (this: MiniElement, ev: Event) {
     const event = ev as unknown as Record<string, unknown>;
-    if (event.target == null) event.target = this;
+    if (event.target == null) {
+      try {
+        event.target = this;
+      } catch {
+        try {
+          Object.defineProperty(event, 'target', { value: this, configurable: true });
+        } catch {
+          /* native Event target is not writable */
+        }
+      }
+    }
+    const path = eventPath(this);
+    try {
+      if (!event.composedPath || (ev.composedPath?.()?.length ?? 0) === 0) {
+        Object.defineProperty(event, 'composedPath', {
+          value: () => path,
+          configurable: true,
+        });
+      }
+    } catch {
+      /* ignore */
+    }
     baseDispatch.call(this, ev);
     let node = this.parentElement;
     while (node && !event.__stopped) {
@@ -186,6 +211,14 @@ export function installUiSdkDom() {
     if (!event.__stopped) docListeners.dispatch(ev.type, ev);
     return true;
   };
+
+  if (typeof (doc as unknown as Record<string, unknown>).getSelection !== 'function') {
+    (doc as unknown as Record<string, unknown>).getSelection = () => ({
+      rangeCount: 0,
+      anchorNode: null,
+      setBaseAndExtent() {},
+    });
+  }
 
   const windowListeners = listenerMap();
   const windowRecord = window as unknown as Record<string, unknown>;
