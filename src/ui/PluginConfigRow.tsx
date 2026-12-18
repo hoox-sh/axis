@@ -54,6 +54,7 @@ import {
   type GatewayMode,
 } from './plugin-config';
 import { TopbarField } from './TopbarField';
+import { Checkbox } from './kit';
 import { StudioEmpty, StudioInput, StudioSelect, StudioToggle } from './studio';
 
 const EXCHANGE_FIELD = 'exchange';
@@ -230,16 +231,15 @@ export function PluginConfigRow(props: PluginConfigRowProps): JSX.Element {
     <Show
       when={f.type !== 'boolean'}
       fallback={
-        <label class="flex items-center gap-1" for={fieldId(key)} title={fieldTitle(key, f)}>
-          <span class="whitespace-nowrap text-[11px] tracking-wide">{f.label || key}</span>
-          <input
-            id={fieldId(key)}
-            type="checkbox"
-            checked={Boolean(readFieldValue(key))}
-            disabled={f.disabled}
-            onChange={(e) => applyField(key, e.currentTarget.checked)}
-          />
-        </label>
+        <Checkbox
+          id={fieldId(key)}
+          layout="inline"
+          checked={Boolean(readFieldValue(key))}
+          label={f.label || key}
+          title={fieldTitle(key, f)}
+          disabled={f.disabled}
+          onChange={(checked) => applyField(key, checked)}
+        />
       }
     >
       <Show

@@ -15,6 +15,22 @@ import { join } from 'node:path';
 const ROOT = join(import.meta.dir, '..');
 const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf-8');
 
+describe('Phase 5 — PluginConfigRow', () => {
+  const src = read('src/ui/PluginConfigRow.tsx');
+
+  it('uses inline kit Checkbox for the inline boolean row and keeps TopbarField rows', () => {
+    expect(src).toContain("from './kit'");
+    expect(src).toContain('<Checkbox');
+    expect(src).toContain('layout="inline"');
+    expect(src).toContain('checked={Boolean(readFieldValue(key))}');
+    expect(src).toContain('disabled={f.disabled}');
+    expect(src).toContain('onChange={(checked) => applyField(key, checked)}');
+    expect(src).not.toContain('type="checkbox"');
+    expect(src).toContain('<TopbarField');
+    expect(src).toContain('<StudioToggle');
+  });
+});
+
 describe('Phase 5 — SavedTab', () => {
   const src = read('src/ui/results/SavedTab.tsx');
 
