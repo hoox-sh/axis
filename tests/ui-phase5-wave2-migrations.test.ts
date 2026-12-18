@@ -116,6 +116,31 @@ describe('Phase 5 wave 2 — SymbolModal search input', () => {
   });
 });
 
+describe('Phase 5 wave 2 — skipped surfaces stay on their layers', () => {
+  it('Topbar keeps TopbarField (no raw sc-input text controls remain)', () => {
+    const topbar = read('src/ui/Topbar.tsx');
+    expect(topbar).toContain('<TopbarField');
+    expect(topbar).not.toContain('class="sc-input');
+    expect(topbar).toContain('type="file"');
+  });
+
+  it('SystemLogs keeps its native filter selects', () => {
+    const logs = read('src/ui/SystemLogs.tsx');
+    expect(logs.match(/<select/g)?.length).toBe(2);
+    expect(logs).toContain('data-testid="axis-logs-filter-source"');
+    expect(logs).toContain('data-testid="axis-logs-filter-level"');
+    expect(logs).not.toContain('<ScInput');
+  });
+
+  it('BarReplayControls keeps its native speed select and range scrubber', () => {
+    const replay = read('src/ui/BarReplayControls.tsx');
+    expect(replay).toContain('class="sc-input min-w-[5.5em] text-[11px]"');
+    expect(replay).toContain('data-testid="axis-bar-replay-speed"');
+    expect(replay).toContain('data-testid="axis-bar-replay-scrub"');
+    expect(replay).not.toContain('<ScInput');
+  });
+});
+
 describe('Phase 5 wave 2 — StatusBar bars input', () => {
   const src = read('src/ui/StatusBar.tsx');
 
