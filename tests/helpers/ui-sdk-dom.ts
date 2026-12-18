@@ -102,6 +102,23 @@ export function installUiSdkDom() {
       return node.localName === 'html' ? this.ownerDocument : node;
     };
   }
+  if (!proto.compareDocumentPosition) {
+    proto.compareDocumentPosition = function (this: MiniElement, other: unknown) {
+      const root = this.ownerDocument.documentElement;
+      const order: unknown[] = [];
+      const walk = (node: unknown) => {
+        order.push(node);
+        const children = (node as { childNodes?: unknown[] }).childNodes ?? [];
+        for (const child of children) walk(child);
+      };
+      walk(root);
+      const a = order.indexOf(this);
+      const b = order.indexOf(other);
+      if (a < 0 || b < 0) return 1;
+      if (a === b) return 0;
+      return b > a ? 4 : 2;
+    };
+  }
 
   let activeElement: MiniElement | null = null;
   Object.defineProperty(doc, 'activeElement', {
@@ -143,6 +160,10 @@ export function installUiSdkDom() {
   if (!globals.CSS) {
     globals.CSS = { escape: (value: string) => String(value) };
   }
+  if (!globals.MouseEvent) globals.MouseEvent = class MouseEvent {};
+  if (!globals.PointerEvent) globals.PointerEvent = class PointerEvent {};
+  if (!globals.KeyboardEvent) globals.KeyboardEvent = class KeyboardEvent {};
+  if (!globals.Event) globals.Event = class Event {};
 
   // The popup layer listens on the document for outside presses/Escape.
   const docListeners = listenerMap();
@@ -171,6 +192,16 @@ export function installUiSdkDom() {
   windowRecord.addEventListener = windowListeners.add;
   windowRecord.removeEventListener = windowListeners.remove;
 
+  const eventPath = (target?: MiniElement) => {
+    const path: unknown[] = [];
+    let node = target as unknown as { parentNode?: unknown } | undefined;
+    while (node) {
+      path.push(node);
+      node = node.parentNode as { parentNode?: unknown } | undefined;
+    }
+    return path;
+  };
+
   const makeKeyEvent = (
     key: string,
     opts: { shiftKey?: boolean; target?: MiniElement; ctrlKey?: boolean; metaKey?: boolean } = {},
@@ -185,7 +216,7 @@ export function installUiSdkDom() {
       metaKey: opts.metaKey ?? false,
       target: opts.target,
       defaultPrevented: false,
-      composedPath: () => (opts.target ? [opts.target] : []),
+      composedPath: () => eventPath(opts.target),
       stopPropagation() {
         stopped = true;
         (ev as Record<string, unknown>).__stopped = true;
@@ -217,7 +248,7 @@ export function installUiSdkDom() {
       pointerType: 'mouse',
       detail: 1,
       defaultPrevented: false,
-      composedPath: () => (opts.target ? [opts.target] : []),
+      composedPath: () => eventPath(opts.target),
       stopPropagation() {
         stopped = true;
         (ev as Record<string, unknown>).__stopped = true;

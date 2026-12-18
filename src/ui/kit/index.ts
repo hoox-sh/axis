@@ -98,6 +98,15 @@ export type {
   ContextMenuSubTriggerProps,
   ContextMenuTriggerProps,
 } from './solid/context-menu';
+export {
+  Tabs as TabsRoot,
+  TabsContent,
+  TabsList,
+  tabsListClass,
+  tabsTriggerClass,
+  TabsTrigger,
+} from './solid/tabs';
+export type { TabsContentProps, TabsListProps, TabsProps, TabsTriggerProps } from './solid/tabs';
 
 // ── Compact kit primitives (new canonical names) ───────────────────────────
 export { Button, IconButton } from './Button';
