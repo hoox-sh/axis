@@ -49,7 +49,7 @@ import { Icons } from '../icons';
 import { announce } from '../sr-announce';
 import { CompleteMap } from './CompleteMap';
 import { ScField } from '../Field';
-import { Button } from '../kit';
+import { Button, ScInput } from '../kit';
 import { fmtBytes, fmtDuration, fmtMillis, fmtTime, loadWindowSpanLabel } from './format';
 import { listAllDatasetMetas, totalBarsCached } from './datasets-list';
 import { exportBarsCsv } from './export-csv';
@@ -563,16 +563,15 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
 
       <div class="flex flex-wrap items-end gap-2" data-testid={tid('filters')}>
         <ScField label="Filter" class="min-w-[10rem] flex-1">
-          <input
+          <ScInput
             ref={(el) => {
               searchEl = el;
             }}
             type="search"
-            class="sc-input"
             placeholder="Symbol, source, interval…"
             value={query()}
             onInput={(e) => setQuery(e.currentTarget.value)}
-            data-testid={tid('filter-query')}
+            testId={tid('filter-query')}
             autocomplete="off"
             spellcheck={false}
           />
@@ -825,39 +824,36 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
 
                     <div class="grid grid-cols-2 gap-2">
                       <ScField label="From (UTC)">
-                        <input
+                        <ScInput
                           type="date"
-                          class="sc-input"
                           value={fromDate()}
                           min={dateBounds().min || undefined}
                           max={dateBounds().max || undefined}
                           onInput={(e) => setFromDate(e.currentTarget.value)}
-                          data-testid={tid('from')}
+                          testId={tid('from')}
                         />
                       </ScField>
                       <ScField label="To (UTC)">
-                        <input
+                        <ScInput
                           type="date"
-                          class="sc-input"
                           value={toDate()}
                           min={dateBounds().min || undefined}
                           max={dateBounds().max || undefined}
                           onInput={(e) => setToDate(e.currentTarget.value)}
-                          data-testid={tid('to')}
+                          testId={tid('to')}
                         />
                       </ScField>
                     </div>
 
                     <ScField label="Max bars (optional)">
-                      <input
+                      <ScInput
                         type="number"
-                        class="sc-input"
                         min={1}
                         step={1}
                         placeholder="All bars in range"
                         value={maxBars()}
                         onInput={(e) => setMaxBars(e.currentTarget.value)}
-                        data-testid={tid('max-bars')}
+                        testId={tid('max-bars')}
                       />
                     </ScField>
 

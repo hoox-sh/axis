@@ -60,7 +60,13 @@ describe('Phase 4 — DatasetsBrowser actions', () => {
     expect(src).not.toContain('class="sc-btn sc-btn-ghost sc-btn-sm text-red"');
   });
 
-  it('keeps the dense sc-input fields and loading Load button untouched', () => {
+  it('uses kit ScInput for the dense fields and keeps native selects + loading Load button', () => {
+    expect(src.match(/<ScInput/g)?.length).toBe(4);
+    expect(src).toContain("testId={tid('filter-query')}");
+    expect(src).toContain("testId={tid('from')}");
+    expect(src).toContain("testId={tid('to')}");
+    expect(src).toContain("testId={tid('max-bars')}");
+    expect(src).toContain('<select');
     expect(src).toContain('class="sc-input"');
     expect(src).toContain('class="sc-btn sc-btn-primary sc-btn-sm"');
   });
