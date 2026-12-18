@@ -36,7 +36,7 @@ import {
 import { activeCcxtExchange, activeCcxtGateway } from '../data/credentials';
 import { Modal } from './Modal';
 import { Icons } from './icons';
-import { IconButton } from './kit';
+import { IconButton, ScInput } from './kit';
 import { Spinner } from './Spinner';
 import {
   emptySymbolPicks,
@@ -295,13 +295,17 @@ export const SymbolModal: Component<SymbolModalProps> = (props): JSX.Element => 
         </div>
       </Show>
 
-      <label class="flex flex-col gap-0.5">
+      <label class="flex flex-col gap-0.5" for="axis-symbol-modal-search">
         <span class="sc-label">Search or type symbol</span>
-        <input
-          ref={searchRef}
+        <ScInput
+          id="axis-symbol-modal-search"
+          ref={(el) => {
+            searchRef = el;
+          }}
           type="text"
-          class="sc-input font-mono text-[0.95em]"
-          data-testid="axis-symbol-modal-search"
+          mono
+          class="text-[0.95em]"
+          testId="axis-symbol-modal-search"
           value={query()}
           spellcheck={false}
           autocomplete="off"

@@ -16,6 +16,30 @@ import { join } from 'node:path';
 const ROOT = join(import.meta.dir, '..');
 const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf-8');
 
+describe('Phase 5 wave 2 — SymbolModal search input', () => {
+  const src = read('src/ui/SymbolModal.tsx');
+
+  it('uses ScInput with preserved label, ref, placeholder, and handlers', () => {
+    expect(src).toContain("from './kit'");
+    expect(src).toContain('<ScInput');
+    expect(src).toContain('mono');
+    expect(src).toContain('class="text-[0.95em]"');
+    expect(src).not.toContain('class="sc-input font-mono text-[0.95em]"');
+    expect(src).toContain('id="axis-symbol-modal-search"');
+    expect(src).toContain('for="axis-symbol-modal-search"');
+    expect(src).toContain('testId="axis-symbol-modal-search"');
+    expect(src).toContain('value={query()}');
+    expect(src).toContain('spellcheck={false}');
+    expect(src).toContain('autocomplete="off"');
+    expect(src).toContain('onKeyDown={onSearchKey}');
+    expect(src).toContain('searchRef = el');
+    expect(src).toContain('Search or type symbol');
+    expect(src).toContain(
+      "venue() === 'gecko' ? 'eth:0x… or search later in On-Chain' : 'BTC, ETHUSDT, SOL…'",
+    );
+  });
+});
+
 describe('Phase 5 wave 2 — StatusBar bars input', () => {
   const src = read('src/ui/StatusBar.tsx');
 
