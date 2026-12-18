@@ -232,3 +232,24 @@ describe('Phase 4 — CompareSymbolControl actions', () => {
     expect(src).not.toContain('class={`sc-btn sc-btn-ghost ${store.compare.enabled');
   });
 });
+
+describe('Phase 4 — ScreenshotMenu controls', () => {
+  const src = read('src/ui/ScreenshotMenu.tsx');
+
+  it('uses kit Button for scope, scale, copy, and download actions', () => {
+    expect(src).toContain("from './kit'");
+    expect(src).toContain('<Button');
+    expect(src).toContain('testId={`axis-screenshot-scope-');
+    expect(src).toContain('testId="axis-screenshot-scale-1"');
+    expect(src).toContain('testId="axis-screenshot-scale-2"');
+    expect(src).toContain('testId="axis-screenshot-copy"');
+    expect(src).toContain('testId="axis-screenshot-download"');
+    expect(src).not.toContain('class="sc-btn sc-btn-ghost flex-1 text-[11px]"');
+  });
+
+  it('keeps the anchor trigger (ref/aria-haspopup) and checkbox rows untouched', () => {
+    expect(src).toContain('ref={btnEl}');
+    expect(src).toContain('aria-haspopup="dialog"');
+    expect(src).toContain('type="checkbox"');
+  });
+});

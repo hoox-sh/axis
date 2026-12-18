@@ -28,6 +28,7 @@ import { type Component, For, createSignal } from 'solid-js';
 import { setStatus } from '../store';
 import { reportUiError } from './boot-errors';
 import { Icons } from './icons';
+import { Button } from './kit';
 import { Popover } from './Popover';
 import {
   copyScreenshot,
@@ -93,7 +94,7 @@ export const ScreenshotMenu: Component = (): JSX.Element => {
         title="Screenshot — capture chart panes"
         aria-label="Screenshot"
         aria-haspopup="dialog"
-        aria-expanded={(open()) ? 'true' : 'false'}
+        aria-expanded={open() ? 'true' : 'false'}
         data-testid="axis-btn-screenshot"
         disabled={busy()}
         onClick={() => {
@@ -123,17 +124,15 @@ export const ScreenshotMenu: Component = (): JSX.Element => {
         <div class="grid grid-cols-3 gap-1">
           <For each={SCOPES}>
             {(s) => (
-              <button
-                type="button"
-                class={`sc-btn py-1.5 text-[11px] ${
-                  opts().scope === s.id ? 'sc-btn-primary is-active' : 'sc-btn-ghost'
-                }`}
+              <Button
+                variant={opts().scope === s.id ? 'primary' : 'ghost'}
+                class={`py-1.5 text-[11px] ${opts().scope === s.id ? 'is-active' : ''}`}
                 title={s.hint}
-                data-testid={`axis-screenshot-scope-${s.id}`}
+                testId={`axis-screenshot-scope-${s.id}`}
                 onClick={() => patch({ scope: s.id })}
               >
                 {s.label}
-              </button>
+              </Button>
             )}
           </For>
         </div>
@@ -160,50 +159,46 @@ export const ScreenshotMenu: Component = (): JSX.Element => {
         <div class="flex items-center justify-between gap-2 px-0.5">
           <span class="text-[11px] text-text-dim">Scale</span>
           <div class="inline-flex gap-1">
-            <button
-              type="button"
-              class={`sc-btn py-1 px-2 text-[11px] font-mono ${
-                opts().scale === 1 ? 'sc-btn-primary is-active' : 'sc-btn-ghost'
-              }`}
-              data-testid="axis-screenshot-scale-1"
+            <Button
+              variant={opts().scale === 1 ? 'primary' : 'ghost'}
+              class={`py-1 px-2 text-[11px] font-mono ${opts().scale === 1 ? 'is-active' : ''}`}
+              testId="axis-screenshot-scale-1"
               onClick={() => patch({ scale: 1 })}
             >
               1×
-            </button>
-            <button
-              type="button"
-              class={`sc-btn py-1 px-2 text-[11px] font-mono ${
-                opts().scale === 2 ? 'sc-btn-primary is-active' : 'sc-btn-ghost'
-              }`}
-              data-testid="axis-screenshot-scale-2"
+            </Button>
+            <Button
+              variant={opts().scale === 2 ? 'primary' : 'ghost'}
+              class={`py-1 px-2 text-[11px] font-mono ${opts().scale === 2 ? 'is-active' : ''}`}
+              testId="axis-screenshot-scale-2"
               onClick={() => patch({ scale: 2 })}
             >
               2×
-            </button>
+            </Button>
           </div>
         </div>
 
         <div class="flex gap-1 pt-0.5">
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost flex-1 text-[11px]"
-            data-testid="axis-screenshot-copy"
+          <Button
+            variant="ghost"
+            class="flex-1 text-[11px]"
+            icon={<Icons.copy size={12} />}
+            testId="axis-screenshot-copy"
             disabled={busy()}
             onClick={() => void run('copy')}
           >
-            <Icons.copy size={12} />
             Copy
-          </button>
-          <button
-            type="button"
-            class="sc-btn sc-btn-primary flex-1 text-[11px]"
-            data-testid="axis-screenshot-download"
+          </Button>
+          <Button
+            variant="primary"
+            class="flex-1 text-[11px]"
+            icon={<Icons.download size={12} />}
+            testId="axis-screenshot-download"
             disabled={busy()}
             onClick={() => void run('download')}
           >
-            <Icons.download size={12} />
             {busy() ? 'Saving…' : 'Download'}
-          </button>
+          </Button>
         </div>
       </Popover>
     </div>

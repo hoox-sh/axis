@@ -37,6 +37,7 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 - **UI kit Phase 4 — ChartSettingsPanel controls on `Button`.** The close glyph and chart-type buttons now use the kit `Button` with preserved test ids, titles, aria label, and selected tint. The dense checkbox rows and interval select stay unchanged.
 - **UI kit Phase 4 — FloatableShell close on `Button`.** The docked/floating panel close action now uses the kit `Button` (`iconOnly={false}` to keep the compact `px-1` footprint) with preserved title and aria label. The panel-menu trigger (pointer-hold drag + `aria-haspopup`) and `.sc-float-panel` header stay on their existing chrome.
 - **UI kit Phase 4 — CompareSymbolControl toggles on `Button`.** Compare and Dual % now use the kit `Button` with `active`/`aria-pressed` wiring, preserving test ids, titles, and the responsive hidden/inline-flex classes.
+- **UI kit Phase 4 — ScreenshotMenu controls on `Button`.** Scope, scale, Copy, and Download actions now use the kit `Button` with preserved test ids, selected tint classes, titles, and disabled states. The popover trigger (button ref + `aria-haspopup`) and dense checkbox rows stay hand-rolled.
 
 ## [2.33.0] — 2026-12-16
 
