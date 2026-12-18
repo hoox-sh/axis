@@ -31,6 +31,7 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 - **UI kit Phase 4 — DsmComposer submit on `Button`.** The backfill submit action now uses the kit `Button` (`type="submit"`, primary, `ax-dsm-start`, play glyph, preserved test id). The dense `.ax-dsm-check` checkbox rows and `.sc-input` fields are unchanged.
 - **UI kit Phase 4 — OnChainPanel actions on `Button`.** Clear series, Export series/events CSV, job dismiss, and Clear events now use the kit `Button` (ghost/small; square job dismiss keeps `iconOnly={false}` for its compact footprint) with preserved test ids and titles. Loading `Spinner` actions, dense `.sc-input` fields, and the eye checkbox toggle remain on their existing markup.
 - **UI kit Phase 4 — ScriptSettingsModal actions on `Button`.** Reset, Cancel, Save, Apply & run (`loading={busy()}`), Copy all inputs (`iconOnly={false}`), and Clear filter now use the kit `Button` with preserved test id, aria label, disabled states, and `ss-copied` styling. Dense custom `.sc-field` rows, checkbox rows, and `.sc-input` fields stay on their existing markup.
+- **UI kit Phase 4 — Alerts composer actions on `Button`.** Create/Save (`type="submit"`, primary, `flex-1`) and Cancel now use the kit `Button` with preserved test ids. The dense `.ax-alerts-check` checkbox rows (with trailing meta) and native `.sc-input` selects stay on their existing markup.
 
 ## [2.33.0] — 2026-12-16
 

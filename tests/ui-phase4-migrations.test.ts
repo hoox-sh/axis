@@ -126,3 +126,22 @@ describe('Phase 4 — ScriptSettingsModal actions', () => {
     expect(src).toContain('class="sc-input w-full"');
   });
 });
+
+describe('Phase 4 — alerts Composer actions', () => {
+  const src = read('src/ui/alerts/Composer.tsx');
+
+  it('uses kit Button for create/save and cancel', () => {
+    expect(src).toContain("from '../kit'");
+    expect(src).toContain('<Button');
+    expect(src).toContain('type="submit"');
+    expect(src).toContain('testId="axis-alerts-create"');
+    expect(src).toContain('testId="axis-alerts-cancel"');
+    expect(src).not.toContain('class="sc-btn sc-btn-primary flex-1"');
+    expect(src).not.toContain('class="sc-btn sc-btn-ghost"');
+  });
+
+  it('keeps the dense ax-alerts-check rows and native selects untouched', () => {
+    expect(src).toContain('class="ax-alerts-check"');
+    expect(src).toContain('class="sc-input w-full"');
+  });
+});

@@ -64,6 +64,7 @@ import {
   type OnchainAlertDirection,
 } from '../../alerts';
 import { Icons } from '../icons';
+import { Button } from '../kit';
 import { StudioInput } from '../studio';
 
 /**
@@ -428,9 +429,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
       data-testid="axis-alerts-composer"
     >
       <div class="ax-alerts-composer-head">
-        <span class="ax-alerts-composer-title">
-          {editingId() ? 'Edit alert' : 'New alert'}
-        </span>
+        <span class="ax-alerts-composer-title">{editingId() ? 'Edit alert' : 'New alert'}</span>
         <Show when={editingAlert()}>
           {(a) => <span class="ax-alerts-composer-sub">{a().name}</span>}
         </Show>
@@ -466,8 +465,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
                 value={symbol()}
                 onInput={(v) => setSymbol(v.toUpperCase())}
                 onFocus={() => {
-                  if (!symbol().trim())
-                    setSymbol((store.symbol || 'BTCUSDT').toUpperCase());
+                  if (!symbol().trim()) setSymbol((store.symbol || 'BTCUSDT').toUpperCase());
                 }}
                 testId="axis-alerts-symbol"
               />
@@ -538,9 +536,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
               <select
                 class="sc-input w-full"
                 value={pctDirection()}
-                onChange={(e) =>
-                  setPctDirection(e.currentTarget.value as OnchainAlertDirection)
-                }
+                onChange={(e) => setPctDirection(e.currentTarget.value as OnchainAlertDirection)}
                 data-testid="axis-alerts-pct-dir"
               >
                 <option value="both">both</option>
@@ -556,8 +552,8 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
             when={chartDrawings().length > 0}
             fallback={
               <div class="ax-alerts-hint">
-                No priced drawings on {store.symbol || 'this symbol'}. Place a horizontal
-                line (or fib / trend) first, or enter a level below.
+                No priced drawings on {store.symbol || 'this symbol'}. Place a horizontal line (or
+                fib / trend) first, or enter a level below.
               </div>
             }
           >
@@ -606,8 +602,8 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
         <Show when={isPineAlertKind(kind())}>
           <div class="ax-alerts-hint">
             Fires on Pine <span class="font-mono">alert()</span> and{' '}
-            <span class="font-mono">alertcondition()</span> from a strategy or indicator run
-            (last bar only).
+            <span class="font-mono">alertcondition()</span> from a strategy or indicator run (last
+            bar only).
           </div>
           <Field label="Script">
             <select
@@ -617,9 +613,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
               data-testid="axis-alerts-pine-script"
             >
               <option value="">Any script</option>
-              <For each={scripts()}>
-                {(s) => <option value={s.id}>{s.name || s.id}</option>}
-              </For>
+              <For each={scripts()}>{(s) => <option value={s.id}>{s.name || s.id}</option>}</For>
             </select>
           </Field>
           <Field label="Source">
@@ -673,9 +667,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
                 data-testid="axis-alerts-indicator"
               >
                 <option value="">Select indicator…</option>
-                <For each={scripts()}>
-                  {(s) => <option value={s.id}>{s.name || s.id}</option>}
-                </For>
+                <For each={scripts()}>{(s) => <option value={s.id}>{s.name || s.id}</option>}</For>
               </select>
             </Field>
             <Field label="Plot">
@@ -687,9 +679,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
                 disabled={!indicatorId()}
               >
                 <option value="">Select plot…</option>
-                <For each={plotOptions()}>
-                  {(p) => <option value={p.key}>{p.title}</option>}
-                </For>
+                <For each={plotOptions()}>{(p) => <option value={p.key}>{p.title}</option>}</For>
               </select>
             </Field>
             <div class="ax-alerts-grid-2">
@@ -702,9 +692,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
                   }
                   data-testid="axis-alerts-op"
                 >
-                  <For each={[...PINE_COMPARE_OPS]}>
-                    {(o) => <option value={o}>{o}</option>}
-                  </For>
+                  <For each={[...PINE_COMPARE_OPS]}>{(o) => <option value={o}>{o}</option>}</For>
                 </select>
               </Field>
               <div class="ax-alerts-with-action">
@@ -763,9 +751,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
               <select
                 class="sc-input w-full"
                 value={direction()}
-                onChange={(e) =>
-                  setDirection(e.currentTarget.value as OnchainAlertDirection)
-                }
+                onChange={(e) => setDirection(e.currentTarget.value as OnchainAlertDirection)}
                 data-testid="axis-alerts-direction"
               >
                 <option value="both">both</option>
@@ -780,7 +766,7 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
         <button
           type="button"
           class="ax-alerts-disclosure"
-          aria-expanded={(deliveryOpen()) ? 'true' : 'false'}
+          aria-expanded={deliveryOpen() ? 'true' : 'false'}
           data-testid="axis-alerts-delivery-toggle"
           onClick={() => setDeliveryOpen((v) => !v)}
         >
@@ -886,21 +872,12 @@ export const AlertComposer: Component<ComposerProps> = (props): JSX.Element => {
         </Show>
 
         <div class="ax-alerts-composer-actions">
-          <button
-            type="submit"
-            class="sc-btn sc-btn-primary flex-1"
-            data-testid="axis-alerts-create"
-          >
+          <Button type="submit" variant="primary" class="flex-1" testId="axis-alerts-create">
             {editingId() ? 'Save alert' : 'Create alert'}
-          </button>
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost"
-            data-testid="axis-alerts-cancel"
-            onClick={props.onClose}
-          >
+          </Button>
+          <Button variant="ghost" testId="axis-alerts-cancel" onClick={props.onClose}>
             Cancel
-          </button>
+          </Button>
         </div>
       </form>
     </section>
