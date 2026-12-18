@@ -24,6 +24,10 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 - **UI kit Phase 3 — Select on `@ui-sdk/solid/select`.** Added `src/ui/kit/solid/select.tsx` (solid-ui Select composition adapted to AXIS alias slots: 28px `--ui-control-h` trigger on `bg-elev` + hairline + `--radius-input`, chevron dim→accent on focus, `.sc-popover` content shell, menu-item hover grammar; MIT/Lucide attribution + `UPSTREAM.md` row) and the kit `Select` wrapper (`src/ui/kit/Select.tsx`) with `items`/`value`/`onChange`, a floating-label `variant="field"` using the `.axis-tb-field--select` grammar, and StudioField context wiring. Replaced the four Settings studio native selects (chart interval, watchlist REST fallback, indicator re-run, storage) and the Git provider select with the kit wrapper while keeping ids/test ids and `onChange` values. Added `tests/ui-kit-select.render.tsx` (registered in `test` / `test:unit`) and `src/stories/Select.stories.tsx`.
 - **UI kit Phase 3 — Tooltip on `@ui-sdk/solid/tooltip`.** Added `src/ui/kit/solid/tooltip.tsx` (solid-ui Tooltip composition adapted to AXIS alias slots, smaller Popover shell with `--radius-input`, compact `--ui-space-8`/`--ui-space-4` padding, `--ui-label` above the 10px floor and `--ui-shadow-panel`; MIT attribution + `UPSTREAM.md` row) and the kit `Tooltip` wrapper (`src/ui/kit/Tooltip.tsx`) with `content`/`children`, side/align, shortcut hint, trigger/content test ids and `defaultOpen`. Added `tests/ui-kit-tooltip.render.tsx` (registered in `test` / `test:unit`) and `src/stories/Tooltip.stories.tsx`.
 
+### Changed
+
+- **UI kit Phase 4 — Topbar icon controls on `IconButton`.** The Topbar's icon-only chrome actions (Venue Manager, theme toggle, fullscreen, chart-only, Studio) now use the kit `IconButton` instead of raw `.sc-btn sc-btn-ghost sc-btn-icon` markup. Test ids, aria labels, titles, and `active`/`aria-pressed` wiring are unchanged; text/loading/truncating Topbar buttons stay hand-rolled where the kit wrapper or `HooxLoader`/`onContextMenu` would change the footprint.
+
 ## [2.33.0] — 2026-12-16
 
 Tag `v2.33.0` · 2026-12-16.

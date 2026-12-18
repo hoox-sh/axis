@@ -76,6 +76,7 @@ import { dataSourceManagerState } from '../data/data-source-manager';
 import { barPlane } from '../stores/bars';
 import { intervalToSec } from '../data/bars-gaps';
 import { Icons } from './icons';
+import { IconButton } from './kit';
 import {
   pwaInstallAvailable,
   promptPwaInstall,
@@ -411,16 +412,14 @@ export const Topbar: Component<{
                 </For>
               </optgroup>
             </TopbarField>
-            <button
-              type="button"
-              class="sc-btn sc-btn-ghost sc-btn-icon"
+            <IconButton
+              variant="ghost"
+              icon={<Icons.radio size={14} />}
               onClick={() => openVenueManager()}
-              data-testid="axis-btn-venue-manager"
+              testId="axis-btn-venue-manager"
               title="Venue Manager — probe availability, enable or disable venues"
-              aria-label="Open Venue Manager"
-            >
-              <Icons.radio size={14} />
-            </button>
+              ariaLabel="Open Venue Manager"
+            />
 
             <Show when={marketsForVenue(store.provider?.venue || 'binance').length > 1}>
               <TopbarField
@@ -1127,69 +1126,62 @@ export const Topbar: Component<{
                   </button>
                 </Show>
 
-                <button
-                  type="button"
-                  class="sc-btn sc-btn-ghost sc-btn-icon"
+                <IconButton
+                  variant="ghost"
+                  icon={store.theme === 'dark' ? <Icons.sun /> : <Icons.moon />}
                   onClick={toggleTheme}
                   title={
                     store.theme === 'dark'
                       ? 'Switch to light (soft void lift)'
                       : 'Switch to dark void'
                   }
-                  aria-label="Toggle color theme"
-                  data-testid="axis-btn-theme"
-                >
-                  {store.theme === 'dark' ? <Icons.sun /> : <Icons.moon />}
-                </button>
+                  ariaLabel="Toggle color theme"
+                  testId="axis-btn-theme"
+                />
 
-                <button
-                  type="button"
-                  class={`sc-btn sc-btn-ghost sc-btn-icon ${store.presentation?.fullscreen ? 'is-active' : ''}`}
+                <IconButton
+                  variant="ghost"
+                  active={!!store.presentation?.fullscreen}
+                  icon={<Icons.fullscreen />}
                   onClick={() => void toggleBrowserFullscreen()}
                   title={
                     store.presentation?.fullscreen
                       ? 'Exit fullscreen (F11)'
                       : 'Fullscreen — fill the display (F11)'
                   }
-                  aria-pressed={!!store.presentation?.fullscreen ? 'true' : 'false'}
-                  aria-label="Toggle fullscreen"
-                  data-testid="axis-btn-fullscreen"
-                >
-                  <Icons.fullscreen />
-                </button>
+                  ariaLabel="Toggle fullscreen"
+                  testId="axis-btn-fullscreen"
+                />
 
-                <button
-                  type="button"
-                  class={`sc-btn sc-btn-ghost sc-btn-icon ${store.presentation?.chartOnly ? 'is-active' : ''}`}
+                <IconButton
+                  variant="ghost"
+                  active={!!store.presentation?.chartOnly}
+                  icon={store.presentation?.chartOnly ? <Icons.minimize /> : <Icons.maximize />}
                   onClick={() => toggleChartOnlyMode()}
                   title={
                     store.presentation?.chartOnly
                       ? 'Exit chart only (Shift+F / Esc)'
                       : 'Chart only — hide chrome, chart fills the shell (Shift+F)'
                   }
-                  aria-pressed={!!store.presentation?.chartOnly ? 'true' : 'false'}
-                  aria-label="Toggle chart-only mode"
-                  data-testid="axis-btn-chart-only"
-                >
-                  {store.presentation?.chartOnly ? <Icons.minimize /> : <Icons.maximize />}
-                </button>
+                  ariaLabel="Toggle chart-only mode"
+                  testId="axis-btn-chart-only"
+                />
 
                 <ScreenshotMenu />
 
-                <button
-                  type="button"
-                  class="sc-btn sc-btn-ghost sc-btn-icon axis-tb-studio"
+                <IconButton
+                  variant="ghost"
+                  class="axis-tb-studio"
+                  icon={<Icons.settings />}
                   onClick={() => {
                     if (props.onOpenStudio) props.onOpenStudio();
                     else if (props.onOpenRuntime) props.onOpenRuntime();
                     else props.onOpenWorkers?.();
                   }}
                   title="Studio — Runtime, Wire, Settings, Workers, Plugins"
-                  data-testid="axis-btn-studio"
-                  aria-label="Open Studio"
-                >
-                  <Icons.settings />
-                </button>
+                  testId="axis-btn-studio"
+                  ariaLabel="Open Studio"
+                />
               </div>
             </Show>
           </div>
