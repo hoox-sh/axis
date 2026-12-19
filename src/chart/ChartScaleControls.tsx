@@ -31,7 +31,14 @@
  * @module chart/ChartScaleControls
  */
 
-import { type Component, Show, createSignal, createMemo, createTrackedEffect, onSettled } from 'solid-js';
+import {
+  type Component,
+  Show,
+  createSignal,
+  createMemo,
+  createTrackedEffect,
+  onSettled,
+} from 'solid-js';
 import { Portal } from '@solidjs/web';
 import { store, setStore, persist, setPriceScaleDecimals } from '../store';
 import { applyPriceScaleDecimals, getManager } from './manager-access';
@@ -41,6 +48,7 @@ import { panePlotHost } from './pane-badge';
 import { RIGHT_PRICE_SCALE_WIDTH } from './series-factory';
 import { CHART_SCALE_EVENT } from './context-actions';
 import { Icons } from '../ui/icons';
+import { Tooltip } from '../ui/kit';
 import { chartSettingsOpen, toggleChartSettings } from '../ui/chart-settings-state';
 import {
   cyclePriceScaleDecimalsMode,
@@ -313,6 +321,40 @@ export const ChartScaleControls: Component = (): JSX.Element => {
         : 'bg-transparent text-[var(--color-text-dim)] hover:text-[var(--color-text)] hover:bg-[color-mix(in_srgb,var(--color-text)_6%,transparent)]',
     ].join(' ');
 
+  /**
+   * One cluster button: the kit Tooltip (solid-ui parts over
+   * `@ui-sdk/solid/tooltip`) replaces the old `data-tip` CSS pseudo-element —
+   * same top/end placement, now also on keyboard focus, with the tip content
+   * in the reactive tree instead of an `attr()` string.
+   */
+  const TipButton = (p: {
+    tip: string;
+    active: boolean;
+    label: string;
+    testId: string;
+    pressed?: boolean;
+    expanded?: boolean;
+    onClick: () => void;
+    children: JSX.Element;
+  }): JSX.Element => (
+    <Tooltip
+      content={p.tip}
+      side="top"
+      align="end"
+      triggerClass={btnClass(p.active)}
+      ariaLabel={p.label}
+      triggerTestId={p.testId}
+      triggerProps={{
+        type: 'button',
+        'aria-pressed': p.pressed == null ? undefined : p.pressed ? 'true' : 'false',
+        'aria-expanded': p.expanded == null ? undefined : p.expanded ? 'true' : 'false',
+      }}
+      onClick={p.onClick}
+    >
+      {p.children}
+    </Tooltip>
+  );
+
   const cluster = () => (
     // biome-ignore lint/a11y/useSemanticElements: fieldset would inject UA border/padding styles into the overlay cluster
     <div
@@ -325,99 +367,81 @@ export const ChartScaleControls: Component = (): JSX.Element => {
       role="group"
       aria-label="Price scale controls"
     >
-      <button
-        type="button"
-        class={btnClass(autoOn())}
-        title="Auto scale"
-        data-tip="Auto scale"
-        aria-pressed={(autoOn()) ? 'true' : 'false'}
-        aria-label="Auto scale"
-        data-testid="axis-chart-scale-auto"
+      <TipButton
+        tip="Auto scale"
+        active={autoOn()}
+        pressed={autoOn()}
+        label="Auto scale"
+        testId="axis-chart-scale-auto"
         onClick={onAuto}
       >
         A
-      </button>
-      <button
-        type="button"
-        class={btnClass(logOn())}
-        title="Log scale"
-        data-tip="Log scale"
-        aria-pressed={(logOn()) ? 'true' : 'false'}
-        aria-label="Log scale"
-        data-testid="axis-chart-scale-log"
+      </TipButton>
+      <TipButton
+        tip="Log scale"
+        active={logOn()}
+        pressed={logOn()}
+        label="Log scale"
+        testId="axis-chart-scale-log"
         onClick={onLog}
       >
         L
-      </button>
-      <button
-        type="button"
-        class={btnClass(labelsOn())}
-        title="Price labels"
-        data-tip="Price labels"
-        aria-pressed={(labelsOn()) ? 'true' : 'false'}
-        aria-label="Price labels"
-        data-testid="axis-chart-scale-labels"
+      </TipButton>
+      <TipButton
+        tip="Price labels"
+        active={labelsOn()}
+        pressed={labelsOn()}
+        label="Price labels"
+        testId="axis-chart-scale-labels"
         onClick={onLabels}
       >
         $
-      </button>
-      <button
-        type="button"
-        class={btnClass(namesOn())}
-        title="Last value"
-        data-tip="Last value"
-        aria-pressed={(namesOn()) ? 'true' : 'false'}
-        aria-label="Last value"
-        data-testid="axis-chart-scale-names"
+      </TipButton>
+      <TipButton
+        tip="Last value"
+        active={namesOn()}
+        pressed={namesOn()}
+        label="Last value"
+        testId="axis-chart-scale-names"
         onClick={onNames}
       >
         N
-      </button>
-      <button
-        type="button"
-        class={btnClass(titlesOn())}
-        title="Plot names"
-        data-tip="Plot names"
-        aria-pressed={(titlesOn()) ? 'true' : 'false'}
-        aria-label="Plot names"
-        data-testid="axis-chart-scale-titles"
+      </TipButton>
+      <TipButton
+        tip="Plot names"
+        active={titlesOn()}
+        pressed={titlesOn()}
+        label="Plot names"
+        testId="axis-chart-scale-titles"
         onClick={onTitles}
       >
         T
-      </button>
-      <button
-        type="button"
-        class={btnClass(decimalsMode() === 'auto')}
-        title={
+      </TipButton>
+      <TipButton
+        tip={
           decimalsMode() === 'auto'
             ? `Decimals, auto (${decimalsEffective()})`
             : `Decimals, fixed ${decimalsMode()}`
         }
-        data-tip={
-          decimalsMode() === 'auto'
-            ? `Decimals, auto (${decimalsEffective()})`
-            : `Decimals, fixed ${decimalsMode()}`
-        }
-        aria-label="Price decimals"
-        aria-pressed={(decimalsMode() === 'auto') ? 'true' : 'false'}
-        data-testid="axis-chart-scale-decimals"
+        active={decimalsMode() === 'auto'}
+        pressed={decimalsMode() === 'auto'}
+        label="Price decimals"
+        testId="axis-chart-scale-decimals"
         onClick={onDecimals}
       >
         .{priceScaleDecimalsLabel(decimalsMode())}
-      </button>
-      <button
-        type="button"
-        class={btnClass(chartSettingsOpen())}
-        title="Chart settings"
-        data-tip="Chart settings"
-        aria-label="Chart settings"
-        aria-pressed={(chartSettingsOpen()) ? 'true' : 'false'}
-        aria-expanded={(chartSettingsOpen()) ? 'true' : 'false'}
-        data-testid="axis-chart-scale-settings"
+      </TipButton>
+      <TipButton
+        tip="Chart settings"
+        active={chartSettingsOpen()}
+        pressed={chartSettingsOpen()}
+        expanded={chartSettingsOpen()}
+        label="Chart settings"
+        testId="axis-chart-scale-settings"
         onClick={() => toggleChartSettings()}
       >
         <Icons.settings class="h-3 w-3" />
-      </button>
+      </TipButton>
     </div>
   );
 

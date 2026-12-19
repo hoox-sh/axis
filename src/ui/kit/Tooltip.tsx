@@ -21,6 +21,7 @@ import {
   TooltipShortcut,
   TooltipTrigger,
 } from './solid/tooltip';
+import type { TooltipTriggerProps } from './solid/tooltip';
 
 /** Props for {@link Tooltip}. */
 export type TooltipProps = {
@@ -40,6 +41,12 @@ export type TooltipProps = {
   testId?: string;
   /** `data-testid` on the trigger button. */
   triggerTestId?: string;
+  /**
+   * Extra attributes for the trigger button (`aria-pressed`, `type`, …) that
+   * the shorthand props above do not cover. Class and children stay on the
+   * dedicated props; everything here spreads onto the trigger element.
+   */
+  triggerProps?: Partial<Omit<TooltipTriggerProps, 'class' | 'children'>>;
   /** Disable opening the tooltip. */
   disabled?: boolean;
   /** Pressing the trigger opens/closes the tip (info buttons). */
@@ -77,6 +84,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
         aria-label={props.ariaLabel}
         data-testid={props.triggerTestId}
         onClick={props.onClick}
+        {...props.triggerProps}
       >
         {props.children}
       </TooltipTrigger>

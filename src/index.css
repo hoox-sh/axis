@@ -4072,30 +4072,6 @@ body.axis-ticker-dragging {
 [data-theme='light'] .axis-chart-scale-controls {
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.75);
 }
-.axis-chart-scale-controls button[data-tip] {
-  position: relative;
-}
-.axis-chart-scale-controls button[data-tip]:hover::after,
-.axis-chart-scale-controls button[data-tip]:focus-visible::after {
-  content: attr(data-tip);
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 6px);
-  z-index: 40;
-  padding: 3px 6px;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  background: var(--color-bg-elev);
-  color: var(--color-text);
-  font-family: var(--ui-font-sans, system-ui, sans-serif);
-  font-size: calc(11.5px * var(--ui-scale));
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  white-space: nowrap;
-  pointer-events: none;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-}
 
 /* Shared list / search / empty / logs */
 .axis-list-row {

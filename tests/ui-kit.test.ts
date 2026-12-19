@@ -429,6 +429,16 @@ describe('design invariants', () => {
     expect(symbol).toContain("from './kit'");
     expect(symbol).toContain('<IconButton');
   });
+
+  it('chart scale controls use the kit Tooltip instead of CSS data-tip', () => {
+    const scale = read('src/chart/ChartScaleControls.tsx');
+    expect(scale).toContain("from '../ui/kit'");
+    expect(scale).toContain('<Tooltip');
+    expect(scale).toContain('triggerProps={{');
+    expect(scale).not.toContain('data-tip=');
+    const css = read('src/index.css');
+    expect(css).not.toContain('.axis-chart-scale-controls button[data-tip]');
+  });
 });
 
 describe('badge and tab chrome tokens', () => {
