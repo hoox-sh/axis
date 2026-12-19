@@ -8,7 +8,9 @@
  *
  * Regression: hidden tabs pause rAF and throttle timers, so live aggregation
  * dropped closed slots and the chart showed gaps until manual Reload. DSM must
- * auto-identify and fix them; the chart must always deliver correct data.
+ * auto-identify and fix them; the chart must always deliver correct data. A
+ * tab return (wake) only refetches when the series actually shows a gap — a
+ * fresh tail wakes silently.
  */
 import '../tests/setup';
 import { describe, expect, it, beforeEach, afterEach } from 'bun:test';
@@ -16,12 +18,20 @@ import {
   detectTrailingGap,
   repairChartGapsAfterBackground,
   shouldReloadOnWake,
+  shouldReloadOnWakeGap,
+  wakeChartReloadIfStale,
   startBackgroundCatchup,
   WAKE_RELOAD_MIN_HIDDEN_MS,
   _resetBackgroundCatchupForTests,
   _resetBackgroundCatchupListenersForTests,
   _setBackgroundCatchupLastRepairForTests,
 } from '../src/data/background-catchup';
+import {
+  _chartReloadCountForTests,
+  _lastChartReloadReasonForTests,
+  _resetChartReloadForTests,
+  _setChartReloadRunnerForTests,
+} from '../src/chart/reload';
 import { _resetMultiplexForTests, _getPendingLiveBarCountForTests } from '../src/streams/multiplex';
 
 function bar(time: number, close = 100): any {
@@ -32,11 +42,14 @@ beforeEach(() => {
   _resetBackgroundCatchupForTests();
   _resetBackgroundCatchupListenersForTests();
   _resetMultiplexForTests();
+  _resetChartReloadForTests();
 });
 
 afterEach(() => {
   _resetBackgroundCatchupListenersForTests();
   _resetMultiplexForTests();
+  _setChartReloadRunnerForTests(null);
+  _resetChartReloadForTests();
 });
 
 describe('detectTrailingGap', () => {
@@ -93,6 +106,76 @@ describe('shouldReloadOnWake', () => {
     expect(shouldReloadOnWake(WAKE_RELOAD_MIN_HIDDEN_MS - 1)).toBe(false);
     expect(shouldReloadOnWake(WAKE_RELOAD_MIN_HIDDEN_MS)).toBe(true);
     expect(shouldReloadOnWake(60_000)).toBe(true);
+  });
+});
+
+describe('shouldReloadOnWakeGap', () => {
+  it('reloads only when the series shows a possible data gap', () => {
+    const now = 1_700_000_000;
+    // Fresh tail: the live path kept up while hidden — no refetch.
+    expect(
+      shouldReloadOnWakeGap(detectTrailingGap([bar(now - 60), bar(now - 10)], '1m', now)),
+    ).toBe(false);
+    // Stale tail: whole slots were missed while hidden.
+    expect(
+      shouldReloadOnWakeGap(detectTrailingGap([bar(now - 720), bar(now - 600)], '1m', now)),
+    ).toBe(true);
+    // Internal hole even with a fresh tail.
+    expect(
+      shouldReloadOnWakeGap(
+        detectTrailingGap([bar(now - 300), bar(now - 60), bar(now - 10)], '1m', now),
+      ),
+    ).toBe(true);
+    // Empty series has no gap to reload over.
+    expect(shouldReloadOnWakeGap(detectTrailingGap([], '1m', now))).toBe(false);
+  });
+});
+
+describe('wakeChartReloadIfStale (wake reload is gap-gated)', () => {
+  it('does not reload a fresh chart on tab return', async () => {
+    const { setStore } = await import('../src/store');
+    const now = Math.floor(Date.now() / 1000);
+    setStore('bars', [bar(now - 120), bar(now - 60), bar(now - 10)]);
+    setStore('interval', '1m');
+    setStore('symbol', 'BTCUSDT');
+    setStore('source', 'mock-walk');
+    let reloads = 0;
+    _setChartReloadRunnerForTests(async () => {
+      reloads += 1;
+      return true;
+    });
+
+    expect(await wakeChartReloadIfStale('wake')).toBe(false);
+    expect(reloads).toBe(0);
+    expect(_chartReloadCountForTests()).toBe(0);
+  });
+
+  it('reloads with reason wake when the tail went stale while hidden', async () => {
+    const { setStore } = await import('../src/store');
+    const now = Math.floor(Date.now() / 1000);
+    // Newest bar is 10 minutes old on a 1m chart.
+    setStore('bars', [bar(now - 780), bar(now - 720), bar(now - 600)]);
+    setStore('interval', '1m');
+    setStore('symbol', 'BTCUSDT');
+    setStore('source', 'mock-walk');
+    let reloads = 0;
+    _setChartReloadRunnerForTests(async () => {
+      reloads += 1;
+      return true;
+    });
+
+    expect(await wakeChartReloadIfStale('wake')).toBe(true);
+    expect(reloads).toBe(1);
+    expect(_lastChartReloadReasonForTests()).toBe('wake');
+  });
+
+  it('skips without a series (nothing to check, nothing to reload)', async () => {
+    const { setStore } = await import('../src/store');
+    setStore('bars', []);
+    _setChartReloadRunnerForTests(async () => true);
+
+    expect(await wakeChartReloadIfStale('wake')).toBe(false);
+    expect(_chartReloadCountForTests()).toBe(0);
   });
 });
 

@@ -27,7 +27,7 @@
  *
  * | Trigger | Reason |
  * | --- | --- |
- * | tab comes back from the background | `wake` |
+ * | tab wakes with a stale tail / fillable gaps (gap-gated by `background-catchup`) | `wake` |
  * | venue / market / symbol / interval / engine | `topbar:data` |
  * | Settings or StatusBar rolling-window edit | `rolling-window` |
  * | Reload button / palette command | `manual` |

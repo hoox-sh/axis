@@ -20,19 +20,26 @@
 /**
  * Background-tab recovery.
  *
- * ## Wake = full reload
+ * ## Wake = gap-gated reload
  *
  * Browsers stop `requestAnimationFrame` and throttle timers in hidden tabs, so
  * a backgrounded chart can miss whole bar slots, miss ticks, and hold a stale
  * engine series. Patching that incrementally left the chart in states the rest
- * of the pipeline never sees. The rule is now simple: **when the tab wakes, the
- * chart is reloaded** (`requestChartReload('wake')`), which refetches, clears
- * the commit state, repaints, and reapplies scripts through the same path as a
- * manual Reload.
+ * of the pipeline never sees. But an unconditional reload on every tab return
+ * refetches, clears the commit state, and reapplies scripts for nothing when
+ * the live path kept up (live-wire holds frames while hidden and flushes the
+ * latest on show; short hides miss no slots).
  *
- * Triggers: `visibilitychange` (hidden ≥ {@link WAKE_RELOAD_MIN_HIDDEN_MS}),
- * `focus` after that same hidden period, `pageshow` from the bfcache, and
- * `online` (the network came back, so the data almost certainly moved).
+ * The rule: **when the tab wakes, the chart series is checked first** —
+ * `detectTrailingGap` on the current window. Only a stale tail or fillable
+ * holes reload the chart (`requestChartReload('wake')`, the same path as a
+ * manual Reload); a fresh tail wakes silently. `focus` after that same hidden
+ * period rides the same gate.
+ *
+ * Triggers that keep the unconditional reload: `pageshow` from the bfcache
+ * (the page was frozen, not hidden — JS fully stopped, so the series cannot be
+ * trusted even when it looks fresh) and `online` (the network came back, so
+ * missed ticks are likely even on a fresh-looking tail).
  *
  * ## Reconnect repair
  *
@@ -359,8 +366,77 @@ export function shouldReloadOnWake(hiddenForMs: number): boolean {
 }
 
 /**
- * Install the wake listeners. A wake **reloads** the chart
- * (`requestChartReload('wake')`) instead of patching gaps.
+ * Pure wake gap gate: the hidden duration only says the tab *could* have
+ * missed slots — {@link detectTrailingGap} says whether it did. A fresh tail
+ * with no fillable holes means the live path kept up (live-wire folds hidden
+ * ticks into one held frame and flushes it on show) and the wake must not
+ * refetch, clear the commit state, or reapply scripts.
+ */
+export function shouldReloadOnWakeGap(gap: TrailingGap): boolean {
+  return gap.stale;
+}
+
+/**
+ * Wake action: check the chart series for a possible data gap, reload only if
+ * one exists.
+ *
+ * Reads the current chart window from the store and runs the same
+ * {@link detectTrailingGap} check the reconnect repair trusts. A stale tail
+ * or fillable holes → `requestChartReload(reason)` (refetch, commit-state
+ * clear, script reapply — the manual-Reload path). Fresh tail → no-op.
+ *
+ * Returns `true` when a reload was requested, `false` when skipped (no
+ * series, no gap, or reload-module failure). Never throws.
+ */
+export async function wakeChartReloadIfStale(reason: 'wake' = 'wake'): Promise<boolean> {
+  let storeMod: typeof import('../store') | null = null;
+  try {
+    storeMod = await import('../store');
+  } catch {
+    return false;
+  }
+  const { store } = storeMod;
+  const bars = store.bars as Bar[];
+  if (!bars?.length) return false;
+  const iv = String(store.interval || '1d');
+
+  let venueClass: '24/7' | 'sessions' = '24/7';
+  try {
+    const { getSource } = await import('../sources/catalog');
+    venueClass = venueClassForSourceCaps(getSource(String(store.source || ''))?.capabilities);
+  } catch {
+    /* calendar check is best-effort */
+  }
+
+  const gap = detectTrailingGap(bars, iv, Math.floor(Date.now() / 1000), { venueClass });
+  if (!shouldReloadOnWakeGap(gap)) {
+    try {
+      const { chartDebug } = await import('../debug');
+      chartDebug('wake.skip', {
+        reason,
+        newestSec: gap.newestSec,
+        missingBars: gap.missingBars,
+        fillableGaps: gap.fillableGaps,
+      });
+    } catch {
+      /* debug note is best-effort */
+    }
+    return false;
+  }
+
+  try {
+    const { requestChartReload } = await import('../chart/reload');
+    return await requestChartReload(reason);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Install the wake listeners. A wake **gap-checks** the chart series first
+ * ({@link wakeChartReloadIfStale}): `requestChartReload('wake')` runs only
+ * when `detectTrailingGap` finds a stale tail or fillable holes. bfcache
+ * `pageshow` and `online` keep the unconditional reload.
  *
  * Idempotent — safe to call from multiplex `startLive` and app boot.
  * Returns `stop()` to detach (tests / teardown).
@@ -373,13 +449,14 @@ export function startBackgroundCatchup(): () => void {
 
   const reloadOnWake = () => {
     const hiddenFor = hiddenAt > 0 ? Date.now() - hiddenAt : -1;
+    // Zeroed before the first await: `visibilitychange` and `focus` fire
+    // together on tab return, so the second handler sees `-1` and skips
+    // instead of racing the first gap check.
     hiddenAt = 0;
     if (!shouldReloadOnWake(hiddenFor)) return;
-    void import('../chart/reload')
-      .then((m) => m.requestChartReload('wake'))
-      .catch(() => {
-        /* reload is best-effort; the next trigger retries */
-      });
+    void wakeChartReloadIfStale('wake').catch(() => {
+      /* reload is best-effort; the next trigger retries */
+    });
   };
 
   const onVisibility = () => {
