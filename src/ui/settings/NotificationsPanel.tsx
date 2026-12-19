@@ -183,7 +183,7 @@ export const NotificationsPanel: Component<{ onClose?: () => void }> = (props): 
   };
 
   return (
-    <div class="ax-split" data-testid="axis-settings-notifications">
+    <div class="ax-split" data-testid="axis-settings-notifications-content">
       <div class="ax-split-col">
         <StudioSection
           title="Browser alerts"

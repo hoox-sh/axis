@@ -48,7 +48,9 @@ export const ErrorFallback: Component<ErrorFallbackProps> = (props): JSX.Element
   const variant = () => props.variant || 'page';
   const title = () =>
     props.title || (variant() === 'inline' ? 'Chart failed' : 'Something went wrong');
-  const message = () => formatErrorMessage(props.error);
+  // Solid 2 boundaries pass the error as an accessor; direct callers may pass
+  // the plain value. Resolve either inside the memo so the message stays live.
+  const message = () => formatErrorMessage(resolveBoundaryError(props.error));
 
   const reload = () => {
     if (typeof location !== 'undefined') location.reload();
@@ -58,7 +60,7 @@ export const ErrorFallback: Component<ErrorFallbackProps> = (props): JSX.Element
     if (exporting()) return;
     setExporting(true);
     try {
-      await exportErrorDiagnosticNow(props.error, {
+      await exportErrorDiagnosticNow(resolveBoundaryError(props.error), {
         source: props.source || 'error-boundary',
         context: title(),
       });
@@ -97,7 +99,7 @@ export const ErrorFallback: Component<ErrorFallbackProps> = (props): JSX.Element
             data-testid="axis-error-share"
             onClick={() => void share()}
             disabled={exporting()}
-            aria-busy={(exporting()) ? 'true' : 'false'}
+            aria-busy={exporting() ? 'true' : 'false'}
           >
             {exporting() ? 'Exporting…' : 'Share data'}
           </button>
@@ -148,7 +150,7 @@ export const ErrorFallback: Component<ErrorFallbackProps> = (props): JSX.Element
           data-testid="axis-error-share"
           onClick={() => void share()}
           disabled={exporting()}
-          aria-busy={(exporting()) ? 'true' : 'false'}
+          aria-busy={exporting() ? 'true' : 'false'}
         >
           {exporting() ? 'Exporting…' : 'Share data'}
         </button>
@@ -166,6 +168,16 @@ export const ErrorFallback: Component<ErrorFallbackProps> = (props): JSX.Element
 };
 
 /**
+ * Solid 2 `Errored`/`createErrorBoundary` hands the fallback the error as an
+ * *accessor* (`(error: Accessor<unknown>, reset)`); Solid 1 passed the plain
+ * value. Resolve either shape so the message, share, and log all see the real
+ * error instead of its accessor function.
+ */
+export function resolveBoundaryError(err: unknown): unknown {
+  return typeof err === 'function' ? (err as () => unknown)() : err;
+}
+
+/**
  * Solid ErrorBoundary `fallback` factory — logs once via optional hook.
  * Usage: `fallback={errorFallback({ source: 'root' })}`
  */
@@ -176,10 +188,11 @@ export function errorFallback(opts?: {
   onError?: (err: unknown) => void;
 }): (err: unknown, reset: () => void) => ReturnType<typeof ErrorFallback> {
   return (err, reset) => {
-    opts?.onError?.(err);
+    const error = resolveBoundaryError(err);
+    opts?.onError?.(error);
     return (
       <ErrorFallback
-        error={err}
+        error={error}
         reset={reset}
         variant={opts?.variant}
         title={opts?.title}

@@ -27,6 +27,7 @@
  * @module ui/boot-errors
  */
 
+import { getOwner } from 'solid-js';
 import { appendLog, setStatus } from '../store';
 import { maybeOfferErrorShare } from './error-share';
 import { createThrottle } from '../utils/throttle';
@@ -113,21 +114,32 @@ export function reportUiError(err: unknown, opts: ReportUiErrorOpts = {}): void 
   if (typeof console !== 'undefined' && console.error) {
     console.error(`[axis] ${logLine}`, err);
   }
-  appendLog('error', logLine, source);
-  if (opts.status !== false) {
-    setStatus('error', line.length > 140 ? `${line.slice(0, 137)}…` : line);
-  }
-  // Opt-in telemetry: may show a toast asking to copy/download a redacted
-  // diagnostic. No-op when shareOnError is false (default).
-  try {
-    maybeOfferErrorShare(err, {
-      source,
-      context: context || undefined,
-      throttleMs: Math.max(throttleMs, 15_000),
-    });
-  } catch {
-    /* never let share path break error reporting */
-  }
+
+  // Reactive writes (log ring, status bar, share toast) must never run inside
+  // an owned scope: error boundaries report from inside their computation, and
+  // Solid 2's dev guard treats that as REACTIVE_WRITE_IN_OWNED_SCOPE — a write
+  // that halts the whole reactive system while the app is already failing.
+  // Unowned callers (event handlers, boot listeners, tests) keep the
+  // synchronous path; owned callers land the same writes on the next microtask.
+  const write = () => {
+    appendLog('error', logLine, source);
+    if (opts.status !== false) {
+      setStatus('error', line.length > 140 ? `${line.slice(0, 137)}…` : line);
+    }
+    // Opt-in telemetry: may show a toast asking to copy/download a redacted
+    // diagnostic. No-op when shareOnError is false (default).
+    try {
+      maybeOfferErrorShare(err, {
+        source,
+        context: context || undefined,
+        throttleMs: Math.max(throttleMs, 15_000),
+      });
+    } catch {
+      /* never let share path break error reporting */
+    }
+  };
+  if (getOwner()) queueMicrotask(write);
+  else write();
 }
 
 /** @internal test helper — reset throttle state between cases. */

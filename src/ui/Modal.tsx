@@ -136,6 +136,15 @@ function ModalShell(props: ModalProps) {
   // props getter by hyperscript test runtimes.
   const close = (_event?: unknown) => (props.onCloseClick ?? props.onClose)();
 
+  // Solid 2 forbids onCleanup inside a ref callback (CLEANUP_IN_FORBIDDEN_SCOPE)
+  // — the ref only captures the disposer; this body-level cleanup releases it
+  // exactly when the shell (and therefore the dialog element) unmounts.
+  let disposeTrap: (() => void) | null = null;
+  onCleanup(() => {
+    disposeTrap?.();
+    disposeTrap = null;
+  });
+
   useEventListener<KeyboardEvent>(window, 'keydown', (e) => {
     if (e.key !== 'Escape') return;
     e.preventDefault();
@@ -175,12 +184,12 @@ function ModalShell(props: ModalProps) {
           onKeyDown={props.onKeyDown}
           ref={(el) => {
             if (!el) return;
-            // Tab cycles inside the dialog; dispose restores prior focus on close.
-            const dispose = installFocusTrap(el, {
+            // Tab cycles inside the dialog; the component body above owns the
+            // disposal — Solid 2 forbids onCleanup inside a ref callback.
+            disposeTrap = installFocusTrap(el, {
               autoFocus: props.autoFocus !== false,
               returnElement: props.returnElement,
             });
-            onCleanup(dispose);
             props.onDialogRef?.(el);
           }}
         >

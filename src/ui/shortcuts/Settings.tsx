@@ -149,7 +149,7 @@ export const KeyboardSettingsPanel: Component = (): JSX.Element => {
     <StudioSection
       title="Keyboard shortcuts"
       lead="Record a chord for any binding. Same-scope conflicts are flagged and still saved."
-      testId="axis-settings-keyboard"
+      testId="axis-settings-keyboard-section"
       headerEnd={
         <>
           <span class="ax-chip ax-chip--tag" data-testid="axis-keyboard-platform">

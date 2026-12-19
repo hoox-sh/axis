@@ -25,7 +25,14 @@
  * @module ui/extras/FullscreenAlert
  */
 
-import { type Component, Show, createSignal, onCleanup, createTrackedEffect, onSettled } from 'solid-js';
+import {
+  type Component,
+  Show,
+  createSignal,
+  onCleanup,
+  createTrackedEffect,
+  onSettled,
+} from 'solid-js';
 import { Portal } from '@solidjs/web';
 import { store } from '../../store';
 import { subscribeFiredAlerts, type Alert, type FiredAlertEvent } from '../../alerts';
@@ -112,6 +119,16 @@ export const FullscreenAlert: Component = (): JSX.Element => {
   const color = () =>
     dir() === 'up' ? store.extras.alertOverlay.upColor : store.extras.alertOverlay.downColor;
 
+  // Solid 2 forbids onCleanup inside a ref callback (CLEANUP_IN_FORBIDDEN_SCOPE).
+  // This component outlives every overlay: the ref releases the previous
+  // trap before installing the new one, and the body-level cleanup below
+  // releases the last one when the component unmounts.
+  let disposeTrap: (() => void) | null = null;
+  onCleanup(() => {
+    disposeTrap?.();
+    disposeTrap = null;
+  });
+
   return (
     <Show when={store.extras.alertOverlay.enabled}>
       <Show when={event()} keyed>
@@ -134,8 +151,8 @@ export const FullscreenAlert: Component = (): JSX.Element => {
                 if (!el) return;
                 // Tab cycles inside the overlay; dispose restores prior focus.
                 // Dismiss button autofocuses itself via its own ref below.
-                const dispose = installFocusTrap(el, { autoFocus: false });
-                onCleanup(dispose);
+                disposeTrap?.();
+                disposeTrap = installFocusTrap(el, { autoFocus: false });
               }}
             >
               <div class="axis-extra-alert-card">

@@ -30,7 +30,15 @@
  * @module ui/CommandPalette
  */
 
-import { type Component, For, Show, createMemo, createSignal, onCleanup, createTrackedEffect } from 'solid-js';
+import {
+  type Component,
+  For,
+  Show,
+  createMemo,
+  createSignal,
+  onCleanup,
+  createTrackedEffect,
+} from 'solid-js';
 import { setPaletteCommands, clearPaletteCommands } from '../mcp/commands';
 import { noteLibraryCommand } from './library/commands';
 import { installFocusTrap } from './focus-trap';
@@ -450,6 +458,16 @@ export const CommandPalette: Component<CommandPaletteProps> = (props): JSX.Eleme
   });
   onCleanup(() => clearPaletteCommands());
 
+  // Solid 2 forbids onCleanup inside a ref callback (CLEANUP_IN_FORBIDDEN_SCOPE).
+  // The palette host outlives each open: the ref releases the previous trap
+  // before installing the new one, and this body-level cleanup releases the
+  // last one when the host unmounts.
+  let disposeTrap: (() => void) | null = null;
+  onCleanup(() => {
+    disposeTrap?.();
+    disposeTrap = null;
+  });
+
   const builtinHits = createMemo(() => {
     const q = query().trim();
     if (q.length < 2) return [] as BuiltinScript[];
@@ -565,8 +583,8 @@ export const CommandPalette: Component<CommandPaletteProps> = (props): JSX.Eleme
             if (!el) return;
             // The input is focused by the open effect below; the trap adds Tab
             // cycling and restores prior focus when the palette closes.
-            const dispose = installFocusTrap(el, { autoFocus: false });
-            onCleanup(dispose);
+            disposeTrap?.();
+            disposeTrap = installFocusTrap(el, { autoFocus: false });
           }}
         >
           <div class="sc-dialog-accent" />
@@ -663,7 +681,7 @@ export const CommandPalette: Component<CommandPaletteProps> = (props): JSX.Eleme
                           <button
                             type="button"
                             role="option"
-                            aria-selected={(i() === active()) ? 'true' : 'false'}
+                            aria-selected={i() === active() ? 'true' : 'false'}
                             data-cmd-id={cmd.id}
                             data-cmd-index={i()}
                             data-testid={`axis-cmd-${cmd.id}`}

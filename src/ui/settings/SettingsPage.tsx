@@ -1029,7 +1029,7 @@ export function SettingsPage(props: {
               <StudioSection
                 title="Script library"
                 lead="Where scripts persist. Switching copies the library and never deletes the source."
-                testId="axis-settings-storage"
+                testId="axis-settings-storage-library"
               >
                 <StudioField
                   label="Storage"

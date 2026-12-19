@@ -311,6 +311,15 @@ export const ResultsModal: Component = (): JSX.Element => {
     }
   };
 
+  // Solid 2 forbids onCleanup inside a ref callback (CLEANUP_IN_FORBIDDEN_SCOPE):
+  // the ref only captures the trap disposer, this body-level cleanup releases it
+  // when the component unmounts.
+  let disposeTrap: (() => void) | null = null;
+  onCleanup(() => {
+    disposeTrap?.();
+    disposeTrap = null;
+  });
+
   onSettled(() => {
     const cleanups = cleanupCollector();
     window.addEventListener('keydown', onKey);
@@ -341,8 +350,10 @@ export const ResultsModal: Component = (): JSX.Element => {
           tabindex={-1}
           ref={(el) => {
             if (!el) return;
-            const dispose = installFocusTrap(el, { autoFocus: true });
-            onCleanup(dispose);
+            // The component outlives each open: release the previous open's
+            // trap before installing the new one.
+            disposeTrap?.();
+            disposeTrap = installFocusTrap(el, { autoFocus: true });
           }}
         >
           <div class="ax-page-main">
@@ -491,10 +502,13 @@ export const ResultsModal: Component = (): JSX.Element => {
                                     {formatNum(s().max ?? undefined)}
                                   </span>
                                   <span
-                                    class={["ax-plot-stat", {
-                                      'ax-table-pos': positive(),
-                                      'ax-table-neg': !positive(),
-                                    }]}
+                                    class={[
+                                      'ax-plot-stat',
+                                      {
+                                        'ax-table-pos': positive(),
+                                        'ax-table-neg': !positive(),
+                                      },
+                                    ]}
                                   >
                                     <span class="ax-plot-stat-k">Δ</span>
                                     <span>
