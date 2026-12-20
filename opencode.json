@@ -28,11 +28,11 @@
   "instructions": ["okf/index.md", "okf/playbooks/read-this-first.md"],
   "references": {
     "pyne": {
-      "path": "/home/jango/Git/pynescript",
+      "path": "/mnt/data/home/jango/Git/hoox-open-trading-stack/pynescript",
       "description": "PYNE engine + Pine Script builtin signatures (sister repo; local checkout is still named pynescript)"
     },
     "hoox": {
-      "path": "/home/jango/Git/hoox",
+      "path": "/mnt/data/home/jango/Git/hoox-open-trading-stack/hoox",
       "description": "HOOX sister project — site, docs, and shared infra"
     }
   },
@@ -100,7 +100,5 @@
       }
     }
   },
-  "plugins": [
-    "openorchestrate"
-  ]
+  "plugins": ["openorchestrate"]
 }

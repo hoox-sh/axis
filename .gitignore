@@ -77,6 +77,13 @@ docs/images/.tmp-gif/
 # Local only. Never pushed.
 .oo/
 
+# Local agent context & config
+# Kept off GitHub, but force-exposed to agents via the paired .ignore file.
+AGENTS.md
+DESIGN.md
+okf/
+opencode.jsonc
+
 # Local-only agent context (never pushed, still read by the seats)
 .opencode/
 .grok/
