@@ -36,7 +36,6 @@
  * @module engine/live-wire
  */
 
-
 import type { RunResult } from '../plugins/types';
 import { snapshot } from 'solid-js';
 
@@ -53,7 +52,7 @@ import {
   type DeltaApplierFull,
 } from './client-apply';
 import { classifySeqGap } from './frames';
-import { v1Count } from './v1/metrics';
+import { v1Count, v1MetricsSnapshot } from './v1/metrics';
 import { commitLiveBatch, runApplyTransaction } from './v1/apply-transaction';
 import { engineEncoding, wantsWorkerTransport, type EngineEncoding } from './v1/transport';
 import type { SubscriptionStatus } from '../store/types';
@@ -156,6 +155,8 @@ export interface WireClient {
   addReconnectHandler(fn: () => void): () => void;
   /** Optional connection counters for diagnostics (MCP `stream.get`). */
   stats?(): { open: boolean; openedOnce: boolean; reconnectAttempts: number; stopped: boolean };
+  /** Optional wire-encoding counters (AXB1 binary vs JSON) for the HUD / MCP. */
+  wireCounters?(): import('./wire-bookkeeping').WireCounters;
 }
 
 /**
@@ -690,6 +691,9 @@ export class StreamLiveWire {
   private failures = 0;
   private coolUntil = 0;
   private lastFail: { reason: string; message: string; at: number } | null = null;
+  /** Frame-kind counters for the wire chip / telemetry deck / `stream.get`. */
+  private readonly frameCounts = { deltas: 0, fulls: 0, closes: 0, statuses: 0 };
+  private lastFrameAt = 0;
   /** Bounded headers of the last inbound frames — "what did the backend send?". */
   private readonly frameRing: WireFrameHeader[] = [];
   private readonly appliers = new Map<string, Redesign2DeltaApplier>();
@@ -1049,6 +1053,11 @@ export class StreamLiveWire {
    * handful of numbers, one key list, and the tip cells.
    */
   private noteFrame(frame: WireFrame): void {
+    this.lastFrameAt = Date.now();
+    if (frame.type === 'delta') this.frameCounts.deltas += 1;
+    else if (frame.type === 'full') this.frameCounts.fulls += 1;
+    else if (frame.type === 'close') this.frameCounts.closes += 1;
+    else if (frame.type === 'status') this.frameCounts.statuses += 1;
     const payload = frame.payload ?? {};
     const series = payload['series'];
     const plots = payload['plots'];
@@ -2445,6 +2454,23 @@ export class StreamLiveWire {
     stats: ReturnType<NonNullable<WireClient['stats']>> | null;
     subs: Array<{ subId: string; kind: 'series' | 'script'; seq: number; merged: boolean }>;
     frames: WireFrameHeader[];
+    /** Wire-encoding + frame-kind counters, and the negotiated encoding. */
+    wire: {
+      transport: 'direct' | 'worker' | 'none';
+      encoding: 'axb1-full' | 'axb1' | 'json';
+      axb1: number;
+      json: number;
+      malformed: number;
+      unknownOpcodes: number;
+      deltas: number;
+      fulls: number;
+      closes: number;
+      statuses: number;
+      seqGaps: number;
+      resyncs: number;
+      jsonFallbacks: number;
+      lastFrameAt: number | null;
+    };
   } {
     const subs = [...this.appliedSeq.entries()]
       .map(([subId, seq]) => ({
@@ -2454,6 +2480,9 @@ export class StreamLiveWire {
         merged: this.appliers.has(subId) || this.seriesBars.has(subId),
       }))
       .sort((a, b) => a.subId.localeCompare(b.subId));
+    const counts = v1MetricsSnapshot().counts;
+    const negotiated = negotiatedEncoding() ?? 'json';
+    const c = this.client.wireCounters?.() ?? null;
     return {
       open: this.client.isOpen,
       cooledDown: this.cooledDown,
@@ -2462,6 +2491,22 @@ export class StreamLiveWire {
       stats: this.client.stats?.() ?? null,
       subs,
       frames: this.frameRing.slice(),
+      wire: {
+        transport: c?.transport ?? 'none',
+        encoding: negotiated,
+        axb1: c?.axb1 ?? 0,
+        json: c?.json ?? 0,
+        malformed: c?.malformed ?? 0,
+        unknownOpcodes: c?.unknownOpcodes ?? 0,
+        deltas: this.frameCounts.deltas,
+        fulls: this.frameCounts.fulls,
+        closes: this.frameCounts.closes,
+        statuses: this.frameCounts.statuses,
+        seqGaps: counts.seqGap,
+        resyncs: counts.resync,
+        jsonFallbacks: counts.jsonFallback,
+        lastFrameAt: this.lastFrameAt || null,
+      },
     };
   }
 

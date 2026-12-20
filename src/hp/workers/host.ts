@@ -25,7 +25,6 @@
  * @module hp/workers/host
  */
 
-
 import type { Redesign2Frame, SeriesMeta } from '../../engine/frames';
 import { snapshot } from 'solid-js';
 
@@ -36,7 +35,13 @@ import {
 } from '../../engine/ws-client';
 import { workerLiveWsUrl, type LiveProxy } from '../../engine/live-ticket';
 import type { WireClient, WireFrame } from '../../engine/live-wire';
-import { PendingRequests, ReconnectHandlers, wireStats } from '../../engine/wire-bookkeeping';
+import {
+  PendingRequests,
+  ReconnectHandlers,
+  wireCountersSnapshot,
+  wireStats,
+  type WireCounters,
+} from '../../engine/wire-bookkeeping';
 import { noteIngestPublish } from '../../chart/paint-latency';
 import { v1Count } from '../../engine/v1/metrics';
 import { noteWorkerTransportFallback, wantsWorkerTransport } from '../../engine/v1/transport';
@@ -145,6 +150,14 @@ export class IngestHostClient implements WireClient {
    * proxy upgrade fails. The engine key stays on the auth frame.
    */
   private readonly directUrl?: string;
+  /** Wire-encoding counters mirrored from worker `frames` posts. */
+  private readonly wire: WireCounters = {
+    transport: 'worker',
+    axb1: 0,
+    json: 0,
+    malformed: 0,
+    unknownOpcodes: 0,
+  };
 
   onFrame: ((frame: WireFrame) => void) | undefined;
   onFrames?: ((frames: WireFrame[]) => void) | undefined;
@@ -179,6 +192,11 @@ export class IngestHostClient implements WireClient {
       reconnectAttempts: this.reconnectAttempts,
       stopped: this.stopped,
     });
+  }
+
+  /** Decoded-envelope counters per wire kind (AXB1 binary vs JSON text). */
+  wireCounters(): WireCounters {
+    return wireCountersSnapshot(this.wire);
   }
 
   private ensureWorker(): IngestWorkerTransport {
@@ -288,12 +306,24 @@ export class IngestHostClient implements WireClient {
     }
     if (msg.type === 'frames') {
       noteIngestPublish(msg.publishedAt);
+      if (msg.wireCounters) {
+        this.wire.axb1 = msg.wireCounters.axb1;
+        this.wire.json = msg.wireCounters.json;
+      } else if (msg.wire === 'axb1') {
+        this.wire.axb1 += 1;
+      } else if (msg.wire === 'json') {
+        this.wire.json += 1;
+      }
       this.dispatchFrames(msg.frames);
       return;
     }
     if (msg.type === 'pong') return;
-    if (msg.type === 'malformed') this.onMalformed?.(msg.reason);
+    if (msg.type === 'malformed') {
+      this.wire.malformed += 1;
+      this.onMalformed?.(msg.reason);
+    }
     if (msg.type === 'unknown-opcode') {
+      this.wire.unknownOpcodes += 1;
       v1Count('unknownOpcode');
       this.onUnknownOpcode?.({ id: msg.id, opcode: msg.opcode, seq: msg.seq });
       return;

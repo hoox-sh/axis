@@ -50,7 +50,13 @@ import {
   type LiveProxy,
 } from './live-ticket';
 import { isFormingTipFrame, sendBufferHeld } from './v1/backpressure';
-import { PendingRequests, ReconnectHandlers, wireStats } from './wire-bookkeeping';
+import {
+  PendingRequests,
+  ReconnectHandlers,
+  wireCountersSnapshot,
+  wireStats,
+  type WireCounters,
+} from './wire-bookkeeping';
 
 /**
  * Frame discriminants of the Redesign2 `/ws/live` contract; the client validates every
@@ -190,6 +196,14 @@ export class Redesign2WsClient {
    */
   private preferDirect = false;
   private readonly directUrl: string;
+  /** This client only sees JSON text frames — the binary wire is the worker's. */
+  private readonly wire: WireCounters = {
+    transport: 'direct',
+    axb1: 0,
+    json: 0,
+    malformed: 0,
+    unknownOpcodes: 0,
+  };
 
   constructor(options: Redesign2WsClientOptions) {
     this.options = {
@@ -226,6 +240,15 @@ export class Redesign2WsClient {
       reconnectAttempts: this.reconnectAttempts,
       stopped: this.stopped,
     });
+  }
+
+  /**
+   * Wire-encoding counters for the HUD / `stream.get`. The direct client is
+   * JSON-only, so `axb1` stays 0 here — a non-zero value requires the worker
+   * transport (`createLiveWsClient` picks it when available).
+   */
+  wireCounters(): WireCounters {
+    return wireCountersSnapshot(this.wire);
   }
 
   /**
@@ -612,6 +635,7 @@ export class Redesign2WsClient {
       return;
     }
     if (!validateRedesign2Frame(frame)) {
+      this.wire.malformed += 1;
       engineDebug('ws.malformed', { type: frame?.type ?? null });
       if (this.onMalformed) {
         this.onMalformed(parsed);
@@ -622,6 +646,7 @@ export class Redesign2WsClient {
     }
     this.noteSendBuffer();
     if (this.sendHeld && isFormingTipFrame(frame)) return;
+    this.wire.json += 1;
     if (frame.id) {
       this.pending.resolveFrame(frame.id, frame);
     }

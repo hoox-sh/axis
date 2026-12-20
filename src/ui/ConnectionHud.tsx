@@ -66,6 +66,9 @@ import { formatPrice, priceView } from '../market/price-object';
 import { defaultStreamForSource } from '../streams/catalog';
 import { currentSeriesKey } from '../engine/market-identity';
 import { FALLBACK_MAJORS } from '../data/symbol-catalog';
+import { streamWireState } from '../streams/stream-live';
+import { useFps, type FpsSample } from './use-fps';
+import { fpsChipView, wireChipView, type WireChipInput } from './hud-model';
 
 // ── Click inspector (never hover) ─────────────────────────────────────
 
@@ -490,6 +493,73 @@ function PairMismatchFix() {
   );
 }
 
+/**
+ * WIRE chip — engine socket + AXB1 binary encoding health. Shows only once a
+ * live wire exists (a wire is built lazily on the first stream tick), so
+ * venue-only sessions and pyodide runs keep a quiet row. The value names the
+ * wire the data actually flows on; the tooltip carries every counter.
+ */
+function WireChip(props: {
+  inspector: ReturnType<typeof useHudInspector>;
+  snap: () => HudSnapshot;
+}) {
+  const now = useNow();
+  /** Wire snapshot polled on the clock — the wire is not a Solid store. */
+  const view = createMemo(() => {
+    const st = streamWireState();
+    if (!st) return null;
+    void now();
+    const input: WireChipInput = {
+      ...st.wire,
+      open: st.open,
+      reconnectAttempts: st.stats?.reconnectAttempts ?? 0,
+      lastFrameAt: st.wire.lastFrameAt,
+      now: now(),
+    };
+    return wireChipView(input);
+  });
+  return (
+    <Show when={view()}>
+      {(v) => (
+        <ChipShell
+          id="wire"
+          label="wire"
+          labelClass="is-word"
+          value={v().value}
+          state={v().state}
+          title={v().title}
+          inspector={props.inspector}
+          snap={props.snap}
+          testId="axis-hud-wire"
+        />
+      )}
+    </Show>
+  );
+}
+
+/** FPS chip — measured main-thread frame rate; idle (dim) while hidden. */
+function FpsChip(props: {
+  inspector: ReturnType<typeof useHudInspector>;
+  snap: () => HudSnapshot;
+}) {
+  const [sample, setSample] = createSignal<FpsSample>({ fps: 0, active: false, ring: [] });
+  useFps(setSample);
+  const view = createMemo(() => fpsChipView(sample().fps, sample().active));
+  return (
+    <ChipShell
+      id="fps"
+      label="FPS"
+      value={view().value}
+      state={view().state}
+      title={view().title}
+      valueClass="axis-hud-fps-val"
+      inspector={props.inspector}
+      snap={props.snap}
+      testId="axis-hud-fps"
+    />
+  );
+}
+
 /** Status-bar signal line: always-on Live + Last, attention chips only. */
 export const ConnectionHud: Component = (): JSX.Element => {
   const snap = useHudSnapshot();
@@ -505,6 +575,8 @@ export const ConnectionHud: Component = (): JSX.Element => {
     >
       <LiveBadge inspector={inspector} snap={snap} />
       <TickPulse inspector={inspector} snap={snap} />
+      <WireChip inspector={inspector} snap={snap} />
+      <FpsChip inspector={inspector} snap={snap} />
 
       {/* Attention chips — healthy planes render nothing. */}
       <FeedChip inspector={inspector} snap={snap} />

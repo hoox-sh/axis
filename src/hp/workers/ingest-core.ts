@@ -41,15 +41,40 @@ import type { Axb1Frame, Axb1OhlcvSnapshot, Axb1TipFields, Axb1Unknown } from '.
 import { INGEST_TIP_COALESCE_MS } from './protocol';
 
 /**
+ * Which wire produced a decoded batch: an AXB1 binary envelope or JSON text.
+ * Surfaced through the worker → host → wire snapshot so the HUD and MCP
+ * `stream.get` can say whether the binary encoding is actually flowing.
+ */
+export type WireKind = 'axb1' | 'json';
+
+/**
  * Outcome of decoding one inbound socket payload. `malformed` and
  * `unknown-opcode` are values, not throws: the worker keeps the socket up and
  * reports them so the host can degrade that subscription only.
  */
 export type IngestDecode =
   | { ok: true; kind: 'pong' }
+  | { ok: true; kind: 'frames'; frames: Redesign2Frame[]; wire: WireKind }
+  | { ok: true; kind: 'unknown-opcode'; opcode: number; id: string; seq: number; wire: WireKind }
+  | { ok: false; kind: 'malformed'; reason: string };
+
+/**
+ * Pre-stamp shape {@link mapAxb1} / `decodeJsonText` return; the public
+ * {@link decodeInbound} entry points add the transport wire kind.
+ */
+type RawDecode =
+  | { ok: true; kind: 'pong' }
   | { ok: true; kind: 'frames'; frames: Redesign2Frame[] }
   | { ok: true; kind: 'unknown-opcode'; opcode: number; id: string; seq: number }
   | { ok: false; kind: 'malformed'; reason: string };
+
+/** Attach the transport wire kind to the data-carrying decode variants. */
+function stampWire(decoded: RawDecode, wire: WireKind): IngestDecode {
+  if (decoded.ok && (decoded.kind === 'frames' || decoded.kind === 'unknown-opcode')) {
+    return { ...decoded, wire };
+  }
+  return decoded;
+}
 
 export { shouldAuthBlock } from '../../engine/frames';
 
@@ -305,7 +330,7 @@ function utf8From(raw: ArrayBuffer | ArrayBufferView): string {
   return new TextDecoder().decode(inboundBytes(raw));
 }
 
-function decodeJsonText(text: string, table: IngestCursorTable): IngestDecode {
+function decodeJsonText(text: string, table: IngestCursorTable): RawDecode {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -409,7 +434,15 @@ function barFromArrays(
 function snapshotBars(snap: Axb1OhlcvSnapshot): CursorBar[] {
   const bars: CursorBar[] = [];
   for (let i = 0; i < snap.count; i++) {
-    const bar = barFromArrays(snap.timeS[i], snap.open[i], snap.high[i], snap.low[i], snap.close[i], snap.volume[i], snap.priceScale);
+    const bar = barFromArrays(
+      snap.timeS[i],
+      snap.open[i],
+      snap.high[i],
+      snap.low[i],
+      snap.close[i],
+      snap.volume[i],
+      snap.priceScale,
+    );
     if (bar) bars.push(bar);
   }
   return bars;
@@ -419,7 +452,7 @@ function isAxb1Unknown(ax: Axb1Frame | Axb1Unknown): ax is Axb1Unknown {
   return 'unknown' in ax && ax.unknown === true;
 }
 
-export function mapAxb1(frame: Axb1Frame | Axb1Unknown, table: IngestCursorTable): IngestDecode {
+export function mapAxb1(frame: Axb1Frame | Axb1Unknown, table: IngestCursorTable): RawDecode {
   const id = table.resolveSubId(frame.subIdHash);
   const sessionId = table.resolveSession(frame.sessionHash);
   const ts = Number(frame.tsMs);
@@ -511,7 +544,10 @@ export function mapAxb1(frame: Axb1Frame | Axb1Unknown, table: IngestCursorTable
     }
     table.rememberId(id);
     table.rememberSession(sessionId);
-    table.rememberPlotKeys(id, ax.plots.map((p) => p.key));
+    table.rememberPlotKeys(
+      id,
+      ax.plots.map((p) => p.key),
+    );
     const prev = table.cursor(id);
     table.setCursor(id, {
       count: ax.count,
@@ -737,7 +773,15 @@ export function mapAxb1(frame: Axb1Frame | Axb1Unknown, table: IngestCursorTable
     const n = ax.count;
     const closedBars: CursorBar[] = [];
     for (let i = 0; i < n; i++) {
-      const bar = barFromArrays(ax.timeS[i], ax.open[i], ax.high[i], ax.low[i], ax.close[i], ax.volume[i], ax.priceScale);
+      const bar = barFromArrays(
+        ax.timeS[i],
+        ax.open[i],
+        ax.high[i],
+        ax.low[i],
+        ax.close[i],
+        ax.volume[i],
+        ax.priceScale,
+      );
       if (bar) closedBars.push(bar);
     }
     const lastClosed = closedBars.length ? (closedBars[closedBars.length - 1] as CursorBar) : null;
@@ -807,18 +851,18 @@ export function mapAxb1(frame: Axb1Frame | Axb1Unknown, table: IngestCursorTable
  * `type` and not a TextDecoder of the bytes.
  */
 export function decodeInbound(raw: unknown, table: IngestCursorTable): IngestDecode {
-  if (typeof raw === 'string') return decodeJsonText(raw, table);
+  if (typeof raw === 'string') return stampWire(decodeJsonText(raw, table), 'json');
   if (isBlob(raw)) return { ok: false, kind: 'malformed', reason: 'blob' };
   if (raw instanceof ArrayBuffer || ArrayBuffer.isView(raw)) {
     const view = inboundBytes(raw);
     if (looksLikeAxb1(view)) {
       try {
-        return mapAxb1(decodeFrame(axb1Bytes(view)), table);
+        return stampWire(mapAxb1(decodeFrame(axb1Bytes(view)), table), 'axb1');
       } catch (e) {
         return { ok: false, kind: 'malformed', reason: e instanceof Error ? e.message : 'axb1' };
       }
     }
-    return decodeJsonText(utf8From(view), table);
+    return stampWire(decodeJsonText(utf8From(view), table), 'json');
   }
   return { ok: false, kind: 'malformed', reason: 'type' };
 }
@@ -933,9 +977,11 @@ export class TipCoalescer {
   private readonly pending = new Map<string, Redesign2Frame>();
   private readonly chains = new Map<string, SeqChain>();
   private cancel: (() => void) | null = null;
+  /** Wire kind of the most recent push; posts with the flushed batch. */
+  private lastWire: WireKind | undefined;
 
   constructor(
-    private readonly emit: (frames: Redesign2Frame[]) => void,
+    private readonly emit: (frames: Redesign2Frame[], wire?: WireKind) => void,
     private readonly delayMs: number = INGEST_TIP_COALESCE_MS,
     private readonly schedule: (fn: () => void, ms: number) => () => void = (fn, ms) => {
       const t = setTimeout(fn, ms);
@@ -943,7 +989,8 @@ export class TipCoalescer {
     },
   ) {}
 
-  push(frames: Redesign2Frame[]): void {
+  push(frames: Redesign2Frame[], wire?: WireKind): void {
+    if (wire) this.lastWire = wire;
     const out: Redesign2Frame[] = [];
     for (const frame of frames) {
       if (isUnchangedFrame(frame)) {
@@ -982,7 +1029,7 @@ export class TipCoalescer {
       for (const prior of this.take(frame.id)) out.push(this.releaseSeq(prior));
       out.push(this.releaseSeq(frame));
     }
-    if (out.length) this.emit(out);
+    if (out.length) this.emit(out, this.lastWire);
   }
 
   flush(): void {
@@ -994,7 +1041,7 @@ export class TipCoalescer {
     if (!frames.length) return;
     const out: Redesign2Frame[] = [];
     for (const frame of frames) out.push(this.releaseSeq(frame));
-    this.emit(out);
+    this.emit(out, this.lastWire);
   }
 
   /** Extend the contiguous run. A hole marks the chain broken. */

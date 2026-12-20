@@ -117,7 +117,10 @@ beforeEach(() => {
   setEngineTransport('json');
   // The store is shared across test files in one process: pin the engine id
   // (the API key lives in that engine's config bag) and the chart identity.
-  setStore('activePlugins', reconcile({ ...(store.activePlugins ?? {}), engine: 'server' }) as never);
+  setStore(
+    'activePlugins',
+    reconcile({ ...(store.activePlugins ?? {}), engine: 'server' }) as never,
+  );
   setStore('engine', 'server');
   setStore('symbol', 'BTCUSDT');
   setStore('interval', '1m');
@@ -125,9 +128,12 @@ beforeEach(() => {
   setStore('bars', [bar(1000)]);
   setStore('rollingWindowBars', 10_000);
   setStore('endpoint', 'http://engine.test');
-  setStore('pluginsConfig', reconcile({
-    'engine:server': { endpoint: 'http://engine.test', apiKey: 'key-1' },
-  }) as never);
+  setStore(
+    'pluginsConfig',
+    reconcile({
+      'engine:server': { endpoint: 'http://engine.test', apiKey: 'key-1' },
+    }) as never,
+  );
   // The engine key is read from the secret vault first — put it there too so
   // the test does not depend on the legacy config bag.
   setEngineApiKey('server', 'key-1');
@@ -166,9 +172,15 @@ describe('scriptHistoryBars', () => {
     expect(scriptHistoryBars()).toBe(5000);
     // A 1-bar trim/grow must not change the subscribe depth (live-wire used to
     // bounce scripts to idle/released on history_bars flicker).
-    setStore('bars', Array.from({ length: 4999 }, (_, i) => bar(i + 1)));
+    setStore(
+      'bars',
+      Array.from({ length: 4999 }, (_, i) => bar(i + 1)),
+    );
     expect(scriptHistoryBars()).toBe(5000);
-    setStore('bars', Array.from({ length: 5000 }, (_, i) => bar(i + 1)));
+    setStore(
+      'bars',
+      Array.from({ length: 5000 }, (_, i) => bar(i + 1)),
+    );
     expect(scriptHistoryBars()).toBe(5000);
   });
 });
@@ -222,7 +234,11 @@ describe('verifyClosedBar', () => {
   it('falls back to the engine copy when both network tiers fail', async () => {
     const out = await verifyClosedBar(
       { seriesKey: 'k', symbol: 'BTCUSDT', interval: '1m', time: 1000, engineOhlcv: { ...OHLCV } },
-      { fetchKlines: async () => { throw new Error('offline'); } },
+      {
+        fetchKlines: async () => {
+          throw new Error('offline');
+        },
+      },
     );
     expect(out).toEqual({ result: 'match', verified: 'engine' });
   });
@@ -268,7 +284,9 @@ describe('the engine socket wire', () => {
     await until(() => ManualSocket.instances.length > 0);
     ManualSocket.instances[0]!.open();
     await until(() => ManualSocket.instances[0]!.frames().some((f) => f.type === 'subscribe'));
-    const subId = String(ManualSocket.instances[0]!.frames().find((f) => f.type === 'subscribe')?.id ?? '');
+    const subId = String(
+      ManualSocket.instances[0]!.frames().find((f) => f.type === 'subscribe')?.id ?? '',
+    );
     ManualSocket.instances[0]!.push({
       type: 'full',
       id: subId,
@@ -287,7 +305,9 @@ describe('the engine socket wire', () => {
     await until(() => ManualSocket.instances.length > 0);
     ManualSocket.instances[0]!.open();
     await until(() => ManualSocket.instances[0]!.frames().some((f) => f.type === 'subscribe'));
-    const subId = String(ManualSocket.instances[0]!.frames().find((f) => f.type === 'subscribe')?.id ?? '');
+    const subId = String(
+      ManualSocket.instances[0]!.frames().find((f) => f.type === 'subscribe')?.id ?? '',
+    );
     ManualSocket.instances[0]!.push({
       type: 'full',
       id: subId,
@@ -309,7 +329,9 @@ describe('the engine socket wire', () => {
     await until(() => ManualSocket.instances.length > 0);
     ManualSocket.instances[0]!.open();
     await until(() => ManualSocket.instances[0]!.frames().some((f) => f.type === 'subscribe'));
-    const subId = String(ManualSocket.instances[0]!.frames().find((f) => f.type === 'subscribe')?.id ?? '');
+    const subId = String(
+      ManualSocket.instances[0]!.frames().find((f) => f.type === 'subscribe')?.id ?? '',
+    );
     ManualSocket.instances[0]!.push({
       type: 'full',
       id: subId,
@@ -321,12 +343,14 @@ describe('the engine socket wire', () => {
     const evalPromise = streamEvalScript({ id: 'ind-1', code: 'plot(close)' } as never);
     await until(() =>
       ManualSocket.instances[0]!.frames().some(
-        (f) => f.type === 'subscribe' && (f.payload as { kind?: string } | undefined)?.kind === 'script',
+        (f) =>
+          f.type === 'subscribe' && (f.payload as { kind?: string } | undefined)?.kind === 'script',
       ),
     );
     const scriptSub = String(
       ManualSocket.instances[0]!.frames().find(
-        (f) => f.type === 'subscribe' && (f.payload as { kind?: string } | undefined)?.kind === 'script',
+        (f) =>
+          f.type === 'subscribe' && (f.payload as { kind?: string } | undefined)?.kind === 'script',
       )?.id ?? '',
     );
     ManualSocket.instances[0]!.push({
@@ -353,20 +377,20 @@ describe('the engine socket wire', () => {
       await until(() => ManualSocket.instances.length > 0);
       ManualSocket.instances[0]!.open();
       await until(() =>
-        ManualSocket.instances[0]?.frames().some(
-          (f) =>
-            f.type === 'subscribe' &&
-            (f.payload as { kind?: string } | undefined)?.kind === 'script',
-        ),
+        ManualSocket.instances[0]
+          ?.frames()
+          .some(
+            (f) =>
+              f.type === 'subscribe' &&
+              (f.payload as { kind?: string } | undefined)?.kind === 'script',
+          ),
       );
       const frame = ManualSocket.instances[0]!.frames().find(
         (f) =>
-          f.type === 'subscribe' &&
-          (f.payload as { kind?: string } | undefined)?.kind === 'script',
+          f.type === 'subscribe' && (f.payload as { kind?: string } | undefined)?.kind === 'script',
       );
       const payload = frame?.payload as
-        | { inputs?: Record<string, unknown>; meta?: { history_bars?: number } }
-        | undefined;
+        { inputs?: Record<string, unknown>; meta?: { history_bars?: number } } | undefined;
       expect(payload?.inputs).toEqual({ length: 20 });
       // Three painted bars must not freeze the script at that prefix — the
       // subscription covers the chart window the dataset will fill.
@@ -394,17 +418,18 @@ describe('the engine socket wire', () => {
     await until(() => ManualSocket.instances.length > 0);
     ManualSocket.instances[0]!.open();
     await until(() =>
-      ManualSocket.instances[0]?.frames().some(
-        (f) =>
-          f.type === 'subscribe' &&
-          (f.payload as { kind?: string } | undefined)?.kind === 'script',
-      ),
+      ManualSocket.instances[0]
+        ?.frames()
+        .some(
+          (f) =>
+            f.type === 'subscribe' &&
+            (f.payload as { kind?: string } | undefined)?.kind === 'script',
+        ),
     );
     const scriptSub = String(
       ManualSocket.instances[0]!.frames().find(
         (f) =>
-          f.type === 'subscribe' &&
-          (f.payload as { kind?: string } | undefined)?.kind === 'script',
+          f.type === 'subscribe' && (f.payload as { kind?: string } | undefined)?.kind === 'script',
       )?.id ?? '',
     );
     ManualSocket.instances[0]!.push({
@@ -426,19 +451,15 @@ describe('the engine socket wire', () => {
         (f) =>
           f.type === 'subscribe' &&
           (f.payload as { kind?: string } | undefined)?.kind === 'script' &&
-          (f.payload as { inputs?: Record<string, unknown> } | undefined)?.inputs?.length ===
-            50,
+          (f.payload as { inputs?: Record<string, unknown> } | undefined)?.inputs?.length === 50,
       ),
     );
     const subs = ManualSocket.instances[0]!.frames().filter(
       (f) =>
-        f.type === 'subscribe' &&
-        (f.payload as { kind?: string } | undefined)?.kind === 'script',
+        f.type === 'subscribe' && (f.payload as { kind?: string } | undefined)?.kind === 'script',
     );
     expect(subs.length).toBeGreaterThanOrEqual(2);
-    expect(
-      ManualSocket.instances[0]!.frames().some((f) => f.type === 'unsubscribe'),
-    ).toBe(true);
+    expect(ManualSocket.instances[0]!.frames().some((f) => f.type === 'unsubscribe')).toBe(true);
     const scriptSub2 = String(subs[subs.length - 1]!.id);
     ManualSocket.instances[0]!.push({
       type: 'full',
@@ -461,16 +482,17 @@ describe('the engine socket wire', () => {
     await until(() => ManualSocket.instances.length > 0);
     ManualSocket.instances[0]!.open();
     await until(() =>
-      ManualSocket.instances[0]?.frames().some(
-        (f) =>
-          f.type === 'subscribe' &&
-          (f.payload as { kind?: string } | undefined)?.kind === 'script',
-      ),
+      ManualSocket.instances[0]
+        ?.frames()
+        .some(
+          (f) =>
+            f.type === 'subscribe' &&
+            (f.payload as { kind?: string } | undefined)?.kind === 'script',
+        ),
     );
     const firstFrame = ManualSocket.instances[0]!.frames().find(
       (f) =>
-        f.type === 'subscribe' &&
-        (f.payload as { kind?: string } | undefined)?.kind === 'script',
+        f.type === 'subscribe' && (f.payload as { kind?: string } | undefined)?.kind === 'script',
     );
     expect(
       (firstFrame?.payload as { meta?: { history_bars?: number } } | undefined)?.meta?.history_bars,
@@ -491,17 +513,17 @@ describe('the engine socket wire', () => {
       code: 'plot(close)',
       inputValues: { length: 20 },
     } as never);
-    await until(() =>
-      ManualSocket.instances[0]!.frames().filter(
-        (f) =>
-          f.type === 'subscribe' &&
-          (f.payload as { kind?: string } | undefined)?.kind === 'script',
-      ).length >= 2,
+    await until(
+      () =>
+        ManualSocket.instances[0]!.frames().filter(
+          (f) =>
+            f.type === 'subscribe' &&
+            (f.payload as { kind?: string } | undefined)?.kind === 'script',
+        ).length >= 2,
     );
     const subs = ManualSocket.instances[0]!.frames().filter(
       (f) =>
-        f.type === 'subscribe' &&
-        (f.payload as { kind?: string } | undefined)?.kind === 'script',
+        f.type === 'subscribe' && (f.payload as { kind?: string } | undefined)?.kind === 'script',
     );
     expect(
       (subs[subs.length - 1]?.payload as { meta?: { history_bars?: number } } | undefined)?.meta
@@ -538,5 +560,52 @@ describe('stream wire helpers', () => {
   it('stops cleanly without a wire', () => {
     expect(() => streamStop()).not.toThrow();
     expect(streamWireState()).toBeNull();
+  });
+});
+
+// ── wire telemetry snapshot (wire chip / stream.get source) ─────────────────
+
+describe('wire telemetry snapshot', () => {
+  it('reports encoding, frame-kind counters and the transport after frames flow', async () => {
+    const tick = streamSeriesTick();
+    await until(() => ManualSocket.instances.length > 0);
+    const sock = ManualSocket.instances[0]!;
+    sock.open();
+    await until(() => sock.frames().some((f) => f.type === 'subscribe'));
+    const subId = String(sock.frames().find((f) => f.type === 'subscribe')?.id ?? '');
+    sock.push({
+      type: 'full',
+      id: subId,
+      sessionId: 's1',
+      seq: 1,
+      payload: { seriesKey: subId, count: 1, closed_upto: 1, bars: [bar(1000)] },
+    });
+    sock.push({
+      type: 'delta',
+      id: subId,
+      sessionId: 's1',
+      seq: 2,
+      payload: {
+        base_index: 0,
+        count: 2,
+        tail_len: 1,
+        closed_upto: 1,
+        forming: true,
+        bars: [bar(1060)],
+      },
+    });
+    await tick;
+    const st = streamWireState();
+    expect(st).not.toBeNull();
+    // ManualSocket is the direct JSON client: negotiated json, axb1 stays 0.
+    expect(st!.wire.encoding).toBe('json');
+    expect(st!.wire.transport).toBe('direct');
+    expect(st!.wire.axb1).toBe(0);
+    expect(st!.wire.json).toBeGreaterThan(0);
+    expect(st!.wire.fulls).toBe(1);
+    expect(st!.wire.deltas).toBe(1);
+    expect(st!.wire.lastFrameAt).not.toBeNull();
+    expect(st!.wire.seqGaps).toBe(0);
+    resetStreamWire();
   });
 });

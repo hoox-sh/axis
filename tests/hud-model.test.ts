@@ -509,3 +509,102 @@ describe('feedChipMeta — the opened panel lists the facts', () => {
     expect(rows).toContain('verified venue · independent');
   });
 });
+
+// ── wire + fps chips ────────────────────────────────────────────────────────
+
+import { fpsChipView, fpsTone, wireChipView, wireBinaryFlowing } from '../src/ui/hud-model';
+
+const WIRE_BASE = {
+  encoding: 'axb1-full' as const,
+  transport: 'worker' as const,
+  axb1: 0,
+  json: 0,
+  malformed: 0,
+  unknownOpcodes: 0,
+  deltas: 0,
+  fulls: 0,
+  closes: 0,
+  seqGaps: 0,
+  resyncs: 0,
+  jsonFallbacks: 0,
+  open: true,
+  reconnectAttempts: 0,
+  lastFrameAt: null as number | null,
+  now: 10_000,
+};
+
+describe('wireChipView — binary encoding, socket, delta envelope', () => {
+  it('says AXB1 (ok) only when binary envelopes actually decoded', () => {
+    const v = wireChipView({ ...WIRE_BASE, axb1: 42, json: 3, deltas: 30, lastFrameAt: 9_900 });
+    expect(v.value).toBe('AXB1');
+    expect(v.state).toBe('ok');
+    expect(v.title).toContain('42 axb1');
+    expect(v.title).toContain('deltas 30');
+    expect(v.title).toContain('encoding axb1-full');
+    expect(v.title).toContain('last frame 0s ago');
+  });
+
+  it('flags JSON as a fallback (warn) when axb1 was negotiated but never arrived', () => {
+    const v = wireChipView({ ...WIRE_BASE, json: 7, deltas: 5 });
+    expect(v.value).toBe('JSON');
+    expect(v.state).toBe('warn');
+    expect(v.title).toContain('no binary frame yet');
+  });
+
+  it('JSON on a JSON-negotiated wire is healthy, not a fallback', () => {
+    const v = wireChipView({ ...WIRE_BASE, encoding: 'json', json: 7 });
+    expect(v.value).toBe('json');
+    expect(v.state).toBe('ok');
+  });
+
+  it('pulses (load) while binary is negotiated but nothing has flowed', () => {
+    const v = wireChipView({ ...WIRE_BASE });
+    expect(v.value).toBe('—');
+    expect(v.state).toBe('load');
+  });
+
+  it('turns err when the socket is down after traffic', () => {
+    const v = wireChipView({ ...WIRE_BASE, axb1: 10, open: false });
+    expect(v.state).toBe('err');
+  });
+
+  it('keeps pulsing on a down socket that is reconnecting', () => {
+    const v = wireChipView({ ...WIRE_BASE, json: 2, open: false, reconnectAttempts: 3 });
+    expect(v.state).toBe('load');
+  });
+
+  it('seq gaps and malformed frames degrade an otherwise ok chip to warn', () => {
+    expect(wireChipView({ ...WIRE_BASE, axb1: 10, seqGaps: 2 }).state).toBe('warn');
+    expect(wireChipView({ ...WIRE_BASE, axb1: 10, malformed: 1 }).state).toBe('warn');
+  });
+
+  it('wireBinaryFlowing is false for zero envelopes', () => {
+    expect(wireBinaryFlowing({ axb1: 0 })).toBe(false);
+    expect(wireBinaryFlowing({ axb1: 1 })).toBe(true);
+  });
+});
+
+describe('fpsChipView / fpsTone', () => {
+  it('maps the tone bands', () => {
+    expect(fpsTone(0)).toBe('idle');
+    expect(fpsTone(29)).toBe('err');
+    expect(fpsTone(30)).toBe('warn');
+    expect(fpsTone(49)).toBe('warn');
+    expect(fpsTone(50)).toBe('ok');
+    expect(fpsTone(60)).toBe('ok');
+  });
+
+  it('renders the measured value, honest 0 while idle', () => {
+    expect(fpsChipView(58, true)).toEqual({
+      value: '58',
+      state: 'ok',
+      title: expect.stringContaining('58 fps'),
+    });
+    expect(fpsChipView(24, true).state).toBe('err');
+    expect(fpsChipView(0, false)).toEqual({
+      value: '0',
+      state: 'idle',
+      title: expect.stringContaining('idle'),
+    });
+  });
+});

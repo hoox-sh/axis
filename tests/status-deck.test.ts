@@ -311,3 +311,63 @@ describe('formatting', () => {
     expect(text).not.toContain('storage');
   });
 });
+
+// ── wire card (AXIS ↔ PYNE /ws/live + AXB1) ─────────────────────────────────
+
+describe('wire metrics — binary encoding, socket, delta envelope', () => {
+  const WIRE = {
+    open: true,
+    stats: { reconnectAttempts: 2 },
+    wire: {
+      encoding: 'axb1-full',
+      transport: 'worker',
+      axb1: 40,
+      json: 3,
+      malformed: 0,
+      unknownOpcodes: 0,
+      deltas: 30,
+      fulls: 2,
+      closes: 5,
+      seqGaps: 1,
+      resyncs: 1,
+      jsonFallbacks: 0,
+      lastFrameAt: NOW - 10_000,
+    },
+  };
+
+  it('maps the wire snapshot onto the deck card and the fps reading', () => {
+    const m = buildStatusMetrics(input({ wire: WIRE, fps: 57, fpsActive: true }));
+    expect(m.wire).toEqual({
+      encoding: 'axb1-full',
+      transport: 'worker',
+      open: true,
+      reconnectAttempts: 2,
+      axb1: 40,
+      json: 3,
+      deltas: 30,
+      fulls: 2,
+      closes: 5,
+      seqGaps: 1,
+      resyncs: 1,
+      jsonFallbacks: 0,
+      malformed: 0,
+      lastFrameAgeMs: 10_000, // now is fixed at 100_000 in the input helper
+      fps: 57,
+      fpsActive: true,
+    });
+  });
+
+  it('stays null without a wire and carries an idle fps reading', () => {
+    const m = buildStatusMetrics(input({ fps: 0, fpsActive: false }));
+    expect(m.wire).toBeNull();
+  });
+
+  it('renders the wire + fps lines in the plain-text snapshot', () => {
+    const m = buildStatusMetrics(input({ wire: WIRE, fps: 44, fpsActive: true }));
+    const text = formatStatusSnapshot(m);
+    expect(text).toContain('wire      axb1-full over worker · socket open');
+    expect(text).toContain('frames 40 axb1 / 3 json · deltas 30 · fulls 2 · closes 5');
+    expect(text).toContain('seq gaps 1');
+    expect(text).toContain('fps       44 fps');
+  });
+});

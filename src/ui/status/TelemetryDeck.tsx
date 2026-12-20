@@ -74,6 +74,16 @@ import {
 } from './status-metrics';
 import { useDatasetBarCount } from './use-dataset-bars';
 import { cleanupCollector } from '../../store/cleanup-collector';
+import { streamWireState } from '../../streams/stream-live';
+import { fpsSnapshot, useFps } from '../use-fps';
+
+/** FPS chip tone for the wire card row. */
+function fpsStateOf(fps: number, active: boolean): string {
+  if (!active) return 'idle';
+  if (fps >= 50) return 'ok';
+  if (fps >= 30) return 'warn';
+  return 'err';
+}
 
 /** Whole-percent helper for the depth card (`50%`, not `50.00%`). */
 function pctInt(v: number): string {
@@ -96,6 +106,8 @@ export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element
     stats: paintLatencyStats(),
     samples: paintLatencySamples(),
   });
+  const [fps, setFps] = createSignal(fpsSnapshot());
+  useFps(setFps);
 
   onSettled(() => {
     const cleanups = cleanupCollector();
@@ -178,6 +190,12 @@ export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element
       lastRun: (store.lastRun as RunResult | null) ?? null,
       strategy: strategy(),
       feed: store.live?.feeds?.[seriesKey()] ?? null,
+      wire: (() => {
+        void now();
+        return streamWireState();
+      })(),
+      fps: fps().fps,
+      fpsActive: fps().active,
       appStatus: store.status,
       now: now(),
     }),
@@ -415,6 +433,69 @@ export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element
               </div>
             </Show>
           </article>
+
+          {/* 2b — Wire / AXB1 / fps */}
+          <Show when={metrics().wire}>
+            {(w) => (
+              <article class="axis-tcard axis-tcard--wire" data-testid="axis-telemetry-wire">
+                <header class="axis-tcard-head">
+                  <span class="axis-tcard-eyebrow">Wire</span>
+                  <span
+                    class={['axis-tcard-note', w().axb1 > 0 ? 'text-accent-2' : 'text-orange']}
+                    title={`${w().axb1} AXB1 binary envelopes · ${w().json} JSON frames`}
+                  >
+                    {w().encoding} · {w().open ? 'socket open' : 'socket down'}
+                  </span>
+                </header>
+                <div class="axis-twire-grid">
+                  <span class="axis-twire-key">Frames</span>
+                  <span class="axis-twire-val">
+                    <b>{w().axb1}</b> axb1 · <b>{w().json}</b> json
+                  </span>
+                  <span class="axis-twire-key">Deltas</span>
+                  <span class="axis-twire-val">
+                    <b>{w().deltas}</b>
+                  </span>
+                  <span class="axis-twire-key">Fulls</span>
+                  <span class="axis-twire-val">
+                    <b>{w().fulls}</b>
+                  </span>
+                  <span class="axis-twire-key">Closes</span>
+                  <span class="axis-twire-val">
+                    <b>{w().closes}</b>
+                  </span>
+                  <span class="axis-twire-key">Transport</span>
+                  <span class="axis-twire-val">{w().transport}</span>
+                  <span class="axis-twire-key">Last frame</span>
+                  <span class="axis-twire-val">
+                    {w().lastFrameAgeMs != null ? `${formatAge(w().lastFrameAgeMs)} ago` : 'none'}
+                  </span>
+                </div>
+                <div class="axis-twire-health">
+                  <Show when={w().seqGaps > 0}>
+                    <span class="text-orange" title="Sequence gaps detected on the live wire">
+                      {w().seqGaps} seq gaps
+                    </span>
+                  </Show>
+                  <Show when={w().resyncs > 0}>
+                    <span class="text-orange">{w().resyncs} resyncs</span>
+                  </Show>
+                  <Show when={w().jsonFallbacks > 0}>
+                    <span class="text-orange">{w().jsonFallbacks} json fallbacks</span>
+                  </Show>
+                  <Show when={w().malformed > 0}>
+                    <span class="text-red">{w().malformed} malformed</span>
+                  </Show>
+                  <Show when={w().reconnectAttempts > 0}>
+                    <span>{w().reconnectAttempts} reconnects</span>
+                  </Show>
+                  <span class="axis-twire-fps" data-state={fpsStateOf(w().fps, w().fpsActive)}>
+                    <b>{w().fpsActive ? w().fps : '—'}</b> fps
+                  </span>
+                </div>
+              </article>
+            )}
+          </Show>
 
           {/* 3 — Data depth */}
           <article class="axis-tcard axis-tcard--depth" data-testid="axis-telemetry-depth">

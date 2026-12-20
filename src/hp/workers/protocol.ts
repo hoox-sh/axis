@@ -80,7 +80,15 @@ export type HostToIngest =
 export type IngestToHost =
   | { type: 'status'; status: 'connecting' | 'open' | 'closed' | 'error' }
   | { type: 'open'; first: boolean }
-  | { type: 'frames'; frames: Redesign2Frame[]; publishedAt?: number }
+  | {
+      type: 'frames';
+      frames: Redesign2Frame[];
+      publishedAt?: number;
+      /** Transport wire that produced this batch (`axb1` binary or `json` text). */
+      wire?: 'axb1' | 'json';
+      /** Cumulative per-wire envelope counts at post time. */
+      wireCounters?: { axb1: number; json: number };
+    }
   | { type: 'pong' }
   | { type: 'malformed'; reason: string }
   /** Unknown AXB1 opcode. The socket stays open; the host asks that sub for JSON. */

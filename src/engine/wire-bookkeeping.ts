@@ -41,6 +41,25 @@ export interface WireStats {
   stopped: boolean;
 }
 
+/**
+ * Wire-encoding counters a transport reports for the HUD / MCP `stream.get`.
+ * `axb1` counts decoded binary envelopes (worker transport only — the direct
+ * client is JSON), `json` counts decoded text frames. `transport` names who
+ * owns the socket. Never frame payloads.
+ */
+export interface WireCounters {
+  transport: 'direct' | 'worker';
+  axb1: number;
+  json: number;
+  malformed: number;
+  unknownOpcodes: number;
+}
+
+/** Snapshot fresh wire counters (callers pass their fields). */
+export function wireCountersSnapshot(c: WireCounters): WireCounters {
+  return { ...c };
+}
+
 /** Snapshot the counters into a fresh object (callers pass their fields). */
 export function wireStats(s: WireStats): WireStats {
   return {

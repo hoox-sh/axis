@@ -92,11 +92,19 @@ let openGen = 0;
 let sendHeld = false;
 /** Socket is up; `open` is deferred until `auth.ok` (never open unauthenticated). */
 let pendingOpen: { first: boolean; socket: WebSocket; authAttempts: number } | null = null;
+/** Envelopes decoded per wire kind — AXB1 binary vs JSON text. */
+const wireCounters = { axb1: 0, json: 0 };
 
-const coalescer = new TipCoalescer((frames) => {
+const coalescer = new TipCoalescer((frames, wire) => {
   // Stage mark for the §14.2 split: the worker clock shares its time origin
   // with the main thread for dedicated workers, so main can subtract this.
-  scope.postMessage({ type: 'frames', frames, publishedAt: performance.now() });
+  scope.postMessage({
+    type: 'frames',
+    frames,
+    publishedAt: performance.now(),
+    ...(wire ? { wire } : {}),
+    wireCounters: { ...wireCounters },
+  });
 }, INGEST_TIP_COALESCE_MS);
 
 function post(msg: IngestToHost): void {
@@ -231,6 +239,9 @@ function handleDecoded(decoded: IngestDecode): void {
     post({ type: 'malformed', reason: decoded.reason });
     return;
   }
+  if (decoded.kind === 'frames' || decoded.kind === 'unknown-opcode') {
+    wireCounters[decoded.wire] += 1;
+  }
   if (decoded.kind === 'unknown-opcode') {
     post({ type: 'unknown-opcode', opcode: decoded.opcode, id: decoded.id, seq: decoded.seq });
     return;
@@ -286,7 +297,7 @@ function handleDecoded(decoded: IngestDecode): void {
   const frames = sendHeld
     ? decoded.frames.filter((frame) => !isFormingTipFrame(frame))
     : decoded.frames;
-  if (frames.length) coalescer.push(frames);
+  if (frames.length) coalescer.push(frames, decoded.wire);
 }
 
 function handleRaw(raw: unknown): void {

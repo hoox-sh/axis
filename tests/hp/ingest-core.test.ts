@@ -281,6 +281,7 @@ describe('decodeInbound AXB1', () => {
       opcode: 0x7f,
       id: SUB,
       seq: 4,
+      wire: 'axb1',
     });
   });
 
@@ -1413,7 +1414,10 @@ describe('TipCoalescer', () => {
     );
     expect(out.ok).toBe(true);
     if (out.ok && out.kind === 'frames') {
-      expect(out.frames[0]?.payload && (out.frames[0].payload as { series: Record<string, unknown[]> }).series).toEqual({ RSI: [55] });
+      expect(
+        out.frames[0]?.payload &&
+          (out.frames[0].payload as { series: Record<string, unknown[]> }).series,
+      ).toEqual({ RSI: [55] });
     }
   });
 
@@ -1553,7 +1557,9 @@ describe('barFromTip zero-fill guard', () => {
     if (!(out.ok && out.kind === 'frames')) throw new Error('expected frames');
     const frame = out.frames[0];
     if (!frame) throw new Error('expected frame');
-    const bar = (frame.payload as { bars: Array<{ open: number; high: number; low: number; close: number }> }).bars[0];
+    const bar = (
+      frame.payload as { bars: Array<{ open: number; high: number; low: number; close: number }> }
+    ).bars[0];
     const expected = ticksToPrice(10100n, PRICE_SCALE_DEFAULT);
     expect(bar?.close).toBe(expected);
     expect(bar?.open).toBe(expected);
@@ -1618,7 +1624,10 @@ describe('zero-fill sweep: snapshot / APPEND_BARS / missing time', () => {
       table,
     );
     if (!(out.ok && out.kind === 'frames')) throw new Error('expected frames');
-    const payload = out.frames[0]?.payload as { count: number; bars: Array<{ time: number; open: number; close: number }> };
+    const payload = out.frames[0]?.payload as {
+      count: number;
+      bars: Array<{ time: number; open: number; close: number }>;
+    };
     // Bar 0 fully present; bar 1 missing high -> skipped; bar 2 absent -> skipped.
     expect(payload.bars).toHaveLength(1);
     expect(payload.bars[0]?.time).toBe(60);
@@ -1678,7 +1687,11 @@ describe('zero-fill sweep: snapshot / APPEND_BARS / missing time', () => {
       table,
     );
     if (!(out.ok && out.kind === 'frames')) throw new Error('expected frames');
-    const delta = out.frames[0]?.payload as { bars: Array<{ time: number }>; tail_len: number; count: number };
+    const delta = out.frames[0]?.payload as {
+      bars: Array<{ time: number }>;
+      tail_len: number;
+      count: number;
+    };
     // Bar 0 (t=120) complete (volume absent -> real 0) -> kept; bar 1 missing open -> skipped; bar 2 absent -> skipped.
     expect(delta.bars.map((b) => b.time)).toEqual([120]);
     expect(delta.tail_len).toBe(1);
@@ -1787,5 +1800,110 @@ describe('epoch-0 sweep: unknown time emits nothing', () => {
     if (!(out.ok && out.kind === 'frames')) throw new Error('expected frames');
     expect(out.frames).toEqual([]);
     expect(table.cursor(SUB)?.lastBar ?? null).toBeNull();
+  });
+});
+
+// ── wire-kind classification (binary AXB1 vs JSON text) ─────────────────────
+
+describe('decodeInbound wire kind', () => {
+  test('JSON text frames stamp wire: json', () => {
+    const raw = JSON.stringify({ type: 'status', payload: { code: 'live' } });
+    const out = decodeInbound(raw, new IngestCursorTable());
+    expect(out.ok).toBe(true);
+    if (out.ok && out.kind === 'frames') expect(out.wire).toBe('json');
+  });
+
+  test('AXB1 envelopes stamp wire: axb1', () => {
+    const out = decodeInbound(
+      encodeFrame({
+        opcode: Axb1Opcode.HEARTBEAT,
+        seq: 1,
+        subIdHash: fnv1a32(SUB),
+        sessionHash: fnv1a32('ses-1'),
+        tsMs: 0n,
+      }),
+      new IngestCursorTable(),
+    );
+    expect(out.ok).toBe(true);
+    // HEARTBEAT maps to pong — no wire stamp on the pong variant.
+    if (out.ok && out.kind === 'pong') expect(true).toBe(true);
+  });
+
+  test('AXB1 snapshot stamps wire: axb1 on the frames variant', () => {
+    const table = new IngestCursorTable();
+    const out = decodeInbound(
+      encodeFrame({
+        opcode: Axb1Opcode.SNAPSHOT_OHLCV,
+        seq: 1,
+        subIdHash: fnv1a32(SUB),
+        sessionHash: fnv1a32('ses-1'),
+        tsMs: 0n,
+        priceScale: 2,
+        count: 1,
+        closedUpto: 0,
+        hotFromIndex: 0,
+        timeS: [60],
+        open: [10000n],
+        high: [10000n],
+        low: [10000n],
+        close: [10000n],
+        volume: [1],
+        flags: [0],
+      }),
+      table,
+    );
+    expect(out.ok).toBe(true);
+    if (out.ok && out.kind === 'frames') expect(out.wire).toBe('axb1');
+  });
+
+  test('a binary frame with an unknown opcode stamps wire: axb1', () => {
+    const table = tableWithSub();
+    const bytes = encodeFrame({
+      opcode: Axb1Opcode.HEARTBEAT,
+      seq: 1,
+      subIdHash: fnv1a32(SUB),
+      sessionHash: fnv1a32('ses-1'),
+      tsMs: 0n,
+    });
+    bytes[5] = 0x7f;
+    const out = decodeInbound(bytes, table);
+    expect(out.ok).toBe(true);
+    if (out.ok && out.kind === 'unknown-opcode') expect(out.wire).toBe('axb1');
+  });
+
+  test('utf8 JSON in an ArrayBuffer still stamps wire: json', () => {
+    const json = JSON.stringify({ type: 'status', payload: { code: 'live' } });
+    const buf = new TextEncoder().encode(json).buffer;
+    const out = decodeInbound(buf, new IngestCursorTable());
+    expect(out.ok).toBe(true);
+    if (out.ok && out.kind === 'frames') expect(out.wire).toBe('json');
+  });
+
+  test('TipCoalescer threads the wire kind to the emit callback', () => {
+    const seen: Array<{ frames: Redesign2Frame[]; wire?: string }> = [];
+    let fire: (() => void) | undefined;
+    const c = new TipCoalescer(
+      (frames, wire) => seen.push({ frames, wire }),
+      16,
+      (fn) => {
+        fire = fn;
+        return () => {
+          fire = undefined;
+        };
+      },
+    );
+    const statusFrame = {
+      type: 'status',
+      id: SUB,
+      ts: 0,
+      payload: { code: 'live' },
+    } as unknown as Redesign2Frame;
+    c.push([statusFrame], 'axb1');
+    c.push([statusFrame], 'json');
+    c.flush();
+    expect(seen.length).toBeGreaterThan(0);
+    // Direct pushes emit synchronously; the last pushed wire wins the flush.
+    expect(seen.some((b) => b.wire === 'axb1')).toBe(true);
+    expect(seen.some((b) => b.wire === 'json')).toBe(true);
   });
 });

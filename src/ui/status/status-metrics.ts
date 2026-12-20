@@ -153,6 +153,32 @@ export interface ComposeFacts {
   storage: string;
 }
 
+/**
+ * Wire card facts — the engine socket, the AXB1 binary encoding, delta
+ * envelope traffic and the measured main-thread fps, in one card.
+ */
+export interface WireMetrics {
+  /** `axb1-full` | `axb1` | `json` — negotiated encoding. */
+  encoding: string;
+  transport: string;
+  open: boolean;
+  reconnectAttempts: number;
+  /** Binary AXB1 envelopes decoded. */
+  axb1: number;
+  /** JSON text frames decoded. */
+  json: number;
+  deltas: number;
+  fulls: number;
+  closes: number;
+  seqGaps: number;
+  resyncs: number;
+  jsonFallbacks: number;
+  malformed: number;
+  lastFrameAgeMs: number | null;
+  fps: number;
+  fpsActive: boolean;
+}
+
 /** Everything the deck renders. */
 export interface StatusMetrics {
   identity: StatusIdentity;
@@ -170,6 +196,8 @@ export interface StatusMetrics {
   feed: FeedMetrics | null;
   /** Engine compose facts, when the caller supplies a HUD snapshot. */
   compose: ComposeFacts | null;
+  /** Wire / AXB1 / delta-traffic card, when a live wire exists. */
+  wire: WireMetrics | null;
   health: SignalState;
 }
 
@@ -189,6 +217,28 @@ export interface StatusMetricsInput {
   lastRun?: RunResult | null;
   strategy?: StrategySummary | null;
   feed?: FeedSubscription | null;
+  /** Live-wire snapshot (`streamWireState()`); null keeps the card absent. */
+  wire?: {
+    open: boolean;
+    stats?: { reconnectAttempts?: number } | null;
+    wire: {
+      encoding: string;
+      transport: string;
+      axb1: number;
+      json: number;
+      malformed: number;
+      deltas: number;
+      fulls: number;
+      closes: number;
+      seqGaps: number;
+      resyncs: number;
+      jsonFallbacks: number;
+      lastFrameAt: number | null;
+    };
+  } | null;
+  /** Measured fps from the shared sampler. */
+  fps?: number;
+  fpsActive?: boolean;
   /** App status (`ready` / `loading` / `running` / `error`), when known. */
   appStatus?: string;
   /** Wall-clock ms used for freshness figures. */
@@ -472,6 +522,30 @@ export function buildStatusMetrics(input: StatusMetricsInput): StatusMetrics {
       }
     : null;
 
+  const wire: WireMetrics | null = input.wire
+    ? {
+        encoding: input.wire.wire.encoding,
+        transport: input.wire.wire.transport,
+        open: input.wire.open,
+        reconnectAttempts: input.wire.stats?.reconnectAttempts ?? 0,
+        axb1: input.wire.wire.axb1,
+        json: input.wire.wire.json,
+        deltas: input.wire.wire.deltas,
+        fulls: input.wire.wire.fulls,
+        closes: input.wire.wire.closes,
+        seqGaps: input.wire.wire.seqGaps,
+        resyncs: input.wire.wire.resyncs,
+        jsonFallbacks: input.wire.wire.jsonFallbacks,
+        malformed: input.wire.wire.malformed,
+        lastFrameAgeMs:
+          input.wire.wire.lastFrameAt != null
+            ? Math.max(0, now - input.wire.wire.lastFrameAt)
+            : null,
+        fps: Math.max(0, Math.round(input.fps ?? 0)),
+        fpsActive: input.fpsActive === true,
+      }
+    : null;
+
   const hud = input.hud ?? null;
   const storage = telemetry?.storage;
   const compose: ComposeFacts | null = hud
@@ -510,6 +584,7 @@ export function buildStatusMetrics(input: StatusMetricsInput): StatusMetrics {
     lastRun,
     strategy: input.strategy ?? null,
     feed,
+    wire,
     compose,
     health,
   };
@@ -551,6 +626,23 @@ export function formatStatusSnapshot(m: StatusMetrics): string {
   if (m.compose) {
     lines.push(
       `engine    ${m.compose.product} · ${m.compose.run} · ${m.compose.topology} · ${m.compose.mode} · ${m.compose.hop} · storage ${m.compose.storage}`,
+    );
+  }
+  if (m.wire) {
+    const w = m.wire;
+    lines.push(
+      `wire      ${w.encoding} over ${w.transport} · ${w.open ? 'socket open' : 'socket down'} · ` +
+        `frames ${w.axb1} axb1 / ${w.json} json · deltas ${w.deltas} · fulls ${w.fulls} · closes ${w.closes}` +
+        (w.seqGaps ? ` · seq gaps ${w.seqGaps}` : '') +
+        (w.resyncs ? ` · resyncs ${w.resyncs}` : '') +
+        (w.jsonFallbacks ? ` · json fallbacks ${w.jsonFallbacks}` : '') +
+        (w.malformed ? ` · malformed ${w.malformed}` : '') +
+        ` · last frame ${w.lastFrameAgeMs != null ? formatAge(w.lastFrameAgeMs) : 'none'}`,
+    );
+    lines.push(
+      `fps       ${w.fpsActive ? `${w.fps} fps` : 'idle'} · paint p95 ${formatLatency(
+        m.paintLatency.p95,
+      )} of ${m.paintLatency.budgetMs.toFixed(1)}ms frame`,
     );
   }
   if (m.lastRun) {

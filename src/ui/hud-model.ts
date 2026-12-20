@@ -44,7 +44,7 @@ export type ExecMode = 'interpret' | 'compile' | 'auto';
 export type PathClass = 'WS' | 'REST' | '—';
 
 /** Stable ids for the status-bar HUD chips; also the key for the click inspector. */
-export type HudChipId = 'live' | 'tick' | 'feed' | 'onc';
+export type HudChipId = 'live' | 'tick' | 'feed' | 'onc' | 'wire' | 'fps';
 
 /** Everything the HUD renders: chip axes, plugin identity, connection state, and detail copy. */
 export interface HudSnapshot {
@@ -564,6 +564,135 @@ export function feedChipMeta(opts: {
   return rows;
 }
 
+/** Inputs to {@link wireChipView}: the live-wire snapshot's `wire` block. */
+export interface WireChipInput {
+  /** Negotiated encoding: `axb1-full` | `axb1` | `json`. */
+  encoding: 'axb1-full' | 'axb1' | 'json';
+  transport: 'direct' | 'worker' | 'none';
+  /** Decoded AXB1 binary envelopes (worker transport only). */
+  axb1: number;
+  /** Decoded JSON text frames. */
+  json: number;
+  malformed: number;
+  unknownOpcodes: number;
+  deltas: number;
+  fulls: number;
+  closes: number;
+  seqGaps: number;
+  resyncs: number;
+  jsonFallbacks: number;
+  /** Socket open flag + reconnect attempts for tone mapping. */
+  open: boolean;
+  reconnectAttempts: number;
+  lastFrameAt: number | null;
+  now?: number;
+}
+
+/** Pure view for the WIRE chip (value / state / tooltip). */
+export interface WireChipView {
+  /** Encoding the data actually flows on: `AXB1` when binary is flowing. */
+  value: string;
+  state: 'idle' | 'ok' | 'warn' | 'err' | 'load';
+  title: string;
+}
+
+/** True when binary AXB1 envelopes have actually been decoded. */
+export function wireBinaryFlowing(input: Pick<WireChipInput, 'axb1'>): boolean {
+  return input.axb1 > 0;
+}
+
+/**
+ * WIRE chip content — is the binary encoding actually working?
+ *
+ * `AXB1` (green) when binary envelopes are decoded; `JSON` (amber) when the
+ * client negotiated `axb1-full` but no binary frame has arrived yet — the
+ * server-side flag is off or the wire fell back; `—` before anything flows.
+ * Socket problems win the tone: connecting pulses, a closed/errored socket
+ * that should be open turns red, and seq gaps surface in the tooltip.
+ */
+export function wireChipView(input: WireChipInput): WireChipView {
+  const binary = wireBinaryFlowing(input);
+  const negotiatedBinary = input.encoding !== 'json';
+  const now = input.now ?? Date.now();
+  const ageS =
+    input.lastFrameAt != null ? Math.max(0, Math.round((now - input.lastFrameAt) / 1000)) : null;
+
+  let value = binary ? 'AXB1' : input.json > 0 ? (negotiatedBinary ? 'JSON' : 'json') : '—';
+  let state: WireChipView['state'] = 'idle';
+
+  if (binary) {
+    state = 'ok';
+  } else if (input.json > 0) {
+    state = negotiatedBinary ? 'warn' : 'ok';
+  } else if (negotiatedBinary) {
+    state = 'load';
+  }
+
+  if (!input.open) {
+    if (input.reconnectAttempts > 0) state = 'load';
+    else if (input.json > 0 || input.axb1 > 0) state = 'err';
+    else state = 'idle';
+  }
+
+  if (input.seqGaps > 0 || input.malformed > 0) state = state === 'ok' ? 'warn' : state;
+
+  const parts: string[] = [
+    `encoding ${input.encoding}`,
+    `transport ${input.transport}`,
+    `frames ${input.axb1} axb1 · ${input.json} json`,
+    `deltas ${input.deltas} · fulls ${input.fulls} · closes ${input.closes}`,
+  ];
+  if (input.seqGaps) parts.push(`seq gaps ${input.seqGaps}`);
+  if (input.resyncs) parts.push(`resyncs ${input.resyncs}`);
+  if (input.jsonFallbacks) parts.push(`json fallbacks ${input.jsonFallbacks}`);
+  if (input.malformed) parts.push(`malformed ${input.malformed}`);
+  if (input.unknownOpcodes) parts.push(`unknown opcodes ${input.unknownOpcodes}`);
+  parts.push(ageS != null ? `last frame ${ageS}s ago` : 'no frame yet');
+  const head = binary
+    ? 'Binary AXB1 frames decoding — websocket live path healthy'
+    : negotiatedBinary
+      ? 'AXB1 negotiated — no binary frame yet (server binary wire off or falling back to JSON)'
+      : 'JSON wire — binary encoding not negotiated';
+  const title = `${head} · ${parts.join(' · ')}`;
+  return { value, state, title };
+}
+
+/** Pure view for the FPS chip. */
+export interface FpsChipView {
+  value: string;
+  state: 'idle' | 'ok' | 'warn' | 'err';
+  title: string;
+}
+
+/** Chip state thresholds: ≥50 green, ≥30 amber, below red, idle at 0. */
+export function fpsTone(fps: number): 'idle' | 'ok' | 'warn' | 'err' {
+  if (fps <= 0) return 'idle';
+  if (fps >= 50) return 'ok';
+  if (fps >= 30) return 'warn';
+  return 'err';
+}
+
+/**
+ * FPS chip content — the main-thread frame rate the chart actually gets.
+ * `fps 0` while the tab is backgrounded (rAF throttled) is honest, not broken.
+ */
+export function fpsChipView(fps: number, active: boolean): FpsChipView {
+  const value = active ? String(Math.round(fps)) : '0';
+  const state = active ? fpsTone(fps) : 'idle';
+  const head = active
+    ? fpsTone(fps) === 'ok'
+      ? 'Main-thread frame rate healthy'
+      : fpsTone(fps) === 'warn'
+        ? 'Main-thread frame rate below 60fps budget'
+        : 'Main-thread frame rate low — chart interactions may stutter'
+    : 'Frame sampler idle (tab hidden or no subscribers)';
+  return {
+    value,
+    state,
+    title: `${head} · ${Math.round(fps)} fps`,
+  };
+}
+
 /**
  * Which HUD inspector is open. Hover is not an event — the scanline never
  * opens a container on pointer-enter. Click/keyboard toggles; Esc/outside close.
@@ -615,6 +744,24 @@ export function hudChipHelp(id: HudChipId): { title: string; body: string } {
           'Status of the engine-owned datafeed subscription for this chart series\n' +
           '(`subscribe → status → full → delta → close`). Shown only while the\n' +
           'stream engine path is active.',
+      };
+    case 'wire':
+      return {
+        title: 'WIRE — /ws/live transport + AXB1',
+        body:
+          'Engine socket health and wire encoding. AXB1 means binary envelopes\n' +
+          'are decoding (worker transport); JSON means the text fallback — either\n' +
+          'the server binary flag is off or a resume could not replay. Delta,\n' +
+          'full and close counts, seq gaps and malformed frames are measured,\n' +
+          'not inferred.',
+      };
+    case 'fps':
+      return {
+        title: 'FPS — main-thread frame rate',
+        body:
+          'requestAnimationFrame rate over the last second — what the chart\n' +
+          'actually gets. 0 while the tab is backgrounded (rAF throttles) is\n' +
+          'honest, not an error. Amber under the 60fps budget, red below 30.',
       };
     default:
       return { title: id, body: '' };

@@ -480,7 +480,68 @@ describe('stream.get / stream.reset', () => {
     expect(r.scriptStatus).toEqual({});
     expect(r.live).toMatchObject({ active: false });
     expect(r.telemetry).toHaveProperty('stream');
+    // No wire yet is itself the answer ("why is there no subscription?").
+    expect(r.wire).toBeNull();
     expect('apiKey' in r).toBe(false);
+  });
+
+  it('exposes the wire-encoding block once a wire exists (axb1/json counters)', async () => {
+    // Drive one subscribe over the socket-level mock the live-wire suite uses,
+    // then read it back through MCP stream.get — the same surface agents get.
+    const { _setPrimaryWireForTests } = await import('../src/streams/stream-live');
+    const { StreamLiveWire } = await import('../src/engine/live-wire');
+    const frames: Array<Record<string, unknown>> = [];
+    const client = {
+      connect: async () => {},
+      disconnect: () => {},
+      isOpen: true,
+      subscribe: () => {},
+      resumeSubscription: () => {},
+      requestRepair: () => {},
+      unsubscribe: () => {},
+      awaitFrame: () => new Promise(() => {}),
+      onFrame: undefined,
+      addReconnectHandler: () => () => {},
+      stats: () => ({ open: true, openedOnce: true, reconnectAttempts: 0, stopped: false }),
+      wireCounters: () => ({
+        transport: 'worker' as const,
+        axb1: 12,
+        json: 2,
+        malformed: 0,
+        unknownOpcodes: 0,
+      }),
+    };
+    const wire = new StreamLiveWire(client, {
+      onStatus: () => {},
+      onSeriesFull: () => {},
+      onSeriesDelta: () => {},
+      onCloseVerified: () => {},
+    });
+    wire.ingest({
+      type: 'delta',
+      id: 'series:binance|spot|BTC/USDT|1m',
+      sessionId: 's1',
+      seq: 1,
+      payload: { base_index: 0, count: 1, tail_len: 1, closed_upto: 0, forming: true },
+    });
+    _setPrimaryWireForTests(wire);
+    try {
+      const r = (await invokeCapability('stream.get')) as CapResult;
+      expect(r.wire).not.toBeNull();
+      expect(r.wire.wire).toMatchObject({
+        axb1: 12,
+        json: 2,
+        deltas: 1,
+      });
+      expect(typeof r.wire.wire.encoding).toBe('string');
+      expect(r.wire.wire.lastFrameAt).not.toBeNull();
+      // And the log plane stays quiet about it — no errors were logged.
+      const logs = (await invokeCapability('logs.get', { level: 'error' })) as CapResult;
+      expect(Array.isArray(logs)).toBe(true);
+      expect(logs).toHaveLength(0);
+    } finally {
+      _setPrimaryWireForTests(null);
+    }
   });
 
   it('stream.reset reports the drop and why it did not resubscribe', async () => {
