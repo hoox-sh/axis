@@ -3,14 +3,20 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Run the PYNE Pro API with a deterministic fake exchange feed for AXIS e2e.
 
-Replaces only the CCXT provider factory; the series store, session routes and
-tick logic are the real PYNE code. Mints an API key on startup (the /data
-routes require one) and writes it next to the data dir as ``api_key.txt``.
+Replaces only the CCXT provider factory and the live feed factory; the series
+store, session routes, tick logic and live WS push path are the real PYNE
+code. Mints an API key on startup (the /data routes require one) and writes
+it next to the data dir as ``api_key.txt``.
 
-    PYNE_REPO_DIR=../pynescript PYNE_E2E_PORT=5055 python3 scripts/e2e/pyne-fake-feed.py
+    PYNE_REPO_DIR=../pynescript PYNE_E2E_PORT=5055 PYNE_AXB1_ENABLED=1 \
+      python3 scripts/e2e/pyne-fake-feed.py
     AXIS_PYNE_E2E_URL=http://127.0.0.1:5055 \
     AXIS_PYNE_E2E_API_KEY=$(cat /tmp/pyne-e2e-data/api_key.txt) \
-      bun test tests/integration/pyne-data-session.e2e.test.ts
+      bun test tests/integration/pyne-data-session.e2e.test.ts tests/integration/pyne-live-axb1.e2e.test.ts
+
+``PYNE_AXB1_ENABLED=1`` turns on the binary AXB1 wire on ``/ws/live`` —
+without it PYNE serves JSON frames and the AXB1 e2e degrades to the JSON
+contract.
 """
 
 import os
@@ -53,7 +59,60 @@ class FakeProvider:
         return out
 
 
-datafeed._make_provider = lambda exchange, credentials=None: FakeProvider(exchange)
+datafeed._make_provider = lambda exchange, credentials=None, market=None: FakeProvider(exchange)
+
+
+class FakeWatchFeed:
+    """REST-only live feed for the WS hub: streaming paths raise so the feed
+    manager's poll loop dispatches the same deterministic candles every few
+    seconds — exactly how a venue without CCXT Pro streaming is served.
+
+    This is what drives `/ws/live` script subscriptions end to end in the e2e
+    environment: poll batch → `apply_feed_candles` → `emit_push_frames` →
+    per-subscription AXB1 encode (PLOT_TIP / CLOSE_VERIFY / APPEND_BARS)."""
+
+    def __init__(self, exchange, **_):
+        self.exchange = exchange
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    async def supports_for_symbols(self):
+        raise NotImplementedError("fake feed has no fan-in streaming")
+
+    async def watch_ohlcv_for_symbols(self, pairs):
+        raise NotImplementedError("fake feed has no fan-in streaming")
+        yield  # pragma: no cover — makes this an async generator
+
+    async def watch_ohlcv(self, symbol, timeframe):
+        raise NotImplementedError("fake feed has no per-series streaming")
+        yield  # pragma: no cover — makes this an async generator
+
+    async def fetch_ohlcv(self, symbol, timeframe, since=None, limit=2):
+        step = STEP_S[timeframe] * 1000
+        now_ms = int(time.time() * 1000) // step * step
+        out = []
+        t = now_ms - (limit - 1) * step
+        while t <= now_ms:
+            i = t // step
+            base = 100 + (i % 97) * 0.5
+            out.append([t, base, base + 1, base - 1, base + 0.25, 10 + (i % 5)])
+            t += step
+        return out
+
+    async def close(self):
+        pass
+
+
+import backend.api.feed_manager as feed_manager  # noqa: E402
+
+# Drive the live WS hub with the same deterministic candles: without a fake
+# watch feed the e2e server has no market stream, so `/ws/live` script
+# subscriptions would snapshot but never push deltas (PLOT_TIP / CLOSE_VERIFY).
+feed_manager._MANAGER._feed_factory = lambda exchange, **_: FakeWatchFeed(exchange)
 
 from backend.app import app  # noqa: E402
 from backend.middleware.auth import reset_key_store  # noqa: E402
