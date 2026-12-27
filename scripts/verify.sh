@@ -27,7 +27,7 @@ FORMAT_CMD='bunx prettier --check .'
 LINT_CMD='bun run lint'
 TYPECHECK_CMD='bun run typecheck'
 TEST_CMD='bun run test'
-OKF_CMD='okn --no-telemetry validate --spec 0.2 okf'
+OKF_CMD='okn --no-telemetry validate --spec 0.2 okf && bun run okf:check'
 # /oo:commands
 # oo:custom — project-specific gate logic. Everything between the markers is
 # preserved verbatim on regeneration; keep hand-written checks here rather
