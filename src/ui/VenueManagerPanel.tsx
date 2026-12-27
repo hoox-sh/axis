@@ -44,6 +44,7 @@ import {
 } from 'solid-js';
 
 import { Modal } from './Modal';
+import { Button } from './kit';
 import { Icons } from './icons';
 import { HooxLoader } from './HooxLoader';
 import {
@@ -294,39 +295,39 @@ export const VenueManagerPanel = (): JSX.Element => {
         </span>
       </div>
       <div class="axis-vm-row-actions">
-        <button
-          type="button"
-          class="sc-btn sc-btn-ghost px-2 text-[0.85em]"
+        <Button
+          variant="ghost"
+          class="px-2 text-[0.85em]"
           onClick={() => recheckOne(row.target)}
           disabled={row.status === 'checking' || running()}
-          data-testid={`axis-vm-recheck-${row.target.key}`}
+          testId={`axis-vm-recheck-${row.target.key}`}
           title={`Recheck ${row.target.label}`}
         >
           Recheck
-        </button>
+        </Button>
         <Show
           when={!row.disabled}
           fallback={
-            <button
-              type="button"
-              class="sc-btn sc-btn-ghost px-2 text-[0.85em]"
+            <Button
+              variant="ghost"
+              class="px-2 text-[0.85em]"
               onClick={() => setVenueEnabledAndNotify(row.target.key, true)}
-              data-testid={`axis-vm-enable-${row.target.key}`}
+              testId={`axis-vm-enable-${row.target.key}`}
               title={`Show ${row.target.label} in the Venue picker`}
             >
               Enable
-            </button>
+            </Button>
           }
         >
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost px-2 text-[0.85em]"
+          <Button
+            variant="ghost"
+            class="px-2 text-[0.85em]"
             onClick={() => setVenueEnabledAndNotify(row.target.key, false)}
-            data-testid={`axis-vm-disable-${row.target.key}`}
+            testId={`axis-vm-disable-${row.target.key}`}
             title={`Hide ${row.target.label} from the Venue picker`}
           >
             Disable
-          </button>
+          </Button>
         </Show>
       </div>
     </li>
@@ -375,33 +376,30 @@ export const VenueManagerPanel = (): JSX.Element => {
       }
       footer={
         <div class="flex flex-1 min-w-0 items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            class="sc-btn sc-btn-primary px-3"
+          <Button
+            variant="primary"
+            class="px-3"
             onClick={() => void startCheck()}
             disabled={running()}
-            data-testid="axis-vm-recheck-all"
+            testId="axis-vm-recheck-all"
             title="Probe every venue in the current scope again"
+            icon={
+              <Show when={running()} fallback={<Icons.refresh />}>
+                <HooxLoader size="xs" />
+              </Show>
+            }
           >
-            <Show when={running()} fallback={<Icons.refresh />}>
-              <HooxLoader size="xs" />
-            </Show>
             {running() ? 'Checking…' : 'Recheck all'}
-          </button>
+          </Button>
           <p class="ax-hint axis-vm-summary m-0" role="status" data-testid="axis-vm-summary">
             {summary().available} available · {summary().unavailable} unavailable ·{' '}
             {summary().unknown} unknown
             <Show when={running()}> · checking…</Show>
           </p>
           <span class="flex-1" />
-          <button
-            type="button"
-            class="sc-btn px-3"
-            onClick={closeVenueManager}
-            data-testid="axis-vm-done"
-          >
+          <Button class="px-3" onClick={closeVenueManager} testId="axis-vm-done">
             Close
-          </button>
+          </Button>
         </div>
       }
     >

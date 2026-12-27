@@ -296,13 +296,13 @@
   font-variant-numeric: tabular-nums;
 }
 .ax-dsm-estimate.is-capped .ax-dsm-stat {
-  border-color: color-mix(in srgb, var(--color-warning, #e8b84a) 35%, var(--color-border-soft));
+  border-color: color-mix(in srgb, var(--color-warning) 35%, var(--color-border-soft));
 }
 .ax-dsm-note {
   margin: 0;
   padding: 3px 5px;
-  border-left: 2px solid color-mix(in srgb, var(--color-warning, #e8b84a) 55%, transparent);
-  color: var(--color-warning, #e8b84a);
+  border-left: 2px solid color-mix(in srgb, var(--color-warning) 55%, transparent);
+  color: var(--color-warning);
   font-size: 10px;
   line-height: 1.4;
 }
@@ -463,7 +463,7 @@
   --dsm-tone: var(--color-accent-2);
 }
 .ax-dsm-job.is-warn {
-  --dsm-tone: var(--color-warning, #e8b84a);
+  --dsm-tone: var(--color-warning);
 }
 .ax-dsm-job.is-bad {
   --dsm-tone: var(--color-red);

@@ -28,7 +28,7 @@ import { type Component, For, createSignal } from 'solid-js';
 import { setStatus } from '../store';
 import { reportUiError } from './boot-errors';
 import { Icons } from './icons';
-import { Button } from './kit';
+import { Button, Checkbox } from './kit';
 import { Popover } from './Popover';
 import {
   copyScreenshot,
@@ -87,16 +87,17 @@ export const ScreenshotMenu: Component = (): JSX.Element => {
 
   return (
     <div class="relative" data-testid="axis-screenshot-menu">
-      <button
+      <Button
+        variant="ghost"
         ref={btnEl}
-        type="button"
-        class={`sc-btn sc-btn-ghost sc-btn-icon ${open() ? 'is-active' : ''}`}
+        class={open() ? 'is-active' : ''}
         title="Screenshot — capture chart panes"
-        aria-label="Screenshot"
-        aria-haspopup="dialog"
-        aria-expanded={open() ? 'true' : 'false'}
-        data-testid="axis-btn-screenshot"
+        ariaLabel="Screenshot"
+        ariaHaspopup="dialog"
+        ariaExpanded={open()}
+        testId="axis-btn-screenshot"
         disabled={busy()}
+        icon={<Icons.screenshot />}
         onClick={() => {
           setOpen((o) => {
             const next = !o;
@@ -104,9 +105,7 @@ export const ScreenshotMenu: Component = (): JSX.Element => {
             return next;
           });
         }}
-      >
-        <Icons.screenshot />
-      </button>
+      />
 
       <Popover
         open={open()}
@@ -137,24 +136,22 @@ export const ScreenshotMenu: Component = (): JSX.Element => {
           </For>
         </div>
 
-        <label class="flex items-center gap-2 px-0.5 text-[11px] text-text-dim cursor-pointer">
-          <input
-            type="checkbox"
-            checked={opts().includeDrawings}
-            data-testid="axis-screenshot-drawings"
-            onChange={(e) => patch({ includeDrawings: e.currentTarget.checked })}
-          />
-          Include drawings
-        </label>
-        <label class="flex items-center gap-2 px-0.5 text-[11px] text-text-dim cursor-pointer">
-          <input
-            type="checkbox"
-            checked={opts().includeWatermark}
-            data-testid="axis-screenshot-watermark"
-            onChange={(e) => patch({ includeWatermark: e.currentTarget.checked })}
-          />
-          Watermark (symbol · time)
-        </label>
+        <Checkbox
+          bare
+          class="flex items-center gap-2 px-0.5 text-[11px] text-text-dim cursor-pointer"
+          checked={opts().includeDrawings}
+          testId="axis-screenshot-drawings"
+          label="Include drawings"
+          onChange={(checked) => patch({ includeDrawings: checked })}
+        />
+        <Checkbox
+          bare
+          class="flex items-center gap-2 px-0.5 text-[11px] text-text-dim cursor-pointer"
+          checked={opts().includeWatermark}
+          testId="axis-screenshot-watermark"
+          label="Watermark (symbol · time)"
+          onChange={(checked) => patch({ includeWatermark: checked })}
+        />
 
         <div class="flex items-center justify-between gap-2 px-0.5">
           <span class="text-[11px] text-text-dim">Scale</span>

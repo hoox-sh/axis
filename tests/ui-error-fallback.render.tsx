@@ -17,7 +17,8 @@ installMiniDom();
 
 const { render } = await import('@solidjs/web');
 const { Errored } = await import('solid-js');
-const { errorFallback, resolveBoundaryError } = await import('../src/ui/ErrorFallback');
+const { ErrorFallback, errorFallback, resolveBoundaryError } =
+  await import('../src/ui/ErrorFallback');
 
 function mount(node: () => unknown) {
   const host = document.createElement('div');
@@ -51,6 +52,12 @@ describe('ErrorFallback behind Solid 2 Errored', () => {
     const text = (fallback?.textContent ?? '').replace(/\s+/g, ' ');
     expect(text).toContain('kaboom from a dead chart host');
     expect(text).not.toContain('function');
+    // Migrated kit buttons keep their test ids, tone, and busy state.
+    const share = fallback?.querySelector('[data-testid="axis-error-share"]');
+    const reload = fallback?.querySelector('[data-testid="axis-error-reload"]');
+    expect(share?.localName).toBe('button');
+    expect(share?.getAttribute('aria-busy')).toBe('false');
+    expect(reload?.localName).toBe('button');
     view.dispose();
   });
 
@@ -80,5 +87,20 @@ describe('ErrorFallback behind Solid 2 Errored', () => {
     expect(resolveBoundaryError(err)).toBe(err);
     expect(resolveBoundaryError(() => err)).toBe(err);
     expect(resolveBoundaryError('string error')).toBe('string error');
+  });
+
+  it('renders the kit retry button when reset is supplied', async () => {
+    const view = mount(() => (
+      <ErrorFallback
+        error={new Error('boom')}
+        reset={true as unknown as () => void}
+        variant="inline"
+      />
+    ));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const retry = view.host.querySelector('[data-testid="axis-error-retry"]');
+    expect(retry?.localName).toBe('button');
+    expect(retry?.className).toContain('sc-btn sc-btn-primary');
+    view.dispose();
   });
 });

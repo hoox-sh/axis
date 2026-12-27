@@ -27,11 +27,20 @@
  * @module ui/SystemLogs
  */
 
-import { type Component, For, Show, createMemo, createSignal, onCleanup, createTrackedEffect } from 'solid-js';
+import {
+  type Component,
+  For,
+  Show,
+  createMemo,
+  createSignal,
+  onCleanup,
+  createTrackedEffect,
+} from 'solid-js';
 import { store, setStore, persist, clearLogs, isPanelOpen } from '../store';
 import type { LogEntry } from '../store/types';
 import { downloadAxisDebugLog, isAxisDebug, onAxisDebugChange } from '../debug';
 import { Icons } from './icons';
+import { Button } from './kit';
 import { copyToClipboard } from './clipboard';
 
 function formatTs(ts: number): string {
@@ -159,13 +168,13 @@ export const SystemLogs: Component = (): JSX.Element => {
       <div class="axis-logs-strip" data-axis-system-logs data-testid="axis-system-logs">
         {/* Collapsed header / expand toggle row */}
         <div class="flex items-center gap-2 px-2 min-h-8">
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost px-1.5 py-0.5 text-[10px] inline-flex items-center gap-1"
+          <Button
+            variant="ghost"
+            class="px-1.5 py-0.5 text-[10px] inline-flex items-center gap-1"
             onClick={toggleExpand}
             title={expanded() ? 'Collapse system logs' : 'Expand system logs'}
-            aria-expanded={(expanded()) ? 'true' : 'false'}
-            data-testid="axis-systemlogs-expand"
+            ariaExpanded={expanded()}
+            testId="axis-systemlogs-expand"
           >
             <Icons.scrollText size={13} />
             <span class="text-text-dim">System logs</span>
@@ -173,7 +182,7 @@ export const SystemLogs: Component = (): JSX.Element => {
               ({filtered() ? `${visible().length}/${store.logs.length}` : store.logs.length})
             </span>
             {expanded() ? <Icons.chevronDown size={12} /> : <Icons.chevronUp size={12} />}
-          </button>
+          </Button>
 
           <Show when={expanded()}>
             <select
@@ -244,34 +253,34 @@ export const SystemLogs: Component = (): JSX.Element => {
           </Show>
 
           <Show when={debugOn()}>
-            <button
-              type="button"
-              class="sc-btn sc-btn-ghost px-1.5 py-0.5"
+            <Button
+              variant="ghost"
+              class="px-1.5 py-0.5"
               title="Download rotating chart/engine debug log"
-              data-testid="axis-debug-log-download"
+              testId="axis-debug-log-download"
               onClick={() => downloadAxisDebugLog()}
-            >
-              <Icons.download size={13} />
-            </button>
+              icon={<Icons.download size={13} />}
+              iconOnly={false}
+            />
           </Show>
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost px-1.5 py-0.5"
+          <Button
+            variant="ghost"
+            class="px-1.5 py-0.5"
             title={filtered() ? 'Copy filtered logs' : 'Copy all system logs'}
             disabled={!visible().length}
             onClick={() => void copyAll()}
-          >
-            <Icons.copy size={13} />
-          </button>
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost px-1.5 py-0.5"
+            icon={<Icons.copy size={13} />}
+            iconOnly={false}
+          />
+          <Button
+            variant="ghost"
+            class="px-1.5 py-0.5"
             title="Clear system logs"
             disabled={!store.logs.length}
             onClick={() => clearLogs()}
-          >
-            <Icons.trash size={13} />
-          </button>
+            icon={<Icons.trash size={13} />}
+            iconOnly={false}
+          />
         </div>
 
         {/* Expanded body */}
@@ -324,16 +333,16 @@ export const SystemLogs: Component = (): JSX.Element => {
                         <span class="text-accent"> ×{entry.count}</span>
                       </Show>
                     </span>
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-ghost px-1 py-0 opacity-40 group-hover:opacity-100 flex-shrink-0"
+                    <Button
+                      variant="ghost"
+                      class="px-1 py-0 opacity-40 group-hover:opacity-100 flex-shrink-0"
                       title="Copy message to clipboard"
-                      data-testid="axis-log-copy-line"
+                      testId="axis-log-copy-line"
                       onClick={(e) => void copyLine(entry, e)}
                       onPointerDown={(e) => e.stopPropagation()}
-                    >
-                      <Icons.copy size={11} />
-                    </button>
+                      icon={<Icons.copy size={11} />}
+                      iconOnly={false}
+                    />
                   </div>
                 )}
               </For>

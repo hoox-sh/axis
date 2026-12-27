@@ -145,64 +145,12 @@ const SelectItem = (props: SelectItemProps) => {
   );
 };
 
-type SelectGroupProps = Omit<ComponentProps<typeof SelectPrimitive.SelectGroup>, 'class'> & {
-  class?: string;
-};
-const SelectGroup = (props: SelectGroupProps) => (
-  <SelectPrimitive.SelectGroup {...props} class={cn('py-[var(--ui-space-4)]', props.class)} />
-);
-
-type SelectGroupLabelProps = Omit<
-  ComponentProps<typeof SelectPrimitive.SelectGroupLabel>,
-  'class'
-> & {
-  class?: string;
-};
-const SelectGroupLabel = (props: SelectGroupLabelProps) => (
-  <SelectPrimitive.SelectGroupLabel
-    {...props}
-    class={cn(
-      'px-[var(--ui-space-8)] py-[var(--ui-space-4)] text-[length:var(--ui-label)] font-semibold text-[color:var(--foreground)]',
-      props.class,
-    )}
-  />
-);
-
-type SelectSeparatorProps = Omit<
-  ComponentProps<typeof SelectPrimitive.SelectSeparator>,
-  'class'
-> & {
-  class?: string;
-};
-const SelectSeparator = (props: SelectSeparatorProps) => (
-  <SelectPrimitive.SelectSeparator
-    {...props}
-    class={cn('my-[var(--ui-space-4)] h-px bg-[var(--border)]', props.class)}
-  />
-);
-
-export {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectGroupLabel,
-  SelectItem,
-  SelectLabel,
-  SelectSeparator,
-  selectContentClass,
-  selectItemClass,
-  selectTriggerClass,
-  SelectTrigger,
-  SelectValue,
-};
+export { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger, SelectValue };
 export type {
   SelectContentProps,
-  SelectGroupLabelProps,
-  SelectGroupProps,
   SelectItemProps,
   SelectLabelProps,
   SelectProps,
-  SelectSeparatorProps,
   SelectTriggerProps,
   SelectValueProps,
 };

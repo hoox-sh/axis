@@ -35,7 +35,13 @@ describe('Results overlay is split into subpages', () => {
   it('exports the subpage components', () => {
     expect(read('src/ui/results/EventsTab.tsx')).toContain('export function EventsTab(');
     expect(read('src/ui/results/SavedTab.tsx')).toContain('export function SavedTab(');
-    expect(read('src/ui/results/Sparkline.tsx')).toContain('export function Sparkline(');
+  });
+
+  it('renders the canonical kit Sparkline from ResultsModal', () => {
+    expect(read('src/ui/kit/Sparkline.tsx')).toContain('export const Sparkline');
+    const modal = read('src/ui/ResultsModal.tsx');
+    expect(modal).toContain('Sparkline');
+    expect(modal).not.toContain('./results/Sparkline');
   });
 
   it('keeps the formatting helpers Solid-free so they stay unit-testable', () => {

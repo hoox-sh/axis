@@ -31,7 +31,7 @@
  * @module ui/TopbarField
  */
 
-import { type Component, Show, omit } from 'solid-js';
+import { type Component, Show, createUniqueId, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
 /** Field kind rendered by {@link TopbarField}: text input, select, or static value. */
@@ -41,8 +41,12 @@ export type TopbarFieldVariant = 'input' | 'select' | 'static';
 export type TopbarFieldProps = {
   /** Uppercase integrated label text */
   label: string;
-  /** Control id (also wires label `for`) */
+  /** Control id (also wires label `for`; auto-generated when absent) */
   id?: string;
+  /** Forwarded as `aria-required` on input/select. */
+  ariaRequired?: boolean;
+  /** Forwarded as `aria-describedby` on input/select. */
+  ariaDescribedBy?: string;
   /** Tooltip on the field shell */
   title?: string;
   /** Extra classes on the field shell */
@@ -81,6 +85,8 @@ export const TopbarField: Component<TopbarFieldProps> = (props): JSX.Element => 
     props,
     'label',
     'id',
+    'ariaRequired',
+    'ariaDescribedBy',
     'title',
     'class',
     'testId',
@@ -101,8 +107,10 @@ export const TopbarField: Component<TopbarFieldProps> = (props): JSX.Element => 
     'controlRef',
   );
 
+  const uid = createUniqueId();
   const variant = () => props.variant ?? 'input';
-  const controlId = () => props.id;
+  const controlId = () => props.id ?? `axis-tf-${uid}`;
+  const labelId = () => `${uid}-label`;
   const controlClass = () =>
     [
       'axis-tb-field-control',
@@ -126,9 +134,18 @@ export const TopbarField: Component<TopbarFieldProps> = (props): JSX.Element => 
 
   return (
     <div class={shellClass()} title={props.title} {...rest}>
-      <label class="axis-tb-field-label" for={controlId() || undefined}>
-        {props.label}
-      </label>
+      <Show
+        when={variant() !== 'static'}
+        fallback={
+          <span class="axis-tb-field-label" id={labelId()}>
+            {props.label}
+          </span>
+        }
+      >
+        <label class="axis-tb-field-label" for={controlId()}>
+          {props.label}
+        </label>
+      </Show>
 
       <Show when={variant() === 'input'}>
         <input
@@ -142,6 +159,8 @@ export const TopbarField: Component<TopbarFieldProps> = (props): JSX.Element => 
           placeholder={props.placeholder}
           spellcheck={props.spellcheck}
           autocomplete={props.autocomplete as JSX.HTMLAutocomplete | undefined}
+          aria-required={props.ariaRequired ? 'true' : undefined}
+          aria-describedby={props.ariaDescribedBy}
           onInput={props.onInput}
           onChange={props.onChange as JSX.EventHandlerUnion<HTMLInputElement, Event> | undefined}
           onBlur={props.onBlur as JSX.EventHandlerUnion<HTMLInputElement, FocusEvent> | undefined}
@@ -157,6 +176,8 @@ export const TopbarField: Component<TopbarFieldProps> = (props): JSX.Element => 
           disabled={props.disabled}
           value={props.value as string | number | string[] | undefined}
           name={props.name}
+          aria-required={props.ariaRequired ? 'true' : undefined}
+          aria-describedby={props.ariaDescribedBy}
           onChange={props.onChange as JSX.EventHandlerUnion<HTMLSelectElement, Event> | undefined}
           onBlur={props.onBlur as JSX.EventHandlerUnion<HTMLSelectElement, FocusEvent> | undefined}
           ref={(el) => {
@@ -168,7 +189,13 @@ export const TopbarField: Component<TopbarFieldProps> = (props): JSX.Element => 
       </Show>
 
       <Show when={variant() === 'static'}>
-        <div id={controlId()} class={controlClass()} data-testid={props.testId}>
+        {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: static value is labelled by its visible span label */}
+        <div
+          id={controlId()}
+          class={controlClass()}
+          data-testid={props.testId}
+          aria-labelledby={labelId()}
+        >
           {props.children ?? props.value}
         </div>
       </Show>

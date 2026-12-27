@@ -33,7 +33,6 @@ describe('MCP chip source contract', () => {
     expect(chip).toContain('axis-mcp-activity');
     expect(chip).toContain('data-connect');
     expect(read('src/ui/McpHud.tsx')).toContain('McpChip');
-    expect(read('src/ui/McpConnectCta.tsx')).toContain('McpChip');
   });
 
   it('CSS covers both readings, the ping, and reduced motion', () => {

@@ -91,7 +91,7 @@ import {
   type BuiltinScript,
 } from '../indicators/builtins';
 import { Icons } from './icons';
-import { ScInput } from './kit';
+import { Button, ScInput } from './kit';
 import { HooxLoader } from './HooxLoader';
 import { FloatableShell } from './panels/FloatableShell';
 import { announce, announceError } from './sr-announce';
@@ -895,13 +895,9 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
                 <p class="ax-library-empty-sub">
                   Try a shorter term, a kind (rsi), or a category (volume).
                 </p>
-                <button
-                  type="button"
-                  class="sc-btn sc-btn-ghost ax-library-empty-btn"
-                  onClick={() => setQuery('')}
-                >
+                <Button variant="ghost" class="ax-library-empty-btn" onClick={() => setQuery('')}>
                   Clear search
-                </button>
+                </Button>
               </div>
             }
           >
@@ -1140,15 +1136,16 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
                 autocomplete="off"
                 ariaLabel="Script name"
               />
-              <button
+              <Button
                 type="submit"
-                class="sc-btn sc-btn-primary ax-library-save-btn"
+                variant="primary"
+                class="ax-library-save-btn"
                 disabled={busy()}
-                data-testid="axis-library-save"
+                testId="axis-library-save"
+                icon={<Icons.save size={12} />}
               >
-                <Icons.save size={12} />
                 {isGit() ? 'Save & commit' : 'Save to library'}
-              </button>
+              </Button>
             </div>
             <button
               type="button"
@@ -1169,17 +1166,17 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
                 onInput={(e) => setDesc(e.currentTarget.value)}
                 ariaLabel="Script description"
               />
-              <button
-                type="button"
-                class="sc-btn sc-btn-ghost ax-library-publish"
+              <Button
+                variant="ghost"
+                class="ax-library-publish"
                 disabled={busy()}
                 onClick={() => void onPublish()}
                 title="Publish library() as the next version folder (1, 2, 3, …) — importable as import ns/Name/ver"
-                data-testid="axis-library-publish"
+                testId="axis-library-publish"
+                icon={<Icons.upload size={12} />}
               >
-                <Icons.upload size={12} />
                 Publish library
-              </button>
+              </Button>
               <Show when={lastImport()}>
                 <p class="ax-library-import" data-testid="axis-library-import-snippet">
                   {lastImport()}
@@ -1314,22 +1311,24 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
                     files.
                   </p>
                   <div class="ax-library-empty-actions">
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-primary ax-library-empty-btn"
+                    <Button
+                      variant="primary"
+                      class="ax-library-empty-btn"
                       onClick={focusSaveName}
-                      data-testid="axis-library-empty-save"
+                      testId="axis-library-empty-save"
+                      icon={<Icons.save size={12} />}
                     >
-                      <Icons.save size={12} /> Save current editor
-                    </button>
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-ghost ax-library-empty-btn"
+                      Save current editor
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      class="ax-library-empty-btn"
                       onClick={() => fileInput?.click()}
-                      data-testid="axis-library-empty-import"
+                      testId="axis-library-empty-import"
+                      icon={<Icons.upload size={12} />}
                     >
-                      <Icons.upload size={12} /> Import…
-                    </button>
+                      Import…
+                    </Button>
                   </div>
                 </div>
               }
@@ -1343,16 +1342,16 @@ export const ScriptLibraryPanel: Component<ScriptLibraryPanelProps> = (props): J
                     </span>
                     <p class="ax-library-empty-title">No scripts match this filter</p>
                     <p class="ax-library-empty-sub">Clear the search or pick another kind.</p>
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-ghost ax-library-empty-btn"
+                    <Button
+                      variant="ghost"
+                      class="ax-library-empty-btn"
                       onClick={() => {
                         setQuery('');
                         setKind('all');
                       }}
                     >
                       Reset filters
-                    </button>
+                    </Button>
                   </div>
                 }
               >

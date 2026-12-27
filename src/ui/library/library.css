@@ -272,7 +272,7 @@
   gap: 7px;
   padding: 7px 7px 7px 10px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-panel);
   background: var(--color-bg-elev);
   text-align: left;
   min-width: 0;
@@ -317,7 +317,7 @@
 @media (hover: hover) {
   .ax-library-card:hover {
     transform: translateY(-1px);
-    box-shadow: 0 3px 10px color-mix(in srgb, #000 22%, transparent);
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--color-shadow) 22%, transparent);
   }
 }
 .ax-library-card-main {
@@ -501,7 +501,7 @@
   gap: 3px;
   padding: 2px 5px;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: var(--radius-input);
   background: transparent;
   color: var(--color-text-dim);
   font: inherit;
@@ -580,7 +580,7 @@
   align-items: flex-start;
   gap: 5px;
   padding: 3px 4px;
-  border-radius: 5px;
+  border-radius: var(--radius-input);
 }
 .ax-library-history-row:hover {
   background: var(--ax-lib-hover);
@@ -624,7 +624,7 @@
   gap: 5px;
   padding: 20px 14px;
   border: 1px dashed color-mix(in srgb, var(--color-border) 80%, transparent);
-  border-radius: 9px;
+  border-radius: var(--radius-panel);
   background: color-mix(in srgb, var(--color-bg-elev) 45%, transparent);
 }
 .ax-library-empty-icon {
@@ -740,7 +740,7 @@
   gap: 6px;
   padding: 8px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-panel);
   background: color-mix(in srgb, var(--color-bg-elev) 82%, transparent);
 }
 .ax-library-save-head {
@@ -831,7 +831,7 @@
   min-width: 0;
   padding: 3px 5px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 5px;
+  border-radius: var(--radius-input);
   background: color-mix(in srgb, var(--color-bg-elev) 60%, transparent);
 }
 .ax-library-published-name {
@@ -1012,7 +1012,7 @@
 .ax-library-empty {
   gap: 8px;
   padding: 16px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-panel);
 }
 .ax-library-empty-title {
   text-wrap: balance;

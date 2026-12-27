@@ -18,10 +18,11 @@
  * @module ui/kit/Input
  */
 
-import { Show, createSignal, onCleanup } from 'solid-js';
+import { Show, createSignal, onCleanup, useContext } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
 import { copyToClipboard } from '../clipboard';
+import { ScFieldContext } from '../Field';
 import { Icons } from '../icons';
 import { Kbd } from './Kbd';
 
@@ -54,6 +55,8 @@ export type ScInputProps = {
   testId?: string;
   /** Accessible name when no visible label wraps the control. */
   ariaLabel?: string;
+  /** Extra `aria-describedby` ids appended before any ScField hint/error ids. */
+  ariaDescribedBy?: string;
   /** Root class: the input when bare, the `.sc-input-shell` when adorned. */
   class?: string;
   ref?: (el: HTMLInputElement) => void;
@@ -84,6 +87,7 @@ export type ScInputProps = {
  * @returns A native `<input class="sc-input …">`, wrapped in `.sc-input-shell` when adorned.
  */
 export function ScInput(props: ScInputProps): JSX.Element {
+  const field = useContext(ScFieldContext);
   const [focused, setFocused] = createSignal(false);
   const [copied, setCopied] = createSignal(false);
   let inputEl: HTMLInputElement | undefined;
@@ -144,9 +148,12 @@ export function ScInput(props: ScInputProps): JSX.Element {
     copyTimer = setTimeout(() => setCopied(false), 1200);
   };
 
+  const describedBy = () =>
+    [props.ariaDescribedBy, field?.hintId, field?.errorId].filter(Boolean).join(' ') || undefined;
+
   const renderInput = () => (
     <input
-      id={props.id}
+      id={props.id ?? field?.controlId}
       type={props.type ?? 'text'}
       class={adorned() ? 'sc-input' : classes()}
       value={props.value}
@@ -163,7 +170,9 @@ export function ScInput(props: ScInputProps): JSX.Element {
       ref={setRef}
       data-testid={props.testId}
       aria-label={props.ariaLabel}
-      aria-invalid={props.invalid ? 'true' : undefined}
+      aria-invalid={props.invalid || field?.invalid ? 'true' : undefined}
+      aria-required={field?.required ? 'true' : undefined}
+      aria-describedby={describedBy()}
       aria-busy={props.busy ? 'true' : undefined}
       onInput={props.onInput}
       onChange={props.onChange}
@@ -185,7 +194,10 @@ export function ScInput(props: ScInputProps): JSX.Element {
 
   return (
     <Show when={adorned()} fallback={renderInput()}>
-      <div class={shellClasses()} data-invalid={props.invalid ? 'true' : undefined}>
+      <div
+        class={shellClasses()}
+        data-invalid={props.invalid || field?.invalid ? 'true' : undefined}
+      >
         <Show when={props.icon}>
           <span class="sc-input-adorn" aria-hidden="true">
             {props.icon}

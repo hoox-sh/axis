@@ -33,10 +33,6 @@ import type { DrawingLineStyle } from '../../drawing-types';
 export const StyleDivider: Component = (): JSX.Element => (
   <span class="axis-draw-style-sep" aria-hidden="true" />
 );
-/** Hairline separator inside a style-bar group. */
-export const StyleDividerThin: Component = (): JSX.Element => (
-  <span class="axis-draw-style-sep axis-draw-style-sep-thin" aria-hidden="true" />
-);
 
 /**
  * One palette swatch button.
@@ -45,18 +41,18 @@ export const StyleDividerThin: Component = (): JSX.Element => (
  * @param props.selected marks the current color (adds `is-active`)
  * @param props.onPick receives `color` on click
  */
-export const ColorSwatch: Component<{
+const ColorSwatch: Component<{
   color: string;
   selected: boolean;
   onPick: (color: string) => void;
 }> = (props): JSX.Element => (
   <button
     type="button"
-    class={["axis-draw-swatch", { 'is-active': props.selected }]}
+    class={['axis-draw-swatch', { 'is-active': props.selected }]}
     style={{ 'background-color': props.color }}
     title={props.color}
     aria-label={`Color ${props.color}`}
-    aria-pressed={(props.selected) ? 'true' : 'false'}
+    aria-pressed={props.selected ? 'true' : 'false'}
     onClick={() => props.onPick(props.color)}
   />
 );
@@ -105,13 +101,16 @@ export const WidthChip: Component<{
 }> = (props): JSX.Element => (
   <button
     type="button"
-    class={["axis-draw-chip", {
-      'is-active': props.active,
-      'is-pressed': props.active,
-    }]}
+    class={[
+      'axis-draw-chip',
+      {
+        'is-active': props.active,
+        'is-pressed': props.active,
+      },
+    ]}
     title={`Width ${props.width}`}
     aria-label={`Line width ${props.width}`}
-    aria-pressed={(props.active) ? 'true' : 'false'}
+    aria-pressed={props.active ? 'true' : 'false'}
     onClick={() => props.onPick(props.width)}
   >
     {props.width === 1.5 ? '1½' : props.width}
@@ -126,10 +125,10 @@ export const LineStyleChip: Component<{
 }> = (props): JSX.Element => (
   <button
     type="button"
-    class={["axis-draw-chip is-line", { 'is-active': props.active }]}
+    class={['axis-draw-chip is-line', { 'is-active': props.active }]}
     title={props.style}
     aria-label={`Line style ${props.style}`}
-    aria-pressed={(props.active) ? 'true' : 'false'}
+    aria-pressed={props.active ? 'true' : 'false'}
     onClick={() => props.onPick(props.style)}
   >
     <span class="axis-draw-line-preview" data-style={props.style} aria-hidden="true" />
@@ -150,7 +149,7 @@ export const ToggleChip: Component<{
     class={[`axis-draw-chip${props.class ? ` ${props.class}` : ''}`, { 'is-active': props.active }]}
     title={props.title}
     aria-label={props.title}
-    aria-pressed={(props.active) ? 'true' : 'false'}
+    aria-pressed={props.active ? 'true' : 'false'}
     onClick={props.onToggle}
   >
     {props.label}

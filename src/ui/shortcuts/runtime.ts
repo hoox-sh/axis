@@ -124,7 +124,7 @@ function isInOpenDialog(target: EventTarget | null): boolean {
   }
   // Explicit modal/dialog sentinel — keep Escape / overlay keys from leaking.
   return !!document.querySelector(
-    '[role="dialog"][aria-modal="true"], dialog[open], [data-testid="axis-command-palette"], [data-testid="axis-command-palette-backdrop"]',
+    '[role="dialog"], dialog[open], [data-testid="axis-command-palette"], [data-testid="axis-command-palette-backdrop"]',
   );
 }
 

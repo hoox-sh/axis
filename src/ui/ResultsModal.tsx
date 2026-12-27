@@ -55,12 +55,12 @@ import { summarizeSeries } from '../results/overlay';
 import { reapplyTradeMarkersFromStore } from '../results/reapply-markers';
 import { downloadText } from './results/format';
 import { onResultsTabRequest, takePendingResultsTab } from './results/tab-request';
-import { Sparkline } from './results/Sparkline';
 import { EventsTab } from './results/EventsTab';
 import { SavedTab } from './results/SavedTab';
 import { windowAxisFromMeta } from '../results/window-axis';
 import { getManager } from '../chart/manager-access';
 import { Icons } from './icons';
+import { Checkbox, Sparkline } from './kit';
 import { Spinner } from './Spinner';
 import { StudioButton, StudioFooter, StudioJson, StudioStat, StudioTabs } from './studio';
 import { StrategyReport } from './StrategyReport';
@@ -369,19 +369,18 @@ export const ResultsModal: Component = (): JSX.Element => {
                 </p>
               </div>
               <div class="ax-page-header-actions">
-                <label
+                <Checkbox
+                  bare
                   class="ax-toggle ax-results-autotoggle"
                   title="Automatically open this panel when a strategy() script finishes running"
-                >
-                  <input
-                    type="checkbox"
-                    checked={store.resultsAutoOpen}
-                    onChange={(e) => setStore('resultsAutoOpen', e.currentTarget.checked)}
-                  />
-                  <span>
-                    <span class="ax-toggle-title">Auto-open on strategies</span>
-                  </span>
-                </label>
+                  checked={store.resultsAutoOpen}
+                  onChange={(checked) => setStore('resultsAutoOpen', checked)}
+                  label={
+                    <span>
+                      <span class="ax-toggle-title">Auto-open on strategies</span>
+                    </span>
+                  }
+                />
                 <ScriptRunSelect testId="axis-results-script" variant="studio" />
                 <Show when={supportsRunResults()}>
                   <div class="ax-inline" data-testid="axis-results-saved-badge-row">
@@ -491,7 +490,12 @@ export const ResultsModal: Component = (): JSX.Element => {
                                     {s().count} pts · last {formatNum(s().last ?? undefined)}
                                   </span>
                                 </div>
-                                <Sparkline data={p.data} positive={positive()} />
+                                <Sparkline
+                                  values={p.data}
+                                  tone={positive() ? 'up' : 'down'}
+                                  height={56}
+                                  class="ax-plot-spark"
+                                />
                                 <div class="ax-plot-stats">
                                   <span class="ax-plot-stat">
                                     <span class="ax-plot-stat-k">min</span>

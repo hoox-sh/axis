@@ -107,7 +107,7 @@ import { startWatchlistQuotes } from '../data/watchlist-live';
 import { withChartPrice } from '../market/price-object';
 import { createAlert, listAlerts, subscribeAlerts, type AlertKind } from '../alerts';
 import { Icons } from './icons';
-import { ScInput } from './kit';
+import { Button, ScInput } from './kit';
 import { dismissOnOutside } from './dismiss-on-outside';
 import { bigPriceSizeClass, formatCompactVolume, rangePercent } from './watchlist-row';
 import { FloatableShell } from './panels/FloatableShell';
@@ -1142,6 +1142,36 @@ export const Watchlist: Component = (): JSX.Element => {
     };
   });
 
+  // Non-modal focus rule: focus the price field on open, and return focus to
+  // the alert row on close only when focus is still inside the pop or on body.
+  createTrackedEffect(() => {
+    if (!alertSym()) return;
+    const anchor = alertAnchorEl;
+    queueMicrotask(() => {
+      const pop = alertPopEl;
+      if (!pop) return;
+      const input = pop.querySelector(
+        '[data-testid="axis-watchlist-alert-price"]',
+      ) as HTMLElement | null;
+      try {
+        (input ?? pop).focus();
+      } catch {
+        /* jsdom / unmounted */
+      }
+    });
+    return () => {
+      const active = typeof document !== 'undefined' ? document.activeElement : null;
+      const inside = !!(alertPopEl && active && alertPopEl.contains(active));
+      const onBody = !active || active === document.body;
+      if (!inside && !onBody) return;
+      try {
+        anchor?.focus();
+      } catch {
+        /* ignore */
+      }
+    };
+  });
+
   const commitAlert = () => {
     const sym = alertSym();
     if (!sym) return;
@@ -1393,26 +1423,20 @@ export const Watchlist: Component = (): JSX.Element => {
               />
             </button>
           </Show>
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost px-1"
+          <Button
+            variant="ghost"
+            class="px-1"
             title="New watchlist"
-            aria-label="New watchlist"
-            data-testid="axis-watchlist-new"
+            ariaLabel="New watchlist"
+            testId="axis-watchlist-new"
             onClick={() => onNewList()}
-          >
-            <Icons.plus size={12} />
-          </button>
-          <button
-            type="button"
-            class={[
-              'sc-btn sc-btn-ghost px-1',
-              {
-                'text-accent': effectEnabled('watchlist.tick'),
-                'text-text-faint': !effectEnabled('watchlist.tick'),
-              },
-            ]}
-            aria-pressed={effectEnabled('watchlist.tick') ? 'true' : 'false'}
+            icon={<Icons.plus size={12} />}
+            iconOnly={false}
+          />
+          <Button
+            variant="ghost"
+            class={`px-1 ${effectEnabled('watchlist.tick') ? 'text-accent' : 'text-text-faint'}`}
+            ariaPressed={effectEnabled('watchlist.tick')}
             title={
               prefersReducedMotion()
                 ? 'Tick flash stays off while reduced motion is on'
@@ -1420,14 +1444,12 @@ export const Watchlist: Component = (): JSX.Element => {
                   ? 'Tick flash on'
                   : 'Tick flash off'
             }
-            aria-label={
-              effectEnabled('watchlist.tick') ? 'Disable tick flash' : 'Enable tick flash'
-            }
-            data-testid="axis-watchlist-tick-flash"
+            ariaLabel={effectEnabled('watchlist.tick') ? 'Disable tick flash' : 'Enable tick flash'}
+            testId="axis-watchlist-tick-flash"
             onClick={() => setEffectEnabled('watchlist.tick', !effectEnabled('watchlist.tick'))}
-          >
-            <Icons.zap size={12} />
-          </button>
+            icon={<Icons.zap size={12} />}
+            iconOnly={false}
+          />
           <Show when={modeLabel()}>
             <span
               class="inline-flex items-center gap-1 px-0.5 ml-auto"
@@ -1633,13 +1655,13 @@ export const Watchlist: Component = (): JSX.Element => {
                   No symbols in {activeList()?.name ?? 'this watchlist'}
                 </p>
                 <p class="axis-wl-empty-sub">Add one below, or browse the venue’s symbols.</p>
-                <button
-                  type="button"
-                  class="sc-btn sc-btn-ghost"
+                <Button
+                  variant="ghost"
                   onClick={() => setBrowseOpen(true)}
+                  icon={<Icons.search size={11} />}
                 >
-                  <Icons.search size={11} /> Browse symbols
-                </button>
+                  Browse symbols
+                </Button>
               </div>
             }
           >
@@ -1792,9 +1814,16 @@ export const Watchlist: Component = (): JSX.Element => {
               role="dialog"
               aria-label={`Alert ${sym()}`}
               data-testid="axis-watchlist-alert-pop"
+              tabindex={-1}
               style={{
                 top: `${alertPopPos().top}px`,
                 left: `${alertPopPos().left}px`,
+              }}
+              onKeyDown={(e) => {
+                if (e.key !== 'Escape') return;
+                e.preventDefault();
+                e.stopPropagation();
+                closeAlert();
               }}
             >
               <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -1811,25 +1840,23 @@ export const Watchlist: Component = (): JSX.Element => {
                       {fmtPrice(alertLastPrice())}
                     </span>
                   </Show>
-                  <button
-                    type="button"
-                    class="sc-btn sc-btn-ghost px-1"
-                    aria-label="Close"
+                  <Button
+                    variant="ghost"
+                    class="px-1"
+                    ariaLabel="Close"
                     onClick={() => closeAlert()}
-                  >
-                    <Icons.x size={12} />
-                  </button>
+                    icon={<Icons.x size={12} />}
+                    iconOnly={false}
+                  />
                 </span>
               </div>
               <div class="flex items-center gap-1 mb-1.5">
                 <For each={ALERT_KIND_OPTS}>
                   {(opt) => (
-                    <button
-                      type="button"
-                      class={`sc-btn sc-btn-ghost text-[10px] px-1.5 h-6 min-h-6 ${
-                        alertKind() === opt.id ? 'is-active' : ''
-                      }`}
-                      aria-pressed={alertKind() === opt.id ? 'true' : 'false'}
+                    <Button
+                      variant="ghost"
+                      class="text-[10px] px-1.5 h-6 min-h-6"
+                      active={alertKind() === opt.id}
                       title={
                         opt.id === 'price_cross'
                           ? 'Fires when price crosses the level in either direction'
@@ -1840,22 +1867,22 @@ export const Watchlist: Component = (): JSX.Element => {
                       onClick={() => setAlertKind(opt.id)}
                     >
                       {opt.label}
-                    </button>
+                    </Button>
                   )}
                 </For>
               </div>
               <div class="flex items-center gap-1 mb-1.5">
                 <For each={alertQuickFills()}>
                   {(q) => (
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-ghost text-[10px] px-1.5 h-6 min-h-6 flex-1"
+                    <Button
+                      variant="ghost"
+                      class="text-[10px] px-1.5 h-6 min-h-6 flex-1"
                       title={q.title}
-                      data-testid={`axis-watchlist-alert-quick-${q.id}`}
+                      testId={`axis-watchlist-alert-quick-${q.id}`}
                       onClick={() => setAlertPrice(q.value)}
                     >
                       {q.label}
-                    </button>
+                    </Button>
                   )}
                 </For>
               </div>
@@ -1894,15 +1921,15 @@ export const Watchlist: Component = (): JSX.Element => {
                   {alertError()}
                 </div>
               </Show>
-              <button
-                type="button"
-                class="sc-btn sc-btn-primary w-full h-7 min-h-7 text-[11px]"
-                data-testid="axis-watchlist-alert-create"
+              <Button
+                variant="primary"
+                class="w-full h-7 min-h-7 text-[11px]"
+                testId="axis-watchlist-alert-create"
                 disabled={!alertValid()}
                 onClick={() => commitAlert()}
               >
                 Create alert
-              </button>
+              </Button>
               <Show when={symbolAlertCount() > 0}>
                 <button
                   type="button"

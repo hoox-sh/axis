@@ -24,111 +24,48 @@
 
 // ── Class merge + solid-ui copy-in primitives ──────────────────────────────
 export { cn } from './cn';
-export {
-  Dialog as DialogRoot,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogOverlay,
-  DialogTitle,
-  DialogTrigger,
-} from './solid/dialog';
+export { Dialog as DialogRoot, DialogContent, DialogOverlay, DialogTitle } from './solid/dialog';
 export type {
-  DialogCloseProps,
   DialogContentProps,
-  DialogDescriptionProps,
-  DialogFooterProps,
-  DialogHeaderProps,
   DialogOverlayProps,
   DialogProps,
   DialogTitleProps,
-  DialogTriggerProps,
 } from './solid/dialog';
-export {
-  Popover as PopoverRoot,
-  PopoverArrow,
-  PopoverCloseButton,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from './solid/popover';
-export type {
-  PopoverArrowProps,
-  PopoverCloseButtonProps,
-  PopoverContentProps,
-  PopoverDescriptionProps,
-  PopoverHeaderProps,
-  PopoverProps as SolidPopoverProps,
-  PopoverTitleProps,
-  PopoverTriggerProps,
-} from './solid/popover';
+export { Popover as PopoverRoot, PopoverContent } from './solid/popover';
+export type { PopoverContentProps, PopoverProps as SolidPopoverProps } from './solid/popover';
 export {
   ContextMenu as ContextMenuRoot,
   ContextMenuCheckboxItem,
   ContextMenuContent,
-  ContextMenuGroup,
   ContextMenuItem,
-  ContextMenuLabel,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
   ContextMenuSeparator,
-  ContextMenuShortcut,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
-  ContextMenuTrigger,
 } from './solid/context-menu';
 export type {
   ContextMenuCheckboxItemProps,
   ContextMenuContentProps,
-  ContextMenuGroupProps,
   ContextMenuItemProps,
-  ContextMenuLabelProps,
   ContextMenuProps as SolidContextMenuProps,
   ContextMenuRadioGroupProps,
   ContextMenuRadioItemProps,
   ContextMenuSeparatorProps,
-  ContextMenuShortcutProps,
-  ContextMenuSubContentProps,
-  ContextMenuSubProps,
-  ContextMenuSubTriggerProps,
-  ContextMenuTriggerProps,
 } from './solid/context-menu';
-export {
-  Tabs as TabsRoot,
-  TabsContent,
-  TabsList,
-  tabsListClass,
-  tabsTriggerClass,
-  TabsTrigger,
-} from './solid/tabs';
-export type { TabsContentProps, TabsListProps, TabsProps, TabsTriggerProps } from './solid/tabs';
+export { Tabs as TabsRoot, TabsList, TabsTrigger } from './solid/tabs';
+export type { TabsListProps, TabsProps, TabsTriggerProps } from './solid/tabs';
 export {
   Select as SelectRoot,
   SelectContent,
-  SelectGroup,
-  SelectGroupLabel,
   SelectItem,
   SelectLabel,
-  SelectSeparator,
-  selectContentClass,
-  selectItemClass,
-  selectTriggerClass,
   SelectTrigger,
   SelectValue,
 } from './solid/select';
 export type {
   SelectContentProps,
-  SelectGroupLabelProps,
-  SelectGroupProps,
   SelectItemProps,
   SelectLabelProps,
   SelectProps as SolidSelectProps,
-  SelectSeparatorProps,
   SelectTriggerProps,
   SelectValueProps,
 } from './solid/select';
@@ -136,13 +73,11 @@ export { Select } from './Select';
 export type { SelectOption, SelectProps } from './Select';
 export {
   Tooltip as TooltipRoot,
-  TooltipArrow,
   TooltipContent,
   TooltipShortcut,
   TooltipTrigger,
 } from './solid/tooltip';
 export type {
-  TooltipArrowProps,
   TooltipContentProps,
   TooltipProps as SolidTooltipProps,
   TooltipShortcutProps,
@@ -166,13 +101,16 @@ export { Badge } from './Badge';
 export type { BadgeProps, BadgeTone } from './Badge';
 export { Kbd } from './Kbd';
 export type { KbdProps } from './Kbd';
+export { Sparkline } from './Sparkline';
+export type { SparklineProps } from './Sparkline';
 
 // ── Shared overlay shells + compact controls ───────────────────────────────
 export { Modal, Modal as Dialog } from '../Modal';
 export type { ModalProps } from '../Modal';
 export { Popover } from '../Popover';
 export type { PopoverProps } from '../Popover';
-export { ScField } from '../Field';
+export { ScField, ScFieldContext } from '../Field';
+export type { ScFieldContextValue } from '../Field';
 export { Spinner, Spinner as Loader } from '../Spinner';
 export type { SpinnerProps } from '../Spinner';
 export { HooxLoader } from '../HooxLoader';
@@ -183,7 +121,7 @@ export type { TopbarFieldProps, TopbarFieldVariant } from '../TopbarField';
 // ── Studio primitives (canonical implementations live in ../studio) ────────
 export type { StudioPageId, SettingsTabId, AppPageProps } from '../studio';
 export { isStudioPageId, isSettingsTabId } from '../studio';
-export { STUDIO_PAGES, STUDIO_PAGE_BY_ID, studioPageMeta } from '../studio';
+export { STUDIO_PAGES, studioPageMeta } from '../studio';
 export type { StudioPageMeta } from '../studio';
 export { AppPage } from '../studio';
 export { AppPageHeader } from '../studio';
@@ -220,7 +158,6 @@ export {
   StudioCode,
   StudioList,
   StudioRow,
-  studioHealthLabel,
 } from '../studio';
 export type { StudioHealth } from '../studio';
 export { StudioTabs } from '../studio';

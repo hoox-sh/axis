@@ -79,7 +79,7 @@ import { loadSymbolData } from '../data/load-symbol';
 import { getSource } from '../sources/catalog';
 import { defaultStreamForSource } from '../streams/catalog';
 import { Icons } from './icons';
-import { Button, ScInput } from './kit';
+import { Button, Checkbox, ScInput } from './kit';
 import { Spinner } from './Spinner';
 import { FloatableShell } from './panels/FloatableShell';
 
@@ -548,19 +548,21 @@ export const OnChainPanel: Component = (): JSX.Element => {
                 <div class="ax-oc-block" data-testid="axis-onchain-popular">
                   <div class="flex items-center justify-between gap-2">
                     <span class="ax-oc-label">Popular</span>
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-ghost sc-btn-sm"
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       disabled={popularBusy() || !!attachingSlug()}
                       onClick={() => void onAttachTop5()}
-                      data-testid="axis-onchain-attach-top5"
+                      testId="axis-onchain-attach-top5"
                       title="Attach the first 5 popular DefiLlama TVL presets"
+                      icon={
+                        <Show when={popularBusy()} fallback={<Icons.layers />}>
+                          <Spinner />
+                        </Show>
+                      }
                     >
-                      <Show when={popularBusy()} fallback={<Icons.layers />}>
-                        <Spinner />
-                      </Show>
                       <span>{popularBusy() ? 'Attaching…' : 'Attach top 5'}</span>
-                    </button>
+                    </Button>
                   </div>
                   {/* biome-ignore lint/a11y/useSemanticElements: fieldset would inject UA border/padding styles into the chip row */}
                   <div
@@ -697,19 +699,21 @@ export const OnChainPanel: Component = (): JSX.Element => {
                   <div class="flex items-center justify-between gap-2 flex-wrap">
                     <div class="ax-oc-label">Attached series</div>
                     <div class="flex items-center gap-1 flex-wrap">
-                      <button
-                        type="button"
-                        class="sc-btn sc-btn-ghost sc-btn-sm"
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         disabled={refreshBusy() || !onchainManagerState.series.length}
                         onClick={() => void onRefreshAll()}
-                        data-testid="axis-onchain-refresh-all"
+                        testId="axis-onchain-refresh-all"
                         title="Re-fetch all attached DefiLlama TVL series"
+                        icon={
+                          <Show when={refreshBusy()} fallback={<Icons.refresh />}>
+                            <Spinner />
+                          </Show>
+                        }
                       >
-                        <Show when={refreshBusy()} fallback={<Icons.refresh />}>
-                          <Spinner />
-                        </Show>
                         <span>{refreshBusy() ? 'Refreshing…' : 'Refresh all'}</span>
-                      </button>
+                      </Button>
                       <Show when={onchainManagerState.series.length}>
                         <Button
                           variant="ghost"
@@ -752,21 +756,18 @@ export const OnChainPanel: Component = (): JSX.Element => {
                             .filter(Boolean)
                             .join(' · ')}
                         >
-                          <label
-                            class={['ax-oc-eye', { 'is-off': !s.visible }]}
+                          <Checkbox
+                            bare
+                            inputClass="sr-only"
+                            class={['ax-oc-eye', { 'is-off': !s.visible }]
+                              .filter(Boolean)
+                              .join(' ')}
                             title={s.visible ? 'Hide series' : 'Show series'}
-                          >
-                            <input
-                              type="checkbox"
-                              class="sr-only"
-                              checked={s.visible}
-                              onChange={(e) =>
-                                setOnchainSeriesVisible(s.id, e.currentTarget.checked)
-                              }
-                              data-testid={`axis-onchain-visible-${s.id}`}
-                            />
-                            {s.visible ? <Icons.eye size={12} /> : <Icons.eyeOff size={12} />}
-                          </label>
+                            checked={s.visible}
+                            onChange={(checked) => setOnchainSeriesVisible(s.id, checked)}
+                            testId={`axis-onchain-visible-${s.id}`}
+                            label={s.visible ? <Icons.eye size={12} /> : <Icons.eyeOff size={12} />}
+                          />
                           <span
                             class="ax-oc-swatch"
                             style={{ background: s.color }}
@@ -964,19 +965,21 @@ export const OnChainPanel: Component = (): JSX.Element => {
                   />
                 </label>
 
-                <button
-                  type="button"
-                  class="sc-btn sc-btn-primary w-full"
+                <Button
+                  variant="primary"
+                  class="w-full"
                   disabled={dexLoading() || !poolAddress().trim()}
                   onClick={() => void onLoadAsChart()}
-                  data-testid="axis-onchain-dex-load"
+                  testId="axis-onchain-dex-load"
                   title="Set symbol + GeckoTerminal source and load OHLCV"
+                  icon={
+                    <Show when={dexLoading()} fallback={<Icons.trend />}>
+                      <Spinner />
+                    </Show>
+                  }
                 >
-                  <Show when={dexLoading()} fallback={<Icons.trend />}>
-                    <Spinner />
-                  </Show>
                   <span>{dexLoading() ? 'Loading…' : 'Load as chart'}</span>
-                </button>
+                </Button>
 
                 <Show when={dexError()}>
                   <div

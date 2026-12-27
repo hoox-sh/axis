@@ -29,6 +29,7 @@
 import { type Component, Show, createSignal } from 'solid-js';
 import { formatErrorMessage } from './boot-errors';
 import { exportErrorDiagnosticNow } from './error-share';
+import { Button } from './kit';
 
 /** Props for the recoverable error surface: the error, reset hook, and display variant. */
 export interface ErrorFallbackProps {
@@ -84,33 +85,31 @@ export const ErrorFallback: Component<ErrorFallbackProps> = (props): JSX.Element
         </p>
         <div class="flex items-center gap-2 mt-1 flex-wrap justify-center">
           <Show when={props.reset}>
-            <button
-              type="button"
-              class="sc-btn sc-btn-primary axis-motion-hit min-h-6 px-2.5 py-1 text-[11px]"
-              data-testid="axis-error-retry"
+            <Button
+              variant="primary"
+              class="axis-motion-hit min-h-6 px-2.5 py-1 text-[11px]"
+              testId="axis-error-retry"
               onClick={() => props.reset?.()}
             >
               Retry
-            </button>
+            </Button>
           </Show>
-          <button
-            type="button"
-            class="sc-btn axis-motion-hit min-h-6 px-2.5 py-1 text-[11px]"
-            data-testid="axis-error-share"
+          <Button
+            class="axis-motion-hit min-h-6 px-2.5 py-1 text-[11px]"
+            testId="axis-error-share"
             onClick={() => void share()}
             disabled={exporting()}
-            aria-busy={exporting() ? 'true' : 'false'}
+            ariaBusy={exporting()}
           >
             {exporting() ? 'Exporting…' : 'Share data'}
-          </button>
-          <button
-            type="button"
-            class="sc-btn axis-motion-hit min-h-6 px-2.5 py-1 text-[11px]"
-            data-testid="axis-error-reload"
+          </Button>
+          <Button
+            class="axis-motion-hit min-h-6 px-2.5 py-1 text-[11px]"
+            testId="axis-error-reload"
             onClick={reload}
           >
             Reload page
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -135,33 +134,31 @@ export const ErrorFallback: Component<ErrorFallbackProps> = (props): JSX.Element
       </p>
       <div class="flex items-center gap-2 mt-2 flex-wrap justify-center">
         <Show when={props.reset}>
-          <button
-            type="button"
-            class="sc-btn sc-btn-primary axis-motion-hit min-h-6 px-3 py-1.5 text-[12px]"
-            data-testid="axis-error-retry"
+          <Button
+            variant="primary"
+            class="axis-motion-hit min-h-6 px-3 py-1.5 text-[12px]"
+            testId="axis-error-retry"
             onClick={() => props.reset?.()}
           >
             Retry
-          </button>
+          </Button>
         </Show>
-        <button
-          type="button"
-          class="sc-btn axis-motion-hit min-h-6 px-3 py-1.5 text-[12px]"
-          data-testid="axis-error-share"
+        <Button
+          class="axis-motion-hit min-h-6 px-3 py-1.5 text-[12px]"
+          testId="axis-error-share"
           onClick={() => void share()}
           disabled={exporting()}
-          aria-busy={exporting() ? 'true' : 'false'}
+          ariaBusy={exporting()}
         >
           {exporting() ? 'Exporting…' : 'Share data'}
-        </button>
-        <button
-          type="button"
-          class="sc-btn axis-motion-hit min-h-6 px-3 py-1.5 text-[12px]"
-          data-testid="axis-error-reload"
+        </Button>
+        <Button
+          class="axis-motion-hit min-h-6 px-3 py-1.5 text-[12px]"
+          testId="axis-error-reload"
           onClick={reload}
         >
           Reload page
-        </button>
+        </Button>
       </div>
     </div>
   );

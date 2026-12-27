@@ -31,6 +31,7 @@
 import { type Component, For, Show, createSignal } from 'solid-js';
 import { store, setStore, persist, isPanelOpen, setPanelOpen } from '../../store';
 import { Icons } from '../icons';
+import { Checkbox } from '../kit';
 import { Popover } from '../Popover';
 import { StudioColorInput, StudioField, StudioRange, StudioToggle } from '../studio';
 import { pointerCoarse } from '../responsive';
@@ -288,16 +289,15 @@ export const ExtraMenu: Component = (): JSX.Element => {
                     {(sym) => {
                       const on = () => store.extras.ticker.symbols.includes(sym);
                       return (
-                        <label class={`ax-chip${on() ? ' is-on' : ''}`}>
-                          <input
-                            type="checkbox"
-                            class="sr-only"
-                            checked={on()}
-                            onChange={(e) => toggleTickerSymbol(sym, e.currentTarget.checked)}
-                            data-testid={`axis-extra-ticker-sym-${sym}`}
-                          />
-                          <span class="font-mono">{sym}</span>
-                        </label>
+                        <Checkbox
+                          bare
+                          class={`ax-chip${on() ? ' is-on' : ''}`}
+                          inputClass="sr-only"
+                          checked={on()}
+                          onChange={(checked) => toggleTickerSymbol(sym, checked)}
+                          testId={`axis-extra-ticker-sym-${sym}`}
+                          label={<span class="font-mono">{sym}</span>}
+                        />
                       );
                     }}
                   </For>

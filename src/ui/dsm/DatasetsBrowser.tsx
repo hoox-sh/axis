@@ -877,15 +877,15 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
 
                   {/* ── Per-dataset actions ─────────────────────────────── */}
                   <div class="border-t border-border pt-2 flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-primary sc-btn-sm"
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      icon={<Icons.download />}
                       disabled={!selected() || busy() || previewCount() <= 0}
                       onClick={() => void onLoad()}
-                      data-testid={tid('load')}
-                      aria-busy={busy() || undefined ? 'true' : 'false'}
+                      testId={tid('load')}
+                      ariaBusy={busy()}
                     >
-                      <Icons.download />
                       <span>
                         {busy()
                           ? 'Loading…'
@@ -893,7 +893,7 @@ export const DatasetsBrowser: Component<DatasetsBrowserProps> = (props): JSX.Ele
                             ? `Load ${previewCount().toLocaleString()} bars`
                             : 'Load to chart'}
                       </span>
-                    </button>
+                    </Button>
                     <Button
                       variant="ghost"
                       size="sm"

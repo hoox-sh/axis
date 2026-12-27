@@ -39,7 +39,15 @@
  * Style edits on a selection dual-write legacy flat fields + nested `style`.
  */
 
-import { type Component, For, Show, createMemo, createSignal, onCleanup, createTrackedEffect } from 'solid-js';
+import {
+  type Component,
+  For,
+  Show,
+  createMemo,
+  createSignal,
+  onCleanup,
+  createTrackedEffect,
+} from 'solid-js';
 import {
   store,
   clearDrawingsForSymbol,
@@ -52,6 +60,7 @@ import {
 import type { Drawing, DrawingKind, DrawingToolId } from './drawing-types';
 import { toolLabel, resolveDrawingStyle } from './drawing-types';
 import { Icons } from '../ui/icons';
+import { listFocusable } from '../ui/focus-trap';
 import { getDisplay } from '../ui/shortcuts/registry';
 import { DrawingToolIcon } from './drawings/tool-icons';
 import { levelSwatches } from './drawings/level-palette';
@@ -213,6 +222,7 @@ export const DrawingToolbar: Component = (): JSX.Element => {
   let rootRef: HTMLDivElement | undefined;
   let railRef: HTMLDivElement | undefined;
   let styleRef: HTMLDivElement | undefined;
+  let settingsPopEl: HTMLDivElement | undefined;
   let slideTimer: number | undefined;
   const [menuOpen, setMenuOpen] = createSignal(false);
   const [slideOpen, setSlideOpen] = createSignal(false);
@@ -497,6 +507,38 @@ export const DrawingToolbar: Component = (): JSX.Element => {
     syncLayerFromStore();
   });
 
+  // Non-modal focus rule for the settings pop: focus the first control on
+  // open; on close return focus to the settings trigger only when focus is
+  // still inside the pop or on body.
+  createTrackedEffect(() => {
+    if (!settingsOpen()) return;
+    queueMicrotask(() => {
+      const pop = settingsPopEl;
+      if (!pop) return;
+      const first = listFocusable(pop)[0] ?? pop;
+      try {
+        first.focus();
+      } catch {
+        /* jsdom / unmounted */
+      }
+    });
+    return () => {
+      const active = typeof document !== 'undefined' ? document.activeElement : null;
+      const inside = !!(settingsPopEl && active && settingsPopEl.contains(active));
+      const onBody = !active || active === document.body;
+      if (!inside && !onBody) return;
+      const trigger = (rootRef?.querySelector('[data-testid="axis-drawing-settings"]') ??
+        (typeof document !== 'undefined'
+          ? document.querySelector('[data-testid="axis-drawing-settings"]')
+          : null)) as HTMLElement | null;
+      try {
+        trigger?.focus();
+      } catch {
+        /* ignore */
+      }
+    };
+  });
+
   // Close flyout / settings on outside click / Escape
   createTrackedEffect(() => {
     if (!openGroup() && !settingsOpen() && !menuOpen()) return;
@@ -711,7 +753,7 @@ export const DrawingToolbar: Component = (): JSX.Element => {
               class="axis-draw-handle"
               data-testid="axis-drawing-toolbar-handle"
               aria-label="Move drawing tools"
-              aria-expanded={(menuOpen()) ? 'true' : 'false'}
+              aria-expanded={menuOpen() ? 'true' : 'false'}
               aria-haspopup="menu"
               title="Drag to move. Drop on the left or top edge to dock."
               onPointerDown={onToolPointerDown}
@@ -756,7 +798,7 @@ export const DrawingToolbar: Component = (): JSX.Element => {
               const isActive = () => g.tools.includes(active());
               return (
                 <div
-                  class={["axis-draw-tool", { 'is-active': isActive() }]}
+                  class={['axis-draw-tool', { 'is-active': isActive() }]}
                   data-drawing-group={g.id}
                   data-open={g.flyout && openGroup() === g.id ? '1' : undefined}
                 >
@@ -1030,10 +1072,10 @@ export const DrawingToolbar: Component = (): JSX.Element => {
             <StyleDivider />
             <button
               type="button"
-              class={["axis-draw-chip is-settings", { 'is-active': !!styleTarget().locked }]}
+              class={['axis-draw-chip is-settings', { 'is-active': !!styleTarget().locked }]}
               title={styleTarget().locked ? 'Unlock drawing' : 'Lock drawing'}
               aria-label={styleTarget().locked ? 'Unlock drawing' : 'Lock drawing'}
-              aria-pressed={(!!styleTarget().locked) ? 'true' : 'false'}
+              aria-pressed={!!styleTarget().locked ? 'true' : 'false'}
               onClick={() => applyStyle({ locked: !styleTarget().locked })}
             >
               {styleTarget().locked ? (
@@ -1048,10 +1090,10 @@ export const DrawingToolbar: Component = (): JSX.Element => {
           <StyleDivider />
           <button
             type="button"
-            class={["axis-draw-chip is-settings", { 'is-active': settingsOpen() }]}
+            class={['axis-draw-chip is-settings', { 'is-active': settingsOpen() }]}
             title="Drawing settings"
             aria-label="Drawing settings"
-            aria-expanded={(settingsOpen()) ? 'true' : 'false'}
+            aria-expanded={settingsOpen() ? 'true' : 'false'}
             data-testid="axis-drawing-settings"
             onClick={() => {
               setOpenGroup(null);
@@ -1068,9 +1110,13 @@ export const DrawingToolbar: Component = (): JSX.Element => {
 
           <Show when={settingsOpen()}>
             <div
+              ref={(el) => {
+                settingsPopEl = el;
+              }}
               class="axis-draw-pop axis-draw-settings-pop"
               role="dialog"
               aria-label="Drawing settings"
+              tabindex={-1}
               style={settingsClamp()}
               data-testid="axis-drawing-settings-popover"
             >

@@ -41,7 +41,7 @@
   flex-shrink: 0;
   padding: 1px 4px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 3px;
+  border-radius: var(--radius-chip);
   color: var(--color-text-dim);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -168,7 +168,7 @@
   flex-shrink: 0;
   padding: 2px 4px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 3px;
+  border-radius: var(--radius-chip);
   color: var(--color-text-faint);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -182,7 +182,7 @@
   height: 16px;
   padding: 0;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-chip);
   background: transparent;
   color: var(--color-text-faint);
   cursor: pointer;
@@ -259,7 +259,7 @@
   gap: 5px;
   min-height: 21px;
   padding: 1px 2px;
-  border-radius: 3px;
+  border-radius: var(--radius-input);
 }
 .ax-dataview-row:hover {
   background: color-mix(in srgb, var(--color-text) 4%, transparent);
@@ -309,7 +309,7 @@
   height: 16px;
   padding: 0;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-chip);
   background: transparent;
   color: var(--color-text-faint);
   cursor: pointer;
@@ -348,7 +348,7 @@
   margin-top: 8px;
   padding: 20px 12px;
   border: 1px dashed color-mix(in srgb, var(--color-border) 80%, transparent);
-  border-radius: 8px;
+  border-radius: var(--radius-panel);
   background: color-mix(in srgb, var(--color-bg-elev) 45%, transparent);
   text-align: center;
 }

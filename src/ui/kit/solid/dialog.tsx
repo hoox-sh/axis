@@ -37,16 +37,6 @@ type DialogProps = ComponentProps<typeof DialogPrimitive.Dialog>;
 // Solid context provider it creates wraps the parts lazily in every runtime.
 const Dialog: Component<DialogProps> = DialogPrimitive.Dialog;
 
-type DialogTriggerProps = Omit<ComponentProps<typeof DialogPrimitive.DialogTrigger>, 'class'> & {
-  class?: string;
-};
-const DialogTrigger = (props: DialogTriggerProps) => <DialogPrimitive.DialogTrigger {...props} />;
-
-type DialogCloseProps = Omit<ComponentProps<typeof DialogPrimitive.DialogClose>, 'class'> & {
-  class?: string;
-};
-const DialogClose = (props: DialogCloseProps) => <DialogPrimitive.DialogClose {...props} />;
-
 type DialogOverlayProps = Omit<ComponentProps<typeof DialogPrimitive.DialogBackdrop>, 'class'> & {
   class?: string;
 };
@@ -106,40 +96,6 @@ const DialogContent = (props: DialogContentProps) => {
   );
 };
 
-type DialogHeaderProps = ComponentProps<'div'>;
-const DialogHeader = (props: DialogHeaderProps) => (
-  <div
-    data-slot="dialog-header"
-    {...props}
-    class={cn('flex flex-col gap-[var(--ui-space-4)]', props.class)}
-  />
-);
-
-type DialogFooterProps = Omit<ComponentProps<'div'>, 'class'> & {
-  class?: string;
-  showCloseButton?: boolean;
-};
-const DialogFooter = (props: DialogFooterProps) => {
-  const others = omit(props, 'children', 'showCloseButton');
-  return (
-    <div
-      data-slot="dialog-footer"
-      {...others}
-      class={cn(
-        'flex flex-col-reverse gap-[var(--ui-space-8)] sm:flex-row sm:justify-end',
-        props.class,
-      )}
-    >
-      {props.children}
-      <Show when={props.showCloseButton}>
-        <DialogPrimitive.DialogClose class="inline-flex h-[var(--ui-control-h)] items-center justify-center rounded-[var(--radius-input)] border border-[var(--border)] bg-[var(--secondary)] px-[var(--ui-space-8)] text-[length:var(--ui-label)] text-[color:var(--secondary-foreground)]">
-          Close
-        </DialogPrimitive.DialogClose>
-      </Show>
-    </div>
-  );
-};
-
 type DialogTitleProps = Omit<ComponentProps<typeof DialogPrimitive.DialogTitle>, 'class'> & {
   class?: string;
 };
@@ -153,41 +109,5 @@ const DialogTitle = (props: DialogTitleProps) => (
   />
 );
 
-type DialogDescriptionProps = Omit<
-  ComponentProps<typeof DialogPrimitive.DialogDescription>,
-  'class'
-> & {
-  class?: string;
-};
-const DialogDescription = (props: DialogDescriptionProps) => (
-  <DialogPrimitive.DialogDescription
-    {...props}
-    class={cn(
-      'text-[length:var(--ui-label)] leading-[1.4] text-[color:var(--muted-foreground)]',
-      props.class,
-    )}
-  />
-);
-
-export {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogOverlay,
-  DialogTitle,
-  DialogTrigger,
-};
-export type {
-  DialogCloseProps,
-  DialogContentProps,
-  DialogDescriptionProps,
-  DialogFooterProps,
-  DialogHeaderProps,
-  DialogOverlayProps,
-  DialogProps,
-  DialogTitleProps,
-  DialogTriggerProps,
-};
+export { Dialog, DialogContent, DialogOverlay, DialogTitle };
+export type { DialogContentProps, DialogOverlayProps, DialogProps, DialogTitleProps };

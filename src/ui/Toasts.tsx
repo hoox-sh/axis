@@ -32,6 +32,7 @@ import { type Component, For, Show, onCleanup } from 'solid-js';
 import { store, dismissToast, setSystemLogsPanelOpen } from '../store';
 import type { LogLevel, ToastEntry } from '../store/types';
 import { Icons, type IconProps } from './icons';
+import { Button } from './kit';
 
 function levelStyle(level: LogLevel): {
   bar: string;
@@ -151,16 +152,16 @@ const ToastCard: Component<{ toast: ToastEntry }> = (props) => {
             <span class="text-accent font-sans font-medium"> ×{t().count}</span>
           </Show>
         </button>
-        <button
-          type="button"
-          class="sc-btn sc-btn-ghost axis-motion-hit px-1 py-0.5 shrink-0"
+        <Button
+          variant="ghost"
+          class="axis-motion-hit px-1 py-0.5 shrink-0"
           title="Dismiss"
-          aria-label="Dismiss notification"
-          data-testid="axis-toast-dismiss"
+          ariaLabel="Dismiss notification"
+          testId="axis-toast-dismiss"
           onClick={requestDismiss}
-        >
-          <Icons.x size={12} />
-        </button>
+          icon={<Icons.x size={12} />}
+          iconOnly={false}
+        />
       </div>
     </div>
   );

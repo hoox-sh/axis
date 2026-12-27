@@ -110,7 +110,7 @@ export const STUDIO_PAGES: StudioPageMeta[] = [
 ];
 
 /** Index of {@link STUDIO_PAGES} keyed by id, so lookup cannot miss a page. */
-export const STUDIO_PAGE_BY_ID: Record<StudioPageId, StudioPageMeta> = Object.fromEntries(
+const STUDIO_PAGE_BY_ID: Record<StudioPageId, StudioPageMeta> = Object.fromEntries(
   STUDIO_PAGES.map((p) => [p.id, p]),
 ) as Record<StudioPageId, StudioPageMeta>;
 

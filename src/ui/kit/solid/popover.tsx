@@ -35,13 +35,6 @@ type PopoverProps = ComponentProps<typeof PopoverPrimitive.Popover>;
 // Solid context provider it creates wraps the parts lazily in every runtime.
 const Popover: Component<PopoverProps> = PopoverPrimitive.Popover;
 
-type PopoverTriggerProps = Omit<ComponentProps<typeof PopoverPrimitive.PopoverTrigger>, 'class'> & {
-  class?: string;
-};
-const PopoverTrigger = (props: PopoverTriggerProps) => (
-  <PopoverPrimitive.PopoverTrigger {...props} />
-);
-
 type PopoverContentProps = Omit<ComponentProps<typeof PopoverPrimitive.PopoverContent>, 'class'> & {
   class?: string;
 };
@@ -60,89 +53,5 @@ const PopoverContent = (props: PopoverContentProps) => {
   );
 };
 
-type PopoverCloseButtonProps = Omit<
-  ComponentProps<typeof PopoverPrimitive.PopoverClose>,
-  'class'
-> & {
-  class?: string;
-};
-const PopoverCloseButton = (props: PopoverCloseButtonProps) => (
-  <PopoverPrimitive.PopoverClose
-    {...props}
-    class={cn(
-      'inline-flex h-[var(--ui-control-h)] items-center justify-center rounded-[var(--radius-input)] border border-[var(--border)] bg-[var(--secondary)] px-[var(--ui-space-8)] text-[length:var(--ui-label)] text-[color:var(--secondary-foreground)]',
-      props.class,
-    )}
-  />
-);
-
-type PopoverHeaderProps = ComponentProps<'div'> & {
-  class?: string | undefined;
-};
-const PopoverHeader = (props: PopoverHeaderProps) => (
-  <div
-    data-slot="popover-header"
-    {...props}
-    class={cn('flex flex-col gap-[var(--ui-space-4)]', props.class)}
-  />
-);
-
-type PopoverTitleProps = Omit<ComponentProps<typeof PopoverPrimitive.PopoverTitle>, 'class'> & {
-  class?: string;
-};
-const PopoverTitle = (props: PopoverTitleProps) => (
-  <PopoverPrimitive.PopoverTitle
-    {...props}
-    class={cn(
-      'text-[length:var(--ui-label)] leading-[1.3] font-semibold text-[color:var(--foreground)]',
-      props.class,
-    )}
-  />
-);
-
-type PopoverDescriptionProps = Omit<
-  ComponentProps<typeof PopoverPrimitive.PopoverDescription>,
-  'class'
-> & {
-  class?: string;
-};
-const PopoverDescription = (props: PopoverDescriptionProps) => (
-  <PopoverPrimitive.PopoverDescription
-    {...props}
-    class={cn(
-      'text-[length:var(--ui-label)] leading-[1.4] text-[color:var(--muted-foreground)]',
-      props.class,
-    )}
-  />
-);
-
-type PopoverArrowProps = Omit<ComponentProps<typeof PopoverPrimitive.PopoverArrow>, 'class'> & {
-  class?: string;
-};
-const PopoverArrow = (props: PopoverArrowProps) => (
-  <PopoverPrimitive.PopoverArrow
-    {...props}
-    class={cn('fill-[var(--popover)] stroke-[var(--border)]', props.class)}
-  />
-);
-
-export {
-  Popover,
-  PopoverArrow,
-  PopoverCloseButton,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-};
-export type {
-  PopoverArrowProps,
-  PopoverCloseButtonProps,
-  PopoverContentProps,
-  PopoverDescriptionProps,
-  PopoverHeaderProps,
-  PopoverProps,
-  PopoverTitleProps,
-  PopoverTriggerProps,
-};
+export { Popover, PopoverContent };
+export type { PopoverContentProps, PopoverProps };

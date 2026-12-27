@@ -46,7 +46,7 @@
   inset: 0;
   z-index: 1000;
   display: flex;
-  background: color-mix(in srgb, #000 28%, var(--color-bg-base));
+  background: color-mix(in srgb, var(--color-shadow) 28%, var(--color-bg-base));
   animation: ax-page-fade 180ms ease-out;
 }
 /* Results sits above Studio (same 1000) so a finished run is not trapped under Wire/Workers. */
@@ -840,7 +840,7 @@ textarea.ax-input {
   font-family: inherit;
   line-height: 1.3;
   caret-color: var(--color-accent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 3%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 3%, transparent);
   transition:
     border-color var(--ui-motion-duration-fast, 120ms) ease-out,
     box-shadow var(--ui-motion-duration-fast, 120ms) ease-out,
@@ -874,7 +874,7 @@ textarea.ax-input.ax-input--mono {
   outline-offset: 1px;
   border-color: var(--color-accent);
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 3%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 3%, transparent),
     0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 .ax-input:disabled,
@@ -944,7 +944,7 @@ textarea.ax-input.ax-input--mono {
   background: var(--color-bg-elev);
   border: var(--border-w-input) solid var(--color-border);
   border-radius: var(--radius-input);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 3%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 3%, transparent);
   transition:
     border-color var(--ui-motion-duration-fast, 120ms) ease-out,
     box-shadow var(--ui-motion-duration-fast, 120ms) ease-out,
@@ -958,7 +958,7 @@ textarea.ax-input.ax-input--mono {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 3%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 3%, transparent),
     0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 .ax-input-shell.is-invalid {
@@ -1294,7 +1294,7 @@ textarea.ax-input.ax-input--mono {
   background: var(--color-bg-elev);
   border: var(--border-w-input) solid var(--color-border);
   border-radius: var(--radius-input);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 3%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 3%, transparent);
   transition:
     border-color var(--ui-motion-duration-fast, 120ms) ease-out,
     box-shadow var(--ui-motion-duration-fast, 120ms) ease-out,
@@ -1308,7 +1308,7 @@ textarea.ax-input.ax-input--mono {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 3%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 3%, transparent),
     0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 .ax-select-shell.is-invalid {
@@ -1498,7 +1498,7 @@ select.ax-select:not(.ax-select--bare):focus {
   border-radius: 999px;
   border: var(--border-w) solid var(--color-border);
   background: var(--color-bg-elev);
-  box-shadow: inset 0 1px 2px color-mix(in srgb, #000 22%, transparent);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--color-shadow) 22%, transparent);
   cursor: inherit;
   transition:
     background-color var(--ui-motion-duration-base, 200ms) cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -1515,10 +1515,10 @@ select.ax-select:not(.ax-select--bare):focus {
   border-radius: 999px;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, #fff 20%, var(--color-text-dim)),
+    color-mix(in srgb, var(--color-highlight) 20%, var(--color-text-dim)),
     var(--color-text-dim)
   );
-  box-shadow: 0 1px 3px color-mix(in srgb, #000 38%, transparent);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-shadow) 38%, transparent);
   transition:
     transform var(--ui-motion-duration-base, 200ms) cubic-bezier(0.34, 1.56, 0.64, 1),
     background-color var(--ui-motion-duration-base, 200ms) ease-out,
@@ -1529,13 +1529,13 @@ select.ax-select:not(.ax-select--bare):focus {
   background: var(--color-accent);
   border-color: var(--color-accent);
   box-shadow:
-    inset 0 1px 2px color-mix(in srgb, #000 16%, transparent),
+    inset 0 1px 2px color-mix(in srgb, var(--color-shadow) 16%, transparent),
     0 1px 6px color-mix(in srgb, var(--color-accent) 34%, transparent);
 }
 .ax-toggle input:checked::after,
 .ax-toggle.is-checked input::after {
   background: var(--color-bg-base);
-  box-shadow: 0 1px 3px color-mix(in srgb, #000 28%, transparent);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-shadow) 28%, transparent);
   transform: translateX(calc(var(--ax-toggle-w) - var(--ax-toggle-h)));
 }
 .ax-toggle input:focus-visible {
@@ -1634,7 +1634,7 @@ select.ax-select:not(.ax-select--bare):focus {
   border-radius: 50%;
   border: 2px solid var(--color-accent);
   background: var(--color-bg-base);
-  box-shadow: 0 1px 5px color-mix(in srgb, #000 34%, transparent);
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--color-shadow) 34%, transparent);
   transition:
     transform var(--ui-motion-duration-fast, 120ms) cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow var(--ui-motion-duration-fast, 120ms) ease-out;
@@ -1645,12 +1645,12 @@ select.ax-select:not(.ax-select--bare):focus {
   border-radius: 50%;
   border: 2px solid var(--color-accent);
   background: var(--color-bg-base);
-  box-shadow: 0 1px 5px color-mix(in srgb, #000 34%, transparent);
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--color-shadow) 34%, transparent);
 }
 .ax-range-shell .ax-range:hover:not(:disabled)::-webkit-slider-thumb {
   transform: scale(1.12);
   box-shadow:
-    0 1px 5px color-mix(in srgb, #000 34%, transparent),
+    0 1px 5px color-mix(in srgb, var(--color-shadow) 34%, transparent),
     0 0 0 4px color-mix(in srgb, var(--color-accent) 14%, transparent);
 }
 .ax-range-shell .ax-range:active:not(:disabled)::-webkit-slider-thumb {
@@ -1658,12 +1658,12 @@ select.ax-select:not(.ax-select--bare):focus {
 }
 .ax-range-shell .ax-range:focus-visible::-webkit-slider-thumb {
   box-shadow:
-    0 1px 5px color-mix(in srgb, #000 34%, transparent),
+    0 1px 5px color-mix(in srgb, var(--color-shadow) 34%, transparent),
     0 0 0 4px color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
 .ax-range-shell .ax-range:focus-visible::-moz-range-thumb {
   box-shadow:
-    0 1px 5px color-mix(in srgb, #000 34%, transparent),
+    0 1px 5px color-mix(in srgb, var(--color-shadow) 34%, transparent),
     0 0 0 4px color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
 .ax-range-value {
@@ -1700,7 +1700,7 @@ select.ax-select:not(.ax-select--bare):focus {
   background: var(--color-bg-elev);
   border: var(--border-w-input) solid var(--color-border);
   border-radius: var(--radius-input);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 3%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 3%, transparent);
   transition:
     border-color var(--ui-motion-duration-fast, 120ms) ease-out,
     box-shadow var(--ui-motion-duration-fast, 120ms) ease-out;
@@ -1713,7 +1713,7 @@ select.ax-select:not(.ax-select--bare):focus {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 3%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 3%, transparent),
     0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 .ax-textarea-shell.is-invalid {
@@ -1772,7 +1772,7 @@ select.ax-select:not(.ax-select--bare):focus {
   border: var(--border-w-input) solid var(--color-border);
   border-radius: var(--radius-input);
   overflow: hidden;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 3%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 3%, transparent);
   transition:
     border-color var(--ui-motion-duration-fast, 120ms) ease-out,
     box-shadow var(--ui-motion-duration-fast, 120ms) ease-out;
@@ -1783,7 +1783,7 @@ select.ax-select:not(.ax-select--bare):focus {
 .ax-color-input:focus-within {
   border-color: var(--color-accent);
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 3%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 3%, transparent),
     0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 .ax-color-input.is-invalid {
@@ -1816,12 +1816,12 @@ select.ax-select:not(.ax-select--bare):focus {
   border-right: var(--border-w) solid var(--color-border);
   overflow: hidden;
   /* Checkerboard shows through translucent fills */
-  background-color: #fff;
+  background-color: var(--color-highlight);
   background-image:
-    linear-gradient(45deg, #c8c8c8 25%, transparent 25%),
-    linear-gradient(-45deg, #c8c8c8 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #c8c8c8 75%),
-    linear-gradient(-45deg, transparent 75%, #c8c8c8 75%);
+    linear-gradient(45deg, var(--color-checker) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--color-checker) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--color-checker) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--color-checker) 75%);
   background-size: 8px 8px;
   background-position:
     0 0,
@@ -1834,7 +1834,7 @@ select.ax-select:not(.ax-select--bare):focus {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-shadow) 18%, transparent);
 }
 .ax-color-input-fill {
   position: absolute;
@@ -2273,7 +2273,7 @@ span.ax-chip,
   background: transparent;
   color: var(--color-text-faint);
   cursor: pointer;
-  border-radius: 3px;
+  border-radius: var(--radius-chip);
 }
 .ax-json-twist svg {
   display: block;
@@ -2801,7 +2801,7 @@ span.ax-json-twist {
   padding: 0.5rem 0.7rem;
   font-size: 0.89rem;
   min-width: 9rem;
-  box-shadow: 0 8px 24px color-mix(in srgb, #000 40%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-shadow) 40%, transparent);
   z-index: 2;
 }
 .ax-equity-tip-row {
@@ -2903,24 +2903,6 @@ span.ax-json-twist {
   color: var(--color-text-faint);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
-.ax-spark {
-  display: block;
-  width: 100%;
-  height: 56px;
-}
-.ax-spark-pos {
-  stroke: var(--color-accent-2);
-  stroke-width: 1.75;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.ax-spark-neg {
-  stroke: var(--color-red);
-  stroke-width: 1.75;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
 /* Metrics status pill */
 .ax-metrics-status {
   display: flex;

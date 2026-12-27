@@ -10,7 +10,7 @@
 
 export type { StudioPageId, SettingsTabId, AppPageProps } from './types';
 export { isStudioPageId, isSettingsTabId } from './types';
-export { STUDIO_PAGES, STUDIO_PAGE_BY_ID, studioPageMeta } from './pages';
+export { STUDIO_PAGES, studioPageMeta } from './pages';
 export type { StudioPageMeta } from './pages';
 export { AppPage } from './AppPage';
 export { AppPageHeader } from './AppPageHeader';
@@ -41,7 +41,6 @@ export {
   StudioCode,
   StudioList,
   StudioRow,
-  studioHealthLabel,
 } from './StudioDisplay';
 export type { StudioHealth } from './StudioDisplay';
 export { StudioTabs } from './StudioTabs';

@@ -76,7 +76,7 @@ import { dataSourceManagerState } from '../data/data-source-manager';
 import { barPlane } from '../stores/bars';
 import { intervalToSec } from '../data/bars-gaps';
 import { Icons } from './icons';
-import { IconButton } from './kit';
+import { Button, IconButton } from './kit';
 import {
   pwaInstallAvailable,
   promptPwaInstall,
@@ -383,6 +383,7 @@ export const Topbar: Component<{
         <Show when={store.topbar.market}>
           <div class="axis-tb-group" data-tb-group="market">
             <TopbarField
+              id="axis-select-source"
               label="Venue"
               variant="select"
               class="min-w-[8em]"
@@ -423,6 +424,7 @@ export const Topbar: Component<{
 
             <Show when={marketsForVenue(store.provider?.venue || 'binance').length > 1}>
               <TopbarField
+                id="axis-select-market"
                 label="Market"
                 variant="select"
                 class="min-w-[6.5em]"
@@ -562,9 +564,9 @@ export const Topbar: Component<{
             </Show>
             <Show when={store.topbar.data}>
               <CompareSymbolControl />
-              <button
-                type="button"
-                class={`sc-btn sc-btn-ghost sc-btn-icon ${loading() ? 'is-loading' : ''}`}
+              <Button
+                variant="ghost"
+                class={loading() ? 'is-loading' : ''}
                 onClick={() => {
                   const seq = ++loadSeq;
                   setLoading(true);
@@ -573,13 +575,12 @@ export const Topbar: Component<{
                   });
                 }}
                 disabled={loading()}
-                aria-busy={loading() || undefined ? 'true' : 'false'}
-                data-testid="axis-btn-reload-chart"
+                ariaBusy={loading()}
+                testId="axis-btn-reload-chart"
                 title="Reload chart — force venue refetch for the current symbol / interval (bypasses dataset cache)"
-                aria-label="Reload chart"
-              >
-                {loading() ? <HooxLoader size="xs" /> : <Icons.refresh />}
-              </button>
+                ariaLabel="Reload chart"
+                icon={loading() ? <HooxLoader size="xs" /> : <Icons.refresh />}
+              />
             </Show>
           </div>
         </Show>
@@ -597,15 +598,16 @@ export const Topbar: Component<{
             </Show>
 
             <Show when={store.source === 'csv-upload'}>
-              <button
-                type="button"
-                class="sc-btn sc-btn-ghost max-w-[12em]"
+              <Button
+                variant="ghost"
+                class="max-w-[12em]"
+                labelClass="axis-tb-btn-label min-w-0"
                 title={uploadLabel() || 'Upload CSV or JSON OHLCV'}
                 onClick={() => fileInput?.click()}
+                icon={<Icons.upload />}
               >
-                <Icons.upload />
-                <span class="truncate axis-tb-btn-label">{uploadLabel() || 'Upload…'}</span>
-              </button>
+                <span class="truncate">{uploadLabel() || 'Upload…'}</span>
+              </Button>
               <input
                 ref={fileInput}
                 type="file"
@@ -616,28 +618,30 @@ export const Topbar: Component<{
             </Show>
 
             <Show when={store.source === DATA_MANAGER_SOURCE_ID}>
-              <button
-                type="button"
-                class="sc-btn sc-btn-ghost max-w-[12em]"
+              <Button
+                variant="ghost"
+                class="max-w-[12em]"
+                labelClass="axis-tb-btn-label min-w-0"
                 title="Browse cached datasets from the Data Source Manager"
                 onClick={() => openCachedDatasets()}
-                data-testid="axis-btn-datasets"
+                testId="axis-btn-datasets"
+                icon={<Icons.datasets />}
               >
-                <Icons.datasets />
-                <span class="truncate axis-tb-btn-label">Datasets…</span>
-              </button>
+                <span class="truncate">Datasets…</span>
+              </Button>
             </Show>
 
             <SliceProgressChip />
 
             <Show when={!autoloadOn()}>
-              <button
-                type="button"
-                class={`sc-btn sc-btn-primary ${loading() ? 'is-loading' : ''}`}
+              <Button
+                variant="primary"
+                class={loading() ? 'is-loading' : ''}
+                labelClass="axis-tb-btn-label"
                 onClick={() => void loadHistorical({ force: true })}
                 disabled={loading()}
-                aria-busy={loading() || undefined ? 'true' : 'false'}
-                data-testid="axis-btn-load"
+                ariaBusy={loading()}
+                testId="axis-btn-load"
                 title={
                   store.source === 'csv-upload'
                     ? 'Reload last uploaded file'
@@ -645,10 +649,10 @@ export const Topbar: Component<{
                       ? 'Load bars from Data Manager cache'
                       : `Load bars from ${store.source}`
                 }
+                icon={loading() ? <HooxLoader size="xs" /> : <Icons.download />}
               >
-                {loading() ? <HooxLoader size="xs" /> : <Icons.download />}
-                <span class="axis-tb-btn-label">{loading() ? 'Loading…' : 'Reload'}</span>
-              </button>
+                {loading() ? 'Loading…' : 'Reload'}
+              </Button>
             </Show>
           </div>
         </Show>
@@ -733,6 +737,7 @@ export const Topbar: Component<{
               fallback={null}
             >
               <TopbarField
+                id="axis-select-stream"
                 label="Stream"
                 variant="select"
                 class="min-w-[7em]"
@@ -782,13 +787,14 @@ export const Topbar: Component<{
                 <span class="axis-tb-btn-label">{liveBadgeWord(liveBadgeTone(readLiveArm()))}</span>
               </button>
 
-              <button
-                type="button"
-                class={`sc-btn ${replayOn() ? 'is-replay-on' : 'sc-btn-ghost'}`}
+              <Button
+                variant={replayOn() ? 'default' : 'ghost'}
+                class={replayOn() ? 'is-replay-on' : ''}
+                labelClass="axis-tb-btn-label"
                 onClick={toggleReplay}
                 disabled={!replayOn() && barPlane.length <= 0}
-                data-testid="axis-btn-bar-replay"
-                aria-pressed={replayOn() ? 'true' : 'false'}
+                testId="axis-btn-bar-replay"
+                ariaPressed={replayOn()}
                 title={
                   replayOn()
                     ? 'Exit bar replay'
@@ -796,10 +802,10 @@ export const Topbar: Component<{
                       ? 'Load bars first to start bar replay'
                       : 'Start bar replay over loaded history'
                 }
+                icon={<Icons.play />}
               >
-                <Icons.play />
-                <span class="axis-tb-btn-label">Replay</span>
-              </button>
+                Replay
+              </Button>
             </div>
           </div>
         </Show>
@@ -1107,9 +1113,9 @@ export const Topbar: Component<{
                 />
 
                 <Show when={pwaInstallAvailable()}>
-                  <button
-                    type="button"
-                    class="sc-btn sc-btn-ghost"
+                  <Button
+                    variant="ghost"
+                    labelClass="axis-tb-btn-label"
                     onClick={() => {
                       void promptPwaInstall();
                     }}
@@ -1118,12 +1124,12 @@ export const Topbar: Component<{
                       dismissPwaInstallPrompt();
                     }}
                     title="Install AXIS as an app (right-click to hide)"
-                    data-testid="axis-btn-pwa-install"
-                    aria-label="Install app"
+                    testId="axis-btn-pwa-install"
+                    ariaLabel="Install app"
+                    icon={<Icons.download />}
                   >
-                    <Icons.download />
-                    <span class="axis-tb-btn-label">Install app</span>
-                  </button>
+                    Install app
+                  </Button>
                 </Show>
 
                 <IconButton
@@ -1224,18 +1230,17 @@ function SliceProgressChip() {
   return (
     <Show when={active()}>
       {(a) => (
-        <button
-          type="button"
-          class="sc-btn sc-btn-ghost is-loading"
-          data-testid="axis-chip-slice-progress"
+        <Button
+          variant="ghost"
+          class="is-loading"
+          labelClass="axis-tb-btn-label axis-figure font-mono tabular-nums"
+          testId="axis-chip-slice-progress"
           title="Data is completing this dataset in the background"
           onClick={() => toggleDataSourcePanel()}
+          icon={<HooxLoader size="xs" />}
         >
-          <HooxLoader size="xs" />
-          <span class="axis-tb-btn-label axis-figure font-mono tabular-nums">
-            {a().barsFetched}/{expected()}
-          </span>
-        </button>
+          {a().barsFetched}/{expected()}
+        </Button>
       )}
     </Show>
   );
@@ -1261,19 +1266,19 @@ function CcxtKeyChip(props: { onOpen: () => void }) {
     return 'API key';
   };
   return (
-    <button
-      type="button"
-      class="sc-btn sc-btn-ghost"
-      data-testid="axis-cfg-ccxt-key"
+    <Button
+      variant="ghost"
+      labelClass="axis-tb-btn-label"
+      testId="axis-cfg-ccxt-key"
       title={
         saved()
           ? 'Session API key saved for this CCXT exchange — click to edit in Settings → Data'
           : 'Add a session API key + secret for this CCXT exchange (optional for public candles)'
       }
       onClick={props.onOpen}
+      icon={<Icons.key />}
     >
-      <Icons.key />
-      <span class="axis-tb-btn-label">{label()}</span>
-    </button>
+      {label()}
+    </Button>
   );
 }

@@ -39,6 +39,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  createTrackedEffect,
   onCleanup,
 } from 'solid-js';
 import {
@@ -86,6 +87,8 @@ import { readLiveArm } from '../live-arm';
 import { requestMcpConnect } from '../../mcp/host';
 import { mcpBridgeState, onMcpBridge } from '../../mcp/bridge';
 import { mcpNeedsConnect } from '../McpConnectCta';
+import { installFocusTrap } from '../focus-trap';
+import { useEventListener } from '../use-event-listener';
 import { headerQuote } from './header-quote';
 
 /** Panels surfaced in the mobile Panels sheet (stack order, minus chrome strips). */
@@ -479,6 +482,39 @@ export const MobileOverlays: Component<MobileChromeProps> = (props): JSX.Element
   const [bridge, setBridge] = createSignal(mcpBridgeState());
   const unsub = onMcpBridge(setBridge);
   onCleanup(unsub);
+
+  // Full-screen sheets are modal: trap Tab focus and restore the opener on
+  // close. Solid 2 forbids onCleanup inside ref callbacks, so the ref only
+  // captures the disposer; body-level cleanup + open-state effects release it.
+  let disposePanelsTrap: (() => void) | null = null;
+  let disposeMoreTrap: (() => void) | null = null;
+  onCleanup(() => {
+    disposePanelsTrap?.();
+    disposePanelsTrap = null;
+    disposeMoreTrap?.();
+    disposeMoreTrap = null;
+  });
+  createTrackedEffect(() => {
+    if (panelsOpen()) return;
+    disposePanelsTrap?.();
+    disposePanelsTrap = null;
+  });
+  createTrackedEffect(() => {
+    if (moreOpen()) return;
+    disposeMoreTrap?.();
+    disposeMoreTrap = null;
+  });
+  useEventListener<KeyboardEvent>(window, 'keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (panelsOpen()) {
+      e.preventDefault();
+      setPanelsOpen(false);
+    } else if (moreOpen()) {
+      e.preventDefault();
+      setMoreOpen(false);
+    }
+  });
+
   return (
     <>
       {/* ── Panels sheet (nav overlay above panel sheets) ──── */}
@@ -487,7 +523,14 @@ export const MobileOverlays: Component<MobileChromeProps> = (props): JSX.Element
           class="axis-moverlay"
           data-testid="axis-mobile-panels"
           role="dialog"
+          aria-modal="true"
           aria-label="Panels"
+          tabindex={-1}
+          ref={(el) => {
+            if (!el) return;
+            disposePanelsTrap?.();
+            disposePanelsTrap = installFocusTrap(el, { autoFocus: true });
+          }}
         >
           <div class="axis-moverlay-head">
             <span class="axis-moverlay-title">Panels</span>
@@ -527,7 +570,19 @@ export const MobileOverlays: Component<MobileChromeProps> = (props): JSX.Element
 
       {/* ── More drawer ────────────────────────────────────── */}
       <Show when={moreOpen()}>
-        <div class="axis-moverlay" data-testid="axis-mobile-more" role="dialog" aria-label="More">
+        <div
+          class="axis-moverlay"
+          data-testid="axis-mobile-more"
+          role="dialog"
+          aria-modal="true"
+          aria-label="More"
+          tabindex={-1}
+          ref={(el) => {
+            if (!el) return;
+            disposeMoreTrap?.();
+            disposeMoreTrap = installFocusTrap(el, { autoFocus: true });
+          }}
+        >
           <div class="axis-moverlay-head">
             <span class="axis-moverlay-title">More</span>
             <button

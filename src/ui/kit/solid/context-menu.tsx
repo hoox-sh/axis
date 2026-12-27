@@ -38,16 +38,6 @@ type ContextMenuProps = ComponentProps<typeof MenuPrimitive.Menu>;
 // Solid context provider it creates wraps the parts lazily in every runtime.
 const ContextMenu: Component<ContextMenuProps> = MenuPrimitive.Menu;
 
-type ContextMenuTriggerProps = Omit<
-  ComponentProps<typeof MenuPrimitive.MenuContextTrigger>,
-  'class'
-> & {
-  class?: string;
-};
-const ContextMenuTrigger = (props: ContextMenuTriggerProps) => (
-  <MenuPrimitive.MenuContextTrigger {...props} class={cn('select-none', props.class)} />
-);
-
 const menuShellClass =
   'z-50 max-h-[var(--available-height)] min-w-[11.5rem] max-w-[18rem] origin-[var(--transform-origin)] overflow-x-hidden overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--border)] bg-[var(--popover)] p-[var(--ui-space-4)] text-[color:var(--popover-foreground)] shadow-[var(--ui-shadow-panel)] outline-none';
 
@@ -65,31 +55,6 @@ type ContextMenuContentProps = Omit<ComponentProps<typeof MenuPrimitive.MenuCont
 const ContextMenuContent = (props: ContextMenuContentProps) => (
   <MenuPrimitive.MenuContent {...props} class={cn(menuShellClass, props.class)} />
 );
-
-type ContextMenuGroupProps = Omit<ComponentProps<typeof MenuPrimitive.MenuGroup>, 'class'> & {
-  class?: string;
-};
-// Direct re-export: the primitive provides group context to its children.
-const ContextMenuGroup = MenuPrimitive.MenuGroup as (props: ContextMenuGroupProps) => JSX.Element;
-
-type ContextMenuLabelProps = Omit<ComponentProps<typeof MenuPrimitive.MenuGroupLabel>, 'class'> & {
-  class?: string;
-  inset?: boolean;
-};
-const ContextMenuLabel = (props: ContextMenuLabelProps) => {
-  const others = omit(props, 'class', 'inset');
-  return (
-    <MenuPrimitive.MenuGroupLabel
-      class={cn(
-        'px-[var(--ui-space-8)] py-[var(--ui-space-4)] text-[length:var(--ui-label)] font-semibold text-[color:var(--foreground)]',
-        props.inset ? 'pl-[var(--ui-space-24)]' : '',
-        props.class,
-      )}
-      data-inset={props.inset}
-      {...others}
-    />
-  );
-};
 
 type ContextMenuItemProps = Omit<ComponentProps<typeof MenuPrimitive.MenuItem>, 'class'> & {
   class?: string;
@@ -174,89 +139,21 @@ const ContextMenuSeparator = (props: ContextMenuSeparatorProps) => (
   />
 );
 
-type ContextMenuShortcutProps = ComponentProps<'span'> & {
-  class?: string;
-};
-const ContextMenuShortcut = (props: ContextMenuShortcutProps) => (
-  <span {...props} class={cn('ml-auto text-[length:var(--ui-label)] opacity-60', props.class)} />
-);
-
-type ContextMenuSubProps = ComponentProps<typeof MenuPrimitive.MenuSub>;
-const ContextMenuSub = (props: ContextMenuSubProps) => <MenuPrimitive.MenuSub {...props} />;
-
-type ContextMenuSubTriggerProps = Omit<
-  ComponentProps<typeof MenuPrimitive.MenuSubTrigger>,
-  'class'
-> & {
-  class?: string;
-  inset?: boolean;
-};
-const ContextMenuSubTrigger = (props: ContextMenuSubTriggerProps) => {
-  const others = omit(props, 'class', 'children', 'inset');
-  return (
-    <MenuPrimitive.MenuSubTrigger
-      class={cn(menuItemClass, props.inset ? 'pl-[var(--ui-space-24)]' : '', props.class)}
-      data-inset={props.inset}
-      {...others}
-    >
-      {props.children}
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-        class="ml-auto h-[1em] w-[1em]"
-      >
-        <path d="m9 18 6-6-6-6" />
-      </svg>
-    </MenuPrimitive.MenuSubTrigger>
-  );
-};
-
-type ContextMenuSubContentProps = Omit<
-  ComponentProps<typeof MenuPrimitive.MenuSubContent>,
-  'class'
-> & {
-  class?: string;
-};
-const ContextMenuSubContent = (props: ContextMenuSubContentProps) => (
-  <MenuPrimitive.MenuSubContent {...props} class={cn(menuShellClass, props.class)} />
-);
-
 export {
   ContextMenu,
   ContextMenuCheckboxItem,
   ContextMenuContent,
-  ContextMenuGroup,
   ContextMenuItem,
-  ContextMenuLabel,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
   ContextMenuSeparator,
-  ContextMenuShortcut,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
-  ContextMenuTrigger,
 };
 export type {
   ContextMenuCheckboxItemProps,
   ContextMenuContentProps,
-  ContextMenuGroupProps,
   ContextMenuItemProps,
-  ContextMenuLabelProps,
   ContextMenuProps,
   ContextMenuRadioGroupProps,
   ContextMenuRadioItemProps,
   ContextMenuSeparatorProps,
-  ContextMenuShortcutProps,
-  ContextMenuSubContentProps,
-  ContextMenuSubProps,
-  ContextMenuSubTriggerProps,
-  ContextMenuTriggerProps,
 };

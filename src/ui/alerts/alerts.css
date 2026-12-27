@@ -66,7 +66,7 @@
   flex-shrink: 0;
   padding: 2px 4px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 3px;
+  border-radius: var(--radius-chip);
   color: var(--color-text-faint);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -80,7 +80,7 @@
   height: 16px;
   padding: 0;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-chip);
   background: transparent;
   color: var(--color-text-faint);
   cursor: pointer;
@@ -169,7 +169,7 @@
   flex-shrink: 0;
   margin: 6px 8px 0;
   border: 1px solid var(--color-border-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-panel);
   background: var(--color-bg-elev);
   max-height: 62%;
   overflow-y: auto;
@@ -309,7 +309,7 @@
   gap: 5px;
   padding: 5px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 5px;
+  border-radius: var(--radius-input);
   background: color-mix(in srgb, var(--color-bg-panel) 60%, transparent);
 }
 .ax-alerts-test-row {
@@ -398,7 +398,7 @@
   gap: 2px;
   padding: 3px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 5px;
+  border-radius: var(--radius-input);
   background: var(--color-bg-elev);
 }
 .ax-alerts-bulk > button {
@@ -582,14 +582,14 @@
   background: color-mix(in srgb, var(--color-accent-2) 8%, transparent);
 }
 .ax-alerts-kind[data-group='indicator'] {
-  color: var(--color-warning, #e8b84a);
-  border-color: color-mix(in srgb, var(--color-warning, #e8b84a) 30%, transparent);
-  background: color-mix(in srgb, var(--color-warning, #e8b84a) 8%, transparent);
+  color: var(--color-warning);
+  border-color: color-mix(in srgb, var(--color-warning) 30%, transparent);
+  background: color-mix(in srgb, var(--color-warning) 8%, transparent);
 }
 .ax-alerts-kind[data-group='onchain'] {
-  color: #b18cff;
-  border-color: color-mix(in srgb, #b18cff 32%, transparent);
-  background: color-mix(in srgb, #b18cff 9%, transparent);
+  color: var(--color-onchain);
+  border-color: color-mix(in srgb, var(--color-onchain) 32%, transparent);
+  background: color-mix(in srgb, var(--color-onchain) 9%, transparent);
 }
 .ax-alerts-name {
   min-width: 0;
@@ -625,7 +625,7 @@
   flex-shrink: 0;
   margin-left: 1px;
   padding: 0 3px;
-  border-radius: 3px;
+  border-radius: var(--radius-chip);
   background: color-mix(in srgb, var(--color-border-soft) 70%, transparent);
   color: var(--color-text-dim);
   font-size: 10px;
@@ -713,7 +713,7 @@
   gap: 4px;
   padding: 20px 12px;
   border: 1px dashed color-mix(in srgb, var(--color-border) 80%, transparent);
-  border-radius: 8px;
+  border-radius: var(--radius-panel);
   background: color-mix(in srgb, var(--color-bg-elev) 45%, transparent);
   text-align: center;
 }

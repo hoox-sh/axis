@@ -135,6 +135,7 @@ export const CompareSymbolControl: Component = (): JSX.Element => {
           onBlur={(e) => commitSymbol(e.currentTarget.value, true)}
         />
         <TopbarField
+          id="axis-compare-mode"
           label="Scale"
           variant="select"
           class="min-w-[3.8em]"

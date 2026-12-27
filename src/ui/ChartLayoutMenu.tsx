@@ -131,15 +131,14 @@ export const ChartLayoutMenu: Component = (): JSX.Element => {
 
   return (
     <div class="relative" data-testid="axis-chart-layout-menu">
-      <button
+      <Button
+        variant="ghost"
         ref={btnEl}
-        type="button"
-        class={`sc-btn sc-btn-ghost ${open() ? 'is-active' : ''}`}
         title="Chart layouts — multi-chart grid and saved layouts"
-        aria-expanded={open() ? 'true' : 'false'}
-        aria-haspopup="menu"
-        aria-pressed={open() ? 'true' : 'false'}
-        data-testid="axis-btn-layouts"
+        ariaExpanded={open()}
+        ariaHaspopup="menu"
+        active={open()}
+        testId="axis-btn-layouts"
         onClick={() => setOpen((o) => !o)}
       >
         <Icons.layers />
@@ -168,7 +167,7 @@ export const ChartLayoutMenu: Component = (): JSX.Element => {
             </span>
           )}
         </Show>
-      </button>
+      </Button>
 
       <Popover
         open={open()}
@@ -183,32 +182,30 @@ export const ChartLayoutMenu: Component = (): JSX.Element => {
           Workspace
         </div>
         <div class="grid grid-cols-2 gap-1">
-          <button
-            type="button"
+          <Button
             role="menuitem"
-            class={`sc-btn py-1.5 text-[11px] ${shellKind() === 'trader' ? 'border-accent text-accent bg-accent/10' : ''}`}
+            class={`py-1.5 text-[11px] ${shellKind() === 'trader' ? 'border-accent text-accent bg-accent/10' : ''}`}
             title="Chart and status. Watchlist, editor, and logs stay closed."
-            data-testid="axis-layout-shell-trader"
+            testId="axis-layout-shell-trader"
             onClick={() => {
               applyShellLayout('trader');
               setOpen(false);
             }}
           >
             Trader
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             role="menuitem"
-            class={`sc-btn py-1.5 text-[11px] ${shellKind() === 'operator' ? 'border-accent text-accent bg-accent/10' : ''}`}
+            class={`py-1.5 text-[11px] ${shellKind() === 'operator' ? 'border-accent text-accent bg-accent/10' : ''}`}
             title="Watchlist, editor, and system logs around the chart."
-            data-testid="axis-layout-shell-operator"
+            testId="axis-layout-shell-operator"
             onClick={() => {
               applyShellLayout('operator');
               setOpen(false);
             }}
           >
             Operator
-          </button>
+          </Button>
         </div>
 
         <div class="px-1 text-[11px] font-semibold uppercase tracking-wider text-text-faint">
@@ -217,18 +214,17 @@ export const ChartLayoutMenu: Component = (): JSX.Element => {
         <div class="grid grid-cols-3 gap-1 sm:grid-cols-6">
           <For each={[...CHART_GRID_MODES]}>
             {(m) => (
-              <button
-                type="button"
+              <Button
                 role="menuitem"
-                class={`sc-btn py-2 text-[11px] font-mono ${
+                class={`py-2 text-[11px] font-mono ${
                   mode() === m.id ? 'border-accent text-accent bg-accent/10' : ''
                 }`}
                 title={gridTitle(m.id, m.hint)}
-                data-testid={`axis-layout-mode-${m.id}`}
+                testId={`axis-layout-mode-${m.id}`}
                 onClick={() => pickMode(m.id)}
               >
                 {m.label}
-              </button>
+              </Button>
             )}
           </For>
         </div>
@@ -243,19 +239,20 @@ export const ChartLayoutMenu: Component = (): JSX.Element => {
           <div class="flex flex-col gap-1">
             <For each={[...LAYOUT_RECIPES]}>
               {(r) => (
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
                   role="menuitem"
-                  class="sc-btn sc-btn-ghost justify-start text-left text-[11px] py-1.5"
+                  class="justify-start text-left text-[11px] py-1.5"
+                  labelClass="flex-1 min-w-0"
                   title={r.hint}
-                  data-testid={`axis-layout-recipe-${r.id}`}
+                  testId={`axis-layout-recipe-${r.id}`}
                   onClick={() => pickRecipe(r)}
                 >
                   <span class="truncate flex-1">{r.label}</span>
                   <span class="font-mono text-[10px] text-text-faint ml-1 flex-shrink-0">
                     {r.mode}
                   </span>
-                </button>
+                </Button>
               )}
             </For>
           </div>
@@ -298,9 +295,10 @@ export const ChartLayoutMenu: Component = (): JSX.Element => {
               <For each={saved()}>
                 {(lay) => (
                   <li class="flex items-center gap-1 group">
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-ghost flex-1 justify-start text-left text-[11px] min-w-0"
+                    <Button
+                      variant="ghost"
+                      class="flex-1 justify-start text-left text-[11px] min-w-0"
+                      labelClass="flex-1 min-w-0"
                       title={`Load “${lay.name}”`}
                       onClick={() => onLoad(lay.id)}
                     >
@@ -308,7 +306,7 @@ export const ChartLayoutMenu: Component = (): JSX.Element => {
                       <span class="font-mono text-[10px] text-text-faint ml-1 flex-shrink-0">
                         {lay.chartLayout?.mode || '1'}
                       </span>
-                    </button>
+                    </Button>
                     <Button
                       variant="ghost"
                       class="px-1 opacity-60 hover:opacity-100 hover:text-[var(--color-down)]"

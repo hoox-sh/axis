@@ -65,16 +65,6 @@ const TooltipContent = (props: TooltipContentProps) => {
   );
 };
 
-type TooltipArrowProps = Omit<ComponentProps<typeof TooltipPrimitive.TooltipArrow>, 'class'> & {
-  class?: string;
-};
-const TooltipArrow = (props: TooltipArrowProps) => (
-  <TooltipPrimitive.TooltipArrow
-    {...props}
-    class={cn('fill-[var(--popover)] stroke-[var(--border)]', props.class)}
-  />
-);
-
 type TooltipShortcutProps = Omit<
   ComponentProps<typeof TooltipPrimitive.TooltipShortcut>,
   'class'
@@ -91,11 +81,5 @@ const TooltipShortcut = (props: TooltipShortcutProps) => (
   />
 );
 
-export { Tooltip, TooltipArrow, TooltipContent, TooltipShortcut, TooltipTrigger };
-export type {
-  TooltipArrowProps,
-  TooltipContentProps,
-  TooltipProps,
-  TooltipShortcutProps,
-  TooltipTriggerProps,
-};
+export { Tooltip, TooltipContent, TooltipShortcut, TooltipTrigger };
+export type { TooltipContentProps, TooltipProps, TooltipShortcutProps, TooltipTriggerProps };

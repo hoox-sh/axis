@@ -239,7 +239,7 @@
   height: 15px;
   padding: 0;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-chip);
   background: transparent;
   color: var(--color-text-faint);
   cursor: pointer;

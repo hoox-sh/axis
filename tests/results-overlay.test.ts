@@ -13,7 +13,6 @@ import {
   isCloseEvent,
   savedRunSearchText,
   sortSavedRuns,
-  sparklinePath,
   summarizeSeries,
 } from '../src/results/overlay';
 import type { StreamEventView } from '../src/results/strategy';
@@ -172,35 +171,5 @@ describe('summarizeSeries', () => {
   it('does not overflow on long series', () => {
     const long = Array.from({ length: 150_000 }, (_, i) => i % 97);
     expect(summarizeSeries(long).count).toBe(150_000);
-  });
-});
-
-describe('sparklinePath', () => {
-  it('draws a path with two or more finite samples', () => {
-    const d = sparklinePath([1, 2, 3]);
-    expect(d.startsWith('M ')).toBe(true);
-    expect(d.split(' L ').length).toBe(3);
-  });
-  it('returns empty for fewer than two samples', () => {
-    expect(sparklinePath([])).toBe('');
-    expect(sparklinePath([5])).toBe('');
-    expect(sparklinePath([null, null])).toBe('');
-  });
-  it('skips nulls without breaking the argument count', () => {
-    const d = sparklinePath([1, null, 3, null, 2]);
-    expect(d.split(' L ').length).toBe(3);
-  });
-  it('keeps every point inside the box', () => {
-    const d = sparklinePath([0, 100, 50], { w: 100, h: 34, pad: 3 });
-    const nums = d.match(/-?\d+\.\d+/g)?.map(Number) ?? [];
-    for (const n of nums) {
-      expect(n).toBeGreaterThanOrEqual(3);
-      expect(n).toBeLessThanOrEqual(97);
-    }
-  });
-  it('flattens a constant series to the middle band', () => {
-    const d = sparklinePath([7, 7, 7]);
-    expect(d).not.toBe('');
-    expect(d).not.toContain('NaN');
   });
 });

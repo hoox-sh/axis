@@ -46,6 +46,7 @@ import {
 import { ResizeHandle } from './ResizeHandle';
 import { copyToClipboard } from './clipboard';
 import { Icons } from './icons';
+import { Button } from './kit';
 import { store } from '../store';
 import { getItem, setItem } from '../utils/storage';
 
@@ -248,27 +249,27 @@ export const EditorProblems: Component<EditorProblemsProps> = (props): JSX.Eleme
           </span>
         </Show>
         <div class="flex-1" />
-        <button
-          type="button"
-          class="sc-btn sc-btn-ghost px-1 py-0"
+        <Button
+          variant="ghost"
+          class="px-1 py-0"
+          icon={<Icons.copy size={12} />}
+          iconOnly={false}
           title="Copy all problems to clipboard"
-          aria-label="Copy all problems to clipboard"
-          data-testid="axis-editor-problems-copy-all"
+          ariaLabel="Copy all problems to clipboard"
+          testId="axis-editor-problems-copy-all"
           disabled={!props.diagnostics.length}
           onClick={() => void copyAll()}
-        >
-          <Icons.copy size={12} />
-        </button>
+        />
         <Show when={props.onClear}>
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost px-1.5 py-0 text-[10px]"
+          <Button
+            variant="ghost"
+            class="px-1.5 py-0 text-[10px]"
             title="Clear problems list"
-            data-testid="axis-editor-problems-clear"
+            testId="axis-editor-problems-clear"
             onClick={() => props.onClear?.()}
           >
             Clear
-          </button>
+          </Button>
         </Show>
       </div>
 
@@ -344,20 +345,20 @@ export const EditorProblems: Component<EditorProblemsProps> = (props): JSX.Eleme
                       </Show>
                       <span class="sr-only">{idx() + 1}</span>
                     </button>
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-ghost px-1.5 py-0 opacity-40 group-hover:opacity-100 flex-shrink-0 self-center"
+                    <Button
+                      variant="ghost"
+                      class="px-1.5 py-0 opacity-40 group-hover:opacity-100 flex-shrink-0 self-center"
+                      icon={<Icons.copy size={11} />}
+                      iconOnly={false}
                       title="Copy problem to clipboard"
-                      data-testid="axis-editor-problems-copy-row"
-                      aria-label="Copy problem"
+                      testId="axis-editor-problems-copy-row"
+                      ariaLabel="Copy problem"
                       onClick={(e) => {
                         e.stopPropagation();
                         void copyOne(p, rowKey());
                       }}
                       onPointerDown={(e) => e.stopPropagation()}
-                    >
-                      <Icons.copy size={11} />
-                    </button>
+                    />
                   </li>
                 );
               }}

@@ -24,18 +24,28 @@
  * @module ui/ErrorShareToast
  */
 
-import { type Component, Show, createSignal } from 'solid-js';
+import { type Component, Show, createSignal, createTrackedEffect } from 'solid-js';
 import { store } from '../store';
-import {
-  acceptErrorShareOffer,
-  dismissErrorShareOffer,
-  type ErrorShareOffer,
-} from './error-share';
+import { acceptErrorShareOffer, dismissErrorShareOffer, type ErrorShareOffer } from './error-share';
+import { Button } from './kit';
 
 /** Fixed bottom toast: Share / Dismiss for the pending diagnostic offer. */
-export const ErrorShareToast: Component = () : JSX.Element => {
+export const ErrorShareToast: Component = (): JSX.Element => {
   const [busy, setBusy] = createSignal(false);
   const offer = () => store.errorShareOffer as ErrorShareOffer | null;
+
+  // Escape dismisses the toast while an offer is visible and no transfer is in
+  // flight. Focus stays where the user put it (status role, no trap).
+  createTrackedEffect(() => {
+    if (!offer()) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || busy()) return;
+      e.preventDefault();
+      dismissErrorShareOffer();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   const onShare = async () => {
     if (busy()) return;
@@ -54,38 +64,35 @@ export const ErrorShareToast: Component = () : JSX.Element => {
           class="fixed bottom-10 left-1/2 -translate-x-1/2 z-[80] max-w-md w-[min(92vw,28rem)]
             border border-border bg-bg-elev shadow-lg px-3 py-2.5 flex flex-col gap-2"
           data-testid="axis-error-share-toast"
-          role="dialog"
+          role="status"
           aria-label="Share error diagnostic"
         >
           <div class="text-[10px] tracking-[0.14em] uppercase text-text-faint font-medium">
             Error diagnostic
           </div>
-          <p class="text-[11px] text-text-dim font-mono break-words leading-snug">
-            {o().summary}
-          </p>
+          <p class="text-[11px] text-text-dim font-mono break-words leading-snug">{o().summary}</p>
           <p class="text-[10px] text-text-faint leading-snug">
-            Share a redacted report (no bars, scripts, or secrets)? Copies JSON
-            to the clipboard and downloads a file. Nothing is uploaded automatically.
+            Share a redacted report (no bars, scripts, or secrets)? Copies JSON to the clipboard and
+            downloads a file. Nothing is uploaded automatically.
           </p>
           <div class="flex items-center gap-2 justify-end">
-            <button
-              type="button"
-              class="sc-btn px-2.5 py-1 text-[11px]"
-              data-testid="axis-error-share-dismiss"
+            <Button
+              class="px-2.5 py-1 text-[11px]"
+              testId="axis-error-share-dismiss"
               onClick={() => dismissErrorShareOffer()}
               disabled={busy()}
             >
               Dismiss
-            </button>
-            <button
-              type="button"
-              class="sc-btn sc-btn-primary px-2.5 py-1 text-[11px]"
-              data-testid="axis-error-share-accept"
+            </Button>
+            <Button
+              variant="primary"
+              class="px-2.5 py-1 text-[11px]"
+              testId="axis-error-share-accept"
               onClick={() => void onShare()}
               disabled={busy()}
             >
               {busy() ? 'Sharing…' : 'Share data'}
-            </button>
+            </Button>
           </div>
         </div>
       )}

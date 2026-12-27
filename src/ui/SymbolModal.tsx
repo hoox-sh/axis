@@ -36,7 +36,7 @@ import {
 import { activeCcxtExchange, activeCcxtGateway } from '../data/credentials';
 import { Modal } from './Modal';
 import { Icons } from './icons';
-import { IconButton, ScInput } from './kit';
+import { Button, IconButton, ScInput } from './kit';
 import { Spinner } from './Spinner';
 import {
   emptySymbolPicks,
@@ -275,14 +275,9 @@ export const SymbolModal: Component<SymbolModalProps> = (props): JSX.Element => 
       footer={
         <>
           <span class="sc-hint">↑↓ navigate · Enter select · Esc close</span>
-          <button
-            type="button"
-            class="sc-btn sc-btn-primary"
-            data-testid="axis-symbol-modal-apply"
-            onClick={() => pickActive()}
-          >
+          <Button variant="primary" testId="axis-symbol-modal-apply" onClick={() => pickActive()}>
             Apply
-          </button>
+          </Button>
         </>
       }
     >
@@ -323,16 +318,16 @@ export const SymbolModal: Component<SymbolModalProps> = (props): JSX.Element => 
       <div class="flex flex-wrap gap-1" data-testid="axis-symbol-modal-quotes">
         <For each={quotes()}>
           {(q) => (
-            <button
-              type="button"
-              class={`sc-btn sc-btn-sm ${quote() === q ? 'sc-btn-primary' : 'sc-btn-ghost'}`}
+            <Button
+              size="sm"
+              variant={quote() === q ? 'primary' : 'ghost'}
               onClick={() => {
                 setQuote(q);
                 setActive(0);
               }}
             >
               {q}
-            </button>
+            </Button>
           )}
         </For>
       </div>

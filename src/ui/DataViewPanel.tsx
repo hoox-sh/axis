@@ -31,7 +31,16 @@
  * copy individually or as TSV.
  */
 
-import { type Component, For, Show, createMemo, createSignal, untrack, createTrackedEffect, onSettled } from 'solid-js';
+import {
+  type Component,
+  For,
+  Show,
+  createMemo,
+  createSignal,
+  untrack,
+  createTrackedEffect,
+  onSettled,
+} from 'solid-js';
 import { store, isPanelOpen } from '../store';
 import { barPlane } from '../stores/bars';
 import {
@@ -48,6 +57,7 @@ import type { RunResult } from '../indicators/runner';
 import type { Bar } from '../store/types';
 import { onchainManagerState } from '../onchain/manager';
 import { FloatableShell } from './panels/FloatableShell';
+import { Button } from './kit';
 import { Icons } from './icons';
 import { copyToClipboard } from './clipboard';
 import { bindSlashToSearch } from './focus-search';
@@ -84,7 +94,7 @@ function fmtBarTime(t: number | null | undefined): string {
 }
 
 /** Crosshair-synced OHLCV / plot / drawing / on-chain value inspector. */
-export const DataViewPanel: Component = () : JSX.Element => {
+export const DataViewPanel: Component = (): JSX.Element => {
   const [pinnedIndex, setPinnedIndex] = createSignal<number | null>(null);
   /** Last bar seen under the crosshair — survives pointer-leave for pin/step. */
   const [lastSeenIndex, setLastSeenIndex] = createSignal<number | null>(null);
@@ -377,10 +387,10 @@ export const DataViewPanel: Component = () : JSX.Element => {
               </button>
               <button
                 type="button"
-                class={["ax-dataview-icon", { 'is-on': isPinned() }]}
+                class={['ax-dataview-icon', { 'is-on': isPinned() }]}
                 title={isPinned() ? 'Unpin — follow the crosshair' : 'Pin this bar'}
                 aria-label={isPinned() ? 'Unpin bar' : 'Pin bar'}
-                aria-pressed={(isPinned()) ? 'true' : 'false'}
+                aria-pressed={isPinned() ? 'true' : 'false'}
                 data-testid="axis-dataview-pin"
                 onClick={togglePin}
               >
@@ -479,14 +489,15 @@ export const DataViewPanel: Component = () : JSX.Element => {
                     </span>
                     <p class="ax-dataview-empty-title">No bar under crosshair</p>
                     <p class="ax-dataview-empty-sub">Hover a candle, or inspect the latest bar.</p>
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-primary ax-dataview-empty-btn"
-                      data-testid="axis-dataview-inspect-last"
+                    <Button
+                      variant="primary"
+                      class="ax-dataview-empty-btn"
+                      testId="axis-dataview-inspect-last"
+                      icon={<Icons.pin size={11} />}
                       onClick={inspectLast}
                     >
-                      <Icons.pin size={11} /> Inspect last bar
-                    </button>
+                      Inspect last bar
+                    </Button>
                   </div>
                 }
               >
@@ -501,7 +512,7 @@ export const DataViewPanel: Component = () : JSX.Element => {
                           <button
                             type="button"
                             class="ax-dataview-section-head"
-                            aria-expanded={(!isCollapsed(g.id)) ? 'true' : 'false'}
+                            aria-expanded={!isCollapsed(g.id) ? 'true' : 'false'}
                             title={isCollapsed(g.id) ? `Expand ${g.label}` : `Collapse ${g.label}`}
                             onClick={() => toggleGroup(g.id)}
                           >
@@ -550,13 +561,9 @@ export const DataViewPanel: Component = () : JSX.Element => {
                 <Show when={query() && visibleTotal() === 0}>
                   <div class="ax-dataview-empty" data-testid="axis-dataview-no-match">
                     <p class="ax-dataview-empty-title">No values match</p>
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-ghost ax-dataview-empty-btn"
-                      onClick={resetFilters}
-                    >
+                    <Button variant="ghost" class="ax-dataview-empty-btn" onClick={resetFilters}>
                       Clear filter
-                    </button>
+                    </Button>
                   </div>
                 </Show>
               </Show>
@@ -585,18 +592,21 @@ const DvRow: Component<{
       <span class="ax-dataview-label-text">{props.row.label}</span>
     </span>
     <span
-      class={["ax-dataview-value", {
-        'is-up': props.row.tone === 'up',
-        'is-down': props.row.tone === 'down',
-        'is-flat': props.row.tone === 'flat',
-      }]}
+      class={[
+        'ax-dataview-value',
+        {
+          'is-up': props.row.tone === 'up',
+          'is-down': props.row.tone === 'down',
+          'is-flat': props.row.tone === 'flat',
+        },
+      ]}
       title={props.row.value}
     >
       {props.row.value}
     </span>
     <button
       type="button"
-      class={["ax-dataview-copy", { 'is-copied': props.copied }]}
+      class={['ax-dataview-copy', { 'is-copied': props.copied }]}
       title={`Copy ${props.row.label}`}
       aria-label={`Copy ${props.row.label}`}
       onClick={props.onCopy}

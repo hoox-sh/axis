@@ -39,6 +39,7 @@ import {
   type GitStatusMeta,
 } from '../editor/git-sync';
 import { Icons } from './icons';
+import { Button } from './kit';
 
 /** Props for the editor git bar: live doc/name/id accessors plus push/pull callbacks. */
 export interface EditorGitBarProps {
@@ -174,34 +175,30 @@ export const EditorGitBar: Component<EditorGitBarProps> = (props): JSX.Element =
       data-testid="axis-editor-git-bar"
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <button
-        type="button"
-        class="sc-btn sc-btn-ghost px-1.5 text-[10px]"
+      <Button
+        variant="ghost"
+        class="px-1.5 text-[10px]"
+        icon={<Icons.refresh size={12} class={busy() ? 'animate-spin' : ''} />}
+        iconOnly={false}
         title={pullTitle()}
-        aria-label={pullTitle()}
+        ariaLabel={pullTitle()}
         disabled={busy()}
-        data-testid="axis-btn-editor-git-pull"
+        testId="axis-btn-editor-git-pull"
         onClick={() => void onPull()}
-      >
-        <Icons.refresh size={12} class={busy() ? 'animate-spin' : ''} />
-        <Show when={!props.compact}>
-          <span>Pull</span>
-        </Show>
-      </button>
-      <button
-        type="button"
-        class="sc-btn sc-btn-ghost px-1.5 text-[10px]"
+        children={props.compact ? undefined : <span>Pull</span>}
+      />
+      <Button
+        variant="ghost"
+        class="px-1.5 text-[10px]"
+        icon={<Icons.upload size={12} />}
+        iconOnly={false}
         title={pushTitle()}
-        aria-label={pushTitle()}
+        ariaLabel={pushTitle()}
         disabled={busy()}
-        data-testid="axis-btn-editor-git-push"
+        testId="axis-btn-editor-git-push"
         onClick={() => void onPush()}
-      >
-        <Icons.upload size={12} />
-        <Show when={!props.compact}>
-          <span>{busy() ? '…' : 'Push'}</span>
-        </Show>
-      </button>
+        children={props.compact ? undefined : <span>{busy() ? '…' : 'Push'}</span>}
+      />
       <span
         class={`inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono tabular-nums rounded border border-border-soft max-w-[200px] truncate ${
           statusMeta().dirty ? 'text-orange border-orange/40' : 'text-text-faint'

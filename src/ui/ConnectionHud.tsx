@@ -42,6 +42,7 @@
 
 import { type Component, For, Show, createMemo, createSignal } from 'solid-js';
 import { store, setActivePlugin } from '../store';
+import { Button } from './kit';
 import { Popover } from './Popover';
 import type { FeedSubscription } from '../store/types';
 import { useNow } from './clock';
@@ -84,17 +85,17 @@ function HudInspectorPanel(props: {
     <>
       <div class="flex items-start justify-between gap-2 mb-1.5">
         <div class="text-[11px] font-medium text-text tracking-tight">{help().title}</div>
-        <button
-          type="button"
-          class="sc-btn sc-btn-ghost px-1.5 py-0 text-[10px] text-text-faint"
-          aria-label="Close"
+        <Button
+          variant="ghost"
+          class="px-1.5 py-0 text-[10px] text-text-faint"
+          ariaLabel="Close"
           onClick={(e) => {
             e.stopPropagation();
             props.onClose();
           }}
         >
           ×
-        </button>
+        </Button>
       </div>
       <p class="text-[11px] text-text-dim font-mono whitespace-pre-wrap leading-relaxed">
         {help().body}

@@ -48,6 +48,7 @@ import {
   type PineTableCell,
 } from '../chart/pine-tables';
 import { labelFontSizePx } from '../chart/pyne-drawings';
+import { Button } from './kit';
 import { FloatableShell } from './panels/FloatableShell';
 
 function scriptLabel(ownerId: string): string {
@@ -113,15 +114,15 @@ const BottomTableView: Component<{ tb: PineTable; index: number }> = (props) => 
         <span class="text-[11px] text-text-dim font-mono tabular-nums">
           Table {props.index + 1} · {props.tb.rows}×{props.tb.columns}
         </span>
-        <button
-          type="button"
-          class="sc-btn sc-btn-ghost px-2 py-0.5 text-[11px]"
+        <Button
+          variant="ghost"
+          class="px-2 py-0.5 text-[11px]"
           title="Copy table as tab-separated text"
           onClick={() => copyTableAsTsv(props.tb)}
-          data-testid="axis-bottom-table-copy"
+          testId="axis-bottom-table-copy"
         >
           Copy
-        </button>
+        </Button>
       </div>
       <section
         class="ax-tables-scroll overflow-auto rounded border"
@@ -260,7 +261,7 @@ export const TablesPanel: Component = (): JSX.Element => {
                     <button
                       type="button"
                       role="tab"
-                      aria-selected={(active()?.ownerId === g.ownerId) ? 'true' : 'false'}
+                      aria-selected={active()?.ownerId === g.ownerId ? 'true' : 'false'}
                       class={`ax-tables-tab rounded px-2 py-1 text-[12px] font-mono ${active()?.ownerId === g.ownerId ? 'bg-bg-hover text-text' : 'text-text-dim hover:bg-bg-hover/60'}`}
                       onClick={() => setActiveOwner(g.ownerId)}
                       data-testid={`axis-tables-tab-${g.ownerId}`}
@@ -282,15 +283,15 @@ export const TablesPanel: Component = (): JSX.Element => {
                         {grp().tables.length} table(s) · stacked top → bottom
                       </span>
                     </span>
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-ghost px-2 py-0.5 text-[11px]"
+                    <Button
+                      variant="ghost"
+                      class="px-2 py-0.5 text-[11px]"
                       onClick={() => moveBack(grp().ownerId)}
-                      data-testid="axis-tables-move-to-chart"
+                      testId="axis-tables-move-to-chart"
                       title="Move this script's tables back onto the chart"
                     >
                       Move tables to chart
-                    </button>
+                    </Button>
                   </div>
                   <div
                     class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 pb-3"

@@ -938,7 +938,7 @@ const InputField: Component<{
         >
           <textarea
             id={id()}
-            class="sc-input w-full min-h-[4.5rem] resize-y font-mono text-[11px]"
+            class="sc-input sc-textarea"
             value={textDisplay()}
             disabled={!enabled()}
             rows={3}

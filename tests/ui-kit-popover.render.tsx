@@ -53,7 +53,7 @@ function anchorEl(rect: { left: number; top: number; width: number; height: numb
 }
 
 describe('kit Popover behind Popover', () => {
-  it('renders the sc-popover shell with role, label, aria-modal and test id', async () => {
+  it('renders the non-modal sc-popover shell with role, label, no aria-modal and test id', async () => {
     const anchor = anchorEl({ left: 100, top: 100, width: 120, height: 28 });
     const view = mount(() => (
       <Popover
@@ -75,7 +75,8 @@ describe('kit Popover behind Popover', () => {
     expect(panel).not.toBeNull();
     expect(panel?.getAttribute('role')).toBe('dialog');
     expect(panel?.getAttribute('aria-label')).toBe('Chart layouts');
-    expect(panel?.getAttribute('aria-modal')).toBe('true');
+    expect(panel?.getAttribute('aria-modal')).toBeNull();
+    expect(panel?.getAttribute('tabindex')).toBe('-1');
     expect(panel?.getAttribute('data-slot')).toBe('popover-content');
     expect(panel?.className).toContain('sc-popover');
     expect(panel?.className).toContain('fixed');
@@ -89,7 +90,7 @@ describe('kit Popover behind Popover', () => {
     expect(document.querySelector('[data-testid="kit-popover"]')).toBeNull();
   });
 
-  it('omits aria-modal for menu-role popovers and pins above with side=top', async () => {
+  it('omits aria-modal for menu-role popovers, focuses the first menuitem, and pins above with side=top', async () => {
     const anchor = anchorEl({ left: 100, top: 300, width: 80, height: 28 });
     const view = mount(() => (
       <Popover
@@ -103,7 +104,7 @@ describe('kit Popover behind Popover', () => {
         side="top"
         class="sc-popover"
       >
-        <button type="button" role="menuitem">
+        <button type="button" role="menuitem" data-testid="menu-add">
           Add
         </button>
       </Popover>
@@ -116,9 +117,64 @@ describe('kit Popover behind Popover', () => {
     expect(panel?.getAttribute('aria-modal')).toBeNull();
     expect(panel?.style.getPropertyValue('top')).toBe('296px');
     expect(panel?.style.getPropertyValue('left')).toBe('20px');
+    const item = document.querySelector('[data-testid="menu-add"]') as MiniElement;
+    expect(document.activeElement).toBe(item);
 
     view.dispose();
     anchor.remove();
+  });
+
+  it('moves focus into the panel on open and returns it to the anchor on close', async () => {
+    const anchor = anchorEl({ left: 20, top: 100, width: 120, height: 28 });
+    anchor.focus();
+    const view = mount(() => (
+      <Popover
+        open
+        anchor={anchor}
+        onClose={(_e?: unknown) => {}}
+        role="dialog"
+        testId="kit-popover-focus"
+        class="sc-popover"
+      >
+        <button type="button" data-testid="focus-first">
+          First
+        </button>
+      </Popover>
+    ));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const first = document.querySelector('[data-testid="focus-first"]') as MiniElement;
+    const panel = document.querySelector('[data-testid="kit-popover-focus"]') as MiniElement;
+    const active = document.activeElement as MiniElement | null;
+    expect(active === first || active === panel || panel.contains(active)).toBe(true);
+
+    view.dispose();
+    expect(document.activeElement).toBe(anchor);
+    anchor.remove();
+  });
+
+  it('does not yank focus back to the anchor when focus moved outside the panel', async () => {
+    const anchor = anchorEl({ left: 20, top: 100, width: 120, height: 28 });
+    const outside = anchorEl({ left: 400, top: 100, width: 80, height: 28 });
+    const view = mount(() => (
+      <Popover
+        open
+        anchor={anchor}
+        onClose={(_e?: unknown) => {}}
+        role="dialog"
+        testId="kit-popover-noyank"
+        class="sc-popover"
+      >
+        <button type="button">Inside</button>
+      </Popover>
+    ));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    outside.focus();
+
+    view.dispose();
+    expect(document.activeElement).toBe(outside);
+    anchor.remove();
+    outside.remove();
   });
 
   it('dismisses on outside pointerdown and Escape', async () => {

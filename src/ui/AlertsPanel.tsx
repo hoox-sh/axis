@@ -30,7 +30,16 @@
  * FloatableShell id `alerts`. Engine lives in `src/alerts` (no Solid).
  */
 
-import { type Component, For, Show, createMemo, createSignal, onCleanup, createTrackedEffect, onSettled } from 'solid-js';
+import {
+  type Component,
+  For,
+  Show,
+  createMemo,
+  createSignal,
+  onCleanup,
+  createTrackedEffect,
+  onSettled,
+} from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
 import { store, isPanelOpen } from '../store';
@@ -51,6 +60,7 @@ import { alertRowTone } from '../alerts/row-tone';
 import { Icons } from './icons';
 import { AlertRow } from './alerts/AlertRow';
 import { AlertComposer, type ComposerRequest } from './alerts/Composer';
+import { Button } from './kit';
 import { FloatableShell } from './panels/FloatableShell';
 import { announce } from './sr-announce';
 import { copyToClipboard } from './clipboard';
@@ -68,7 +78,7 @@ const FILTERS: { id: FilterId; label: string }[] = [
 ];
 
 /** Dockable alerts list + create/edit form. */
-export const AlertsPanel: Component = () : JSX.Element => {
+export const AlertsPanel: Component = (): JSX.Element => {
   const [items, setItems] = createSignal<Alert[]>(listAlerts());
   const refresh = () => setItems(listAlerts());
 
@@ -293,10 +303,13 @@ export const AlertsPanel: Component = () : JSX.Element => {
               </div>
               <button
                 type="button"
-                class={["ax-alerts-bell", {
-                  'is-granted': notifPerm() === 'granted',
-                  'is-denied': notifPerm() === 'denied',
-                }]}
+                class={[
+                  'ax-alerts-bell',
+                  {
+                    'is-granted': notifPerm() === 'granted',
+                    'is-denied': notifPerm() === 'denied',
+                  },
+                ]}
                 title={`Browser notifications: ${notifPerm()} — click to request permission`}
                 aria-label={`Browser notifications: ${notifPerm()}`}
                 data-testid="axis-alerts-notif"
@@ -306,10 +319,12 @@ export const AlertsPanel: Component = () : JSX.Element => {
               </button>
               <button
                 type="button"
-                class={["ax-alerts-new", { 'is-on': composerOpen() && !editingRequest() }]}
+                class={['ax-alerts-new', { 'is-on': composerOpen() && !editingRequest() }]}
                 title="Create an alert"
                 data-testid="axis-alerts-new"
-                onClick={() => (composerOpen() && !editingRequest() ? closeComposer() : openComposer())}
+                onClick={() =>
+                  composerOpen() && !editingRequest() ? closeComposer() : openComposer()
+                }
               >
                 <Icons.plus size={11} /> New
               </button>
@@ -365,10 +380,10 @@ export const AlertsPanel: Component = () : JSX.Element => {
               <span class="ax-alerts-spacer" />
               <button
                 type="button"
-                class={["ax-alerts-icon", { 'is-on': bulkOpen() }]}
+                class={['ax-alerts-icon', { 'is-on': bulkOpen() }]}
                 title="Bulk alert actions"
                 aria-label="Bulk alert actions"
-                aria-expanded={(bulkOpen()) ? 'true' : 'false'}
+                aria-expanded={bulkOpen() ? 'true' : 'false'}
                 data-testid="axis-alerts-bulk-toggle"
                 onClick={() => setBulkOpen((v) => !v)}
               >
@@ -396,8 +411,8 @@ export const AlertsPanel: Component = () : JSX.Element => {
                   <button
                     type="button"
                     role="tab"
-                    aria-selected={(filter() === f.id) ? 'true' : 'false'}
-                    class={["ax-alerts-chip", { 'is-active': filter() === f.id }]}
+                    aria-selected={filter() === f.id ? 'true' : 'false'}
+                    class={['ax-alerts-chip', { 'is-active': filter() === f.id }]}
                     data-testid={`axis-alerts-filter-${f.id}`}
                     onClick={() => setFilter(f.id)}
                   >
@@ -426,22 +441,19 @@ export const AlertsPanel: Component = () : JSX.Element => {
                   <Show
                     when={items().length === 0}
                     fallback={
-                      <button
-                        type="button"
-                        class="sc-btn sc-btn-ghost ax-alerts-empty-btn"
-                        onClick={resetFilters}
-                      >
+                      <Button variant="ghost" class="ax-alerts-empty-btn" onClick={resetFilters}>
                         Reset filters
-                      </button>
+                      </Button>
                     }
                   >
-                    <button
-                      type="button"
-                      class="sc-btn sc-btn-primary ax-alerts-empty-btn"
+                    <Button
+                      variant="primary"
+                      class="ax-alerts-empty-btn"
+                      icon={<Icons.plus size={11} />}
                       onClick={() => openComposer()}
                     >
-                      <Icons.plus size={11} /> New alert
-                    </button>
+                      New alert
+                    </Button>
                   </Show>
                 </div>
               }

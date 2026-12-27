@@ -28,6 +28,7 @@
  */
 
 import { type Component, Show, createSignal } from 'solid-js';
+import { Button } from './kit';
 import {
   confirmAppUpdate,
   dismissUpdate,
@@ -86,34 +87,33 @@ export const UpdateBanner: Component = (): JSX.Element => {
               v{u().currentVersion} → v{u().latestVersion}
             </span>
           </span>
-          <button
-            type="button"
-            class="sc-btn sc-btn-primary px-2.5 py-1 text-[11px]"
-            data-testid="axis-update-reload"
+          <Button
+            variant="primary"
+            class="px-2.5 py-1 text-[11px]"
+            testId="axis-update-reload"
             onClick={() => askThen(onUpdate)}
             disabled={busy()}
           >
             Update now
-          </button>
-          <button
-            type="button"
-            class="sc-btn px-2.5 py-1 text-[11px]"
-            data-testid="axis-update-hard-reload"
+          </Button>
+          <Button
+            class="px-2.5 py-1 text-[11px]"
+            testId="axis-update-hard-reload"
             title="Unregister the service worker, delete cached app shells, then reload"
             onClick={() => askThen(() => void onHardReload())}
             disabled={busy()}
           >
             Hard reload
-          </button>
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost px-2 py-1 text-[11px]"
-            data-testid="axis-update-later"
+          </Button>
+          <Button
+            variant="ghost"
+            class="px-2 py-1 text-[11px]"
+            testId="axis-update-later"
             onClick={() => dismissUpdate()}
             disabled={busy()}
           >
             Later
-          </button>
+          </Button>
         </div>
       )}
     </Show>

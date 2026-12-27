@@ -30,6 +30,7 @@
  */
 
 import { type Component } from 'solid-js';
+import { Button } from './kit';
 import { Modal } from './Modal';
 import { DatasetsBrowser } from './dsm/DatasetsBrowser';
 
@@ -55,9 +56,9 @@ export const CachedDatasetsModal: Component<CachedDatasetsModalProps> = (props):
       footer={
         <>
           <div class="flex-1" />
-          <button type="button" class="sc-btn sc-btn-ghost" onClick={() => props.onClose()}>
+          <Button variant="ghost" onClick={() => props.onClose()}>
             Close
-          </button>
+          </Button>
         </>
       }
     >

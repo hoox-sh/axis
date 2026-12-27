@@ -1206,20 +1206,22 @@ export const FloatableShell: Component<FloatableShellProps> = (props): JSX.Eleme
               ref={menuWrapEl}
               onPointerDown={(e) => e.stopPropagation()}
             >
-              <button
-                type="button"
-                class={`sc-btn sc-btn-ghost px-1 axis-panel-menu-btn ${menuOpen() ? 'is-open text-accent' : ''}`}
+              <Button
+                variant="ghost"
+                class={`px-1 axis-panel-menu-btn ${menuOpen() ? 'is-open text-accent' : ''}`}
                 title="Click: dock options · Hold: drag panel"
-                aria-label="Panel menu"
-                aria-expanded={menuOpen() ? 'true' : 'false'}
-                aria-haspopup="menu"
-                data-testid={`axis-panel-header-icon-${props.id}`}
+                ariaLabel="Panel menu"
+                ariaExpanded={menuOpen()}
+                ariaHaspopup="menu"
+                testId={`axis-panel-header-icon-${props.id}`}
                 onPointerDown={onPanelIconPointerDown}
-              >
-                <Show when={PanelHeaderIcon()} keyed fallback={<Icons.menu size={14} />}>
-                  {(Icon) => <Icon size={14} />}
-                </Show>
-              </button>
+                icon={
+                  <Show when={PanelHeaderIcon()} keyed fallback={<Icons.menu size={14} />}>
+                    {(Icon) => <Icon size={14} />}
+                  </Show>
+                }
+                iconOnly={false}
+              />
               <Show when={menuOpen()}>
                 <div
                   ref={menuPopEl}

@@ -35,6 +35,7 @@ import {
 } from '../indicators/run-target';
 import { reportUiError } from './boot-errors';
 import { Icons } from './icons';
+import { Button } from './kit';
 import { Popover } from './Popover';
 import { openBuiltinPicker } from './shortcuts/palette-bridge';
 
@@ -159,43 +160,46 @@ export const RunSplitButton: Component<{
       ref={rootEl}
       data-testid={ids().split}
     >
-      <button
-        type="button"
-        class={`sc-btn axis-run-main ${
-          props.compact ? 'sc-btn-ghost axis-editor-tool-btn' : 'sc-btn-primary'
+      <Button
+        variant={props.compact ? 'ghost' : 'primary'}
+        class={`axis-run-main ${
+          props.compact ? 'axis-editor-tool-btn' : ''
         } ${isRunning() ? 'is-active' : ''} ${runBlocked() ? 'opacity-50 cursor-not-allowed' : ''}`}
+        labelClass={props.compact ? 'axis-editor-tool-label' : 'axis-tb-btn-label'}
         onClick={() => void gateAndRun('auto')}
-        data-testid={ids().main}
-        aria-busy={(isRunning()) ? 'true' : 'false'}
+        testId={ids().main}
+        ariaBusy={isRunning()}
         disabled={disabled()}
         title={title()}
+        icon={
+          props.compact ? (
+            <span class="axis-editor-tool-icon" aria-hidden="true">
+              {showPlay() ? <Icons.play size={14} /> : <Icons.plus size={14} />}
+            </span>
+          ) : showPlay() ? (
+            <Icons.play />
+          ) : (
+            <Icons.plus />
+          )
+        }
       >
-        {props.compact ? (
-          <span class="axis-editor-tool-icon" aria-hidden="true">
-            {showPlay() ? <Icons.play size={14} /> : <Icons.plus size={14} />}
-          </span>
-        ) : showPlay() ? (
-          <Icons.play />
-        ) : (
-          <Icons.plus />
-        )}
-        <span class={props.compact ? 'axis-editor-tool-label' : 'axis-tb-btn-label'}>
-          {label()}
-        </span>
-      </button>
+        {label()}
+      </Button>
 
       <Show when={!isRunning()}>
-        <button
-          type="button"
-          class={`sc-btn sc-btn-ghost axis-run-caret ${
+        <Button
+          variant="ghost"
+          class={`axis-run-caret ${
             props.compact ? 'axis-editor-tool-btn' : ''
           } ${menuOpen() ? 'is-active' : ''}`}
-          aria-haspopup="menu"
-          aria-expanded={(menuOpen()) ? 'true' : 'false'}
-          aria-label="Add instance or built-in"
+          ariaHaspopup="menu"
+          ariaExpanded={menuOpen()}
+          ariaLabel="Add instance or built-in"
           title="Add a built-in script, or another instance of this one"
-          data-testid={ids().caret}
+          testId={ids().caret}
           disabled={caretDisabled()}
+          icon={<Icons.chevronDown size={14} />}
+          iconOnly={false}
           onClick={(e) => {
             e.stopPropagation();
             setMenuOpen((o) => {
@@ -203,9 +207,7 @@ export const RunSplitButton: Component<{
               return next;
             });
           }}
-        >
-          <Icons.chevronDown size={14} />
-        </button>
+        />
       </Show>
 
       <Popover

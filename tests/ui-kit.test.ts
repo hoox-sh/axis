@@ -205,7 +205,7 @@ describe('compact kit primitives', () => {
     expect(src).toContain("'sc-input'");
     expect(src).toContain("'sc-input-sm'");
     expect(src).toContain("'sc-input--mono'");
-    expect(src).toContain('aria-invalid={props.invalid ?');
+    expect(src).toContain('aria-invalid={props.invalid || field?.invalid ?');
     expect(src).toContain('aria-busy={props.busy ?');
     expect(src).toContain('data-testid={props.testId}');
     expect(src).toContain('<input');
@@ -372,6 +372,28 @@ describe('StudioField a11y wiring', () => {
     expect(textarea).toContain("aria-required={field?.required ? 'true' : undefined}");
     expect(color).toContain('id={props.id ?? field?.controlId}');
     expect(color).toContain("aria-required={field?.required ? 'true' : undefined}");
+  });
+});
+
+describe('ScField a11y wiring', () => {
+  it('publishes context, keeps the wrapping label without auto-for, and renders hint/error ids', () => {
+    const field = read('src/ui/Field.tsx');
+    expect(field).toContain('export const ScFieldContext');
+    expect(field).toContain('createUniqueId');
+    expect(field).toMatch(/props\.for \|\| props\.id \|\| `\$\{uid\}-control`/);
+    expect(field).toContain('for={props.for || undefined}');
+    expect(field).toContain('class="sc-field-error"');
+    expect(field).toContain('role="alert"');
+    expect(read('src/ui/kit/index.ts')).toContain('ScFieldContext');
+    const input = read('src/ui/kit/Input.tsx');
+    expect(input).toContain('useContext(ScFieldContext)');
+    expect(input).toContain('id={props.id ?? field?.controlId}');
+    expect(input).toContain("aria-required={field?.required ? 'true' : undefined}");
+    expect(input).toContain('aria-describedby={describedBy()}');
+    const css = read('src/index.css');
+    const err = ruleBody(css, '.sc-field-error');
+    expect(err).toContain('color: var(--color-red)');
+    expect(err).toContain('font-size: max(10px, 0.78em)');
   });
 });
 

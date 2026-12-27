@@ -58,12 +58,12 @@ import { currentSeriesKey } from '../../engine/market-identity';
 import { FALLBACK_MAJORS } from '../../data/symbol-catalog';
 import { copyToClipboard } from '../clipboard';
 import { Icons } from '../icons';
+import { Button, Sparkline } from '../kit';
 import { useNow } from '../clock';
 import { formatBarCount } from '../bar-count';
 import { formatLatency } from '../telemetry';
 import { useHudSnapshot } from '../hud-snapshot';
 import { openStudioPage } from '../studio/open-studio';
-import { Sparkline } from './Sparkline';
 import { SignalPath } from './SignalPath';
 import {
   buildStatusMetrics,
@@ -123,9 +123,7 @@ export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t?.isContentEditable) return;
       if (
         typeof document !== 'undefined' &&
-        document.querySelector(
-          '[role="dialog"][aria-modal="true"], [data-testid="axis-command-palette"]',
-        )
+        document.querySelector('[role="dialog"], [data-testid="axis-command-palette"]')
       ) {
         return;
       }
@@ -287,49 +285,49 @@ export const TelemetryDeck: Component<TelemetryDeckProps> = (props): JSX.Element
             <Icons.check size={11} /> Copied
           </span>
         </Show>
-        <button
-          type="button"
-          class="sc-btn sc-btn-ghost axis-telemetry-head-btn"
+        <Button
+          variant="ghost"
+          class="axis-telemetry-head-btn"
           title="Open the Data Source Manager"
-          data-testid="axis-telemetry-data"
+          testId="axis-telemetry-data"
           onClick={() => {
             props.onClose();
             setDataSourcePanelOpen(true);
           }}
         >
           Data
-        </button>
-        <button
-          type="button"
-          class="sc-btn sc-btn-ghost axis-telemetry-head-btn"
+        </Button>
+        <Button
+          variant="ghost"
+          class="axis-telemetry-head-btn"
           title="Open Studio — Wire"
-          data-testid="axis-telemetry-studio"
+          testId="axis-telemetry-studio"
           onClick={() => {
             props.onClose();
             openStudioPage('wire');
           }}
         >
           Studio
-        </button>
-        <button
-          type="button"
-          class="sc-btn sc-btn-ghost axis-telemetry-head-btn"
+        </Button>
+        <Button
+          variant="ghost"
+          class="axis-telemetry-head-btn"
           title="Copy a plain-text telemetry snapshot"
-          data-testid="axis-telemetry-copy"
+          testId="axis-telemetry-copy"
           onClick={() => void copySnapshot()}
-        >
-          <Icons.copy size={12} />
-        </button>
-        <button
-          type="button"
-          class="sc-btn sc-btn-ghost axis-telemetry-head-btn"
+          icon={<Icons.copy size={12} />}
+          iconOnly={false}
+        />
+        <Button
+          variant="ghost"
+          class="axis-telemetry-head-btn"
           title="Close telemetry"
-          aria-label="Close telemetry"
-          data-testid="axis-telemetry-close"
+          ariaLabel="Close telemetry"
+          testId="axis-telemetry-close"
           onClick={() => props.onClose()}
-        >
-          <Icons.x size={12} />
-        </button>
+          icon={<Icons.x size={12} />}
+          iconOnly={false}
+        />
       </header>
 
       <div class="axis-telemetry-body" style={{ 'max-height': `min(${bodyHeight()}px, 50dvh)` }}>

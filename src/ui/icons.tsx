@@ -26,8 +26,7 @@
  * @module ui/icons
  */
 
-import { type Component } from 'solid-js';
-import type { JSX } from '@solidjs/web';
+import type { Component } from 'solid-js';
 
 import {
   Activity,
@@ -260,24 +259,3 @@ export const Icons = {
   /** @deprecated use Icons.dataView */
   table: withDefaults(Table2),
 };
-
-/** Inline icon row helper for buttons */
-/**
- * Icon plus label in an inline row, for buttons that pair a glyph with text.
- *
- * @param props - Icon component, optional label content, and extra class.
- * @returns A `span` with the icon and label.
- */
-export function IconLabel(props: {
-  icon: Component<IconProps>;
-  children?: JSX.Element;
-  class?: string;
-}): JSX.Element {
-  const I = props.icon;
-  return (
-    <span class={`inline-flex items-center gap-1.5 ${props.class || ''}`}>
-      <I class="flex-shrink-0 opacity-90" />
-      {props.children}
-    </span>
-  );
-}

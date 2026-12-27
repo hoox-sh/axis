@@ -26,7 +26,15 @@
  * @module editor/LanguageFeatureBar
  */
 
-import { For, Show, createSignal, onCleanup, type Component, createTrackedEffect, onSettled } from 'solid-js';
+import {
+  For,
+  Show,
+  createSignal,
+  onCleanup,
+  type Component,
+  createTrackedEffect,
+  onSettled,
+} from 'solid-js';
 import { getEditorIntel, patchEditorIntel, store } from '../store';
 import { readEditorIntel } from './editor-intel';
 import {
@@ -222,35 +230,10 @@ export const LanguageFeatureBar: Component<LanguageFeatureBarProps> = (props): J
       setOpenId(null);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        setOpenId(null);
-        return;
-      }
-      if (e.key !== 'Tab') return;
-      const menu = document.getElementById(menuId);
-      if (!menu) return;
-      const inputs = Array.from(menu.querySelectorAll('input'));
-      if (inputs.length === 0) {
-        e.preventDefault();
-        menu.focus();
-        return;
-      }
-      const first = inputs[0];
-      const last = inputs[inputs.length - 1];
-      // inputs.length > 0 was checked above, so both ends always exist.
-      if (!first || !last) return;
-      const active = document.activeElement;
-      if (e.shiftKey) {
-        if (active === first || active === menu) {
-          e.preventDefault();
-          last.focus();
-        }
-      } else if (active === last) {
-        e.preventDefault();
-        first.focus();
-      }
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      setOpenId(null);
     };
     document.addEventListener('pointerdown', onDocDown, true);
     document.addEventListener('keydown', onKey, true);
@@ -293,8 +276,8 @@ export const LanguageFeatureBar: Component<LanguageFeatureBarProps> = (props): J
               data-testid={`axis-editor-feature-${group.id}`}
               data-active={active() ? 'true' : 'false'}
               title={`${group.label}: ${active() ? 'active now' : enabled() ? 'on (idle)' : 'off'} — ${group.hint}`}
-              aria-pressed={(enabled()) ? 'true' : 'false'}
-              aria-expanded={(openId() === group.id) ? 'true' : 'false'}
+              aria-pressed={enabled() ? 'true' : 'false'}
+              aria-expanded={openId() === group.id ? 'true' : 'false'}
               aria-controls={menuDomId(group.id)}
               onPointerDown={(e) => onChipDown(e, group)}
               onPointerUp={onChipUpOrCancel}
@@ -315,7 +298,6 @@ export const LanguageFeatureBar: Component<LanguageFeatureBarProps> = (props): J
             id={menuDomId(group().id)}
             data-testid={`axis-editor-feature-menu-${group().id}`}
             role="dialog"
-            aria-modal="true"
             aria-label={`${group().label} settings`}
             tabindex={-1}
           >

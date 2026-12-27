@@ -60,7 +60,7 @@ describe('Phase 4 — DatasetsBrowser actions', () => {
     expect(src).not.toContain('class="sc-btn sc-btn-ghost sc-btn-sm text-red"');
   });
 
-  it('uses kit ScInput for the dense fields and keeps native selects + loading Load button', () => {
+  it('uses kit ScInput for the dense fields and keeps native selects + kit Load button', () => {
     expect(src.match(/<ScInput/g)?.length).toBe(4);
     expect(src).toContain("testId={tid('filter-query')}");
     expect(src).toContain("testId={tid('from')}");
@@ -68,7 +68,9 @@ describe('Phase 4 — DatasetsBrowser actions', () => {
     expect(src).toContain("testId={tid('max-bars')}");
     expect(src).toContain('<select');
     expect(src).toContain('class="sc-input"');
-    expect(src).toContain('class="sc-btn sc-btn-primary sc-btn-sm"');
+    expect(src).toContain("testId={tid('load')}");
+    expect(src).toContain('ariaBusy={busy()}');
+    expect(src).not.toContain('class="sc-btn sc-btn-primary sc-btn-sm"');
   });
 });
 
@@ -217,10 +219,11 @@ describe('Phase 4 — ChartLayoutMenu actions', () => {
     expect(src).not.toContain('class="sc-btn sc-btn-primary px-2"');
   });
 
-  it('keeps the anchor trigger (ref/aria-haspopup) and role=menuitem items untouched', () => {
+  it('migrates the anchor trigger (ref/aria-haspopup) and role=menuitem items to Button', () => {
     expect(src).toContain('ref={btnEl}');
-    expect(src).toContain('aria-haspopup="menu"');
+    expect(src).toContain('ariaHaspopup="menu"');
     expect(src).toContain('role="menuitem"');
+    expect(src).toContain('testId="axis-layout-shell-trader"');
     expect(src).toContain('<ScInput');
     expect(src).toContain('testId="axis-layout-save-name"');
     expect(src).not.toContain('class="sc-input flex-1 min-w-0 text-[11px]"');
@@ -279,9 +282,12 @@ describe('Phase 4 — FloatableShell dock chrome', () => {
     expect(src).not.toContain('class="sc-btn sc-btn-ghost px-1"');
   });
 
-  it('keeps the drag/menu trigger and float-panel header on their own chrome', () => {
-    expect(src).toContain('class={`sc-btn sc-btn-ghost px-1 axis-panel-menu-btn');
+  it('uses kit Button for the drag/menu trigger and keeps the float-panel header', () => {
+    expect(src).toContain('axis-panel-menu-btn');
+    expect(src).toContain('ariaLabel="Panel menu"');
+    expect(src).toContain('onPointerDown={onPanelIconPointerDown}');
     expect(src).toContain('sc-float-panel-header');
+    expect(src).not.toContain('class={`sc-btn sc-btn-ghost px-1 axis-panel-menu-btn');
   });
 });
 
@@ -313,9 +319,12 @@ describe('Phase 4 — ScreenshotMenu controls', () => {
     expect(src).not.toContain('class="sc-btn sc-btn-ghost flex-1 text-[11px]"');
   });
 
-  it('keeps the anchor trigger (ref/aria-haspopup) and checkbox rows untouched', () => {
+  it('migrates the anchor trigger (ref/aria-haspopup) and checkbox rows to kit primitives', () => {
     expect(src).toContain('ref={btnEl}');
-    expect(src).toContain('aria-haspopup="dialog"');
-    expect(src).toContain('type="checkbox"');
+    expect(src).toContain('ariaHaspopup="dialog"');
+    expect(src).toContain('<Checkbox');
+    expect(src).toContain('testId="axis-screenshot-drawings"');
+    expect(src).toContain('testId="axis-screenshot-watermark"');
+    expect(src).not.toContain('type="checkbox"');
   });
 });

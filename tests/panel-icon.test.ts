@@ -23,10 +23,7 @@ import { ICON_MAP, PANEL_ICON } from '../src/ui/icon-map';
 import { PANEL_IDS } from '../src/ui/panels/panel-manager';
 
 const ROOT = resolve(__dirname, '..');
-const floatableShellSrc = readFileSync(
-  resolve(ROOT, 'src/ui/panels/FloatableShell.tsx'),
-  'utf8',
-);
+const floatableShellSrc = readFileSync(resolve(ROOT, 'src/ui/panels/FloatableShell.tsx'), 'utf8');
 const iconsModuleSrc = readFileSync(resolve(ROOT, 'src/ui/icons.tsx'), 'utf8');
 
 describe('panel header icon — mapping completeness', () => {
@@ -73,7 +70,7 @@ describe('panel header icon — FloatableShell render wiring', () => {
   });
 
   it('FloatableShell emits a data-testid of the form axis-panel-header-icon-{panelId}', () => {
-    expect(floatableShellSrc).toContain('data-testid={`axis-panel-header-icon-${props.id}`}');
+    expect(floatableShellSrc).toContain('testId={`axis-panel-header-icon-${props.id}`}');
   });
 
   it('FloatableShell wraps the icon in a Show keyed on the resolved component', () => {
@@ -82,7 +79,7 @@ describe('panel header icon — FloatableShell render wiring', () => {
   });
 
   it('panel header icon is the dock-menu trigger (no separate hamburger button)', () => {
-    expect(floatableShellSrc).toMatch(/aria-label="Panel menu"/);
+    expect(floatableShellSrc).toMatch(/ariaLabel="Panel menu"/);
     expect(floatableShellSrc).toMatch(/onPointerDown=\{onPanelIconPointerDown\}/);
     expect(floatableShellSrc).not.toMatch(/<Icons\.menu\s*\/>/);
   });

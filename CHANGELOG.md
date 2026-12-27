@@ -9,11 +9,13 @@ humans **must keep it updated** on every release (see `AGENTS.md` § Changelog &
 Format roughly follows [Keep a Changelog](https://keepachangelog.com/) with
 commit SHAs for traceability.
 
-_Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
+_Generated/updated: 2026-12-27 · 1198 commits · describe-tag: `v2.33.0`_
 
 ---
 
-## [Unreleased]
+## [2.34.0] — 2026-12-27
+
+Tag `v2.34.0` · 2026-12-27.
 
 ### Added
 
@@ -26,13 +28,15 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 - **UI kit Phase 3 — StudioTabs on `@ui-sdk/solid/tabs`.** Added `src/ui/kit/solid/tabs.tsx` (solid-ui Tabs composition adapted to AXIS alias slots and the segmented `.axis-engine-switch` grammar: 28px cells, inner hairlines, accent-tint active + inset bottom rule, underline-free and footprint-stable; MIT attribution + `UPSTREAM.md` row) and rewired `src/ui/studio/StudioTabs.tsx` behind the existing props (`tabs`/`value`/`onChange`/`ariaLabel`/`idPrefix`/`testId`). Roving focus, Arrow/Home/End and selection now come from the UI SDK tabs primitive; tab ids, `axis-*-tab-*` test ids, `aria-controls`, grouped separators and the active-hint caption stay unchanged. Added `tests/ui-kit-tabs.render.tsx` (registered in `test` / `test:unit`) and `src/stories/Tabs.stories.tsx`.
 - **UI kit Phase 3 — Select on `@ui-sdk/solid/select`.** Added `src/ui/kit/solid/select.tsx` (solid-ui Select composition adapted to AXIS alias slots: 28px `--ui-control-h` trigger on `bg-elev` + hairline + `--radius-input`, chevron dim→accent on focus, `.sc-popover` content shell, menu-item hover grammar; MIT/Lucide attribution + `UPSTREAM.md` row) and the kit `Select` wrapper (`src/ui/kit/Select.tsx`) with `items`/`value`/`onChange`, a floating-label `variant="field"` using the `.axis-tb-field--select` grammar, and StudioField context wiring. Replaced the four Settings studio native selects (chart interval, watchlist REST fallback, indicator re-run, storage) and the Git provider select with the kit wrapper while keeping ids/test ids and `onChange` values. Added `tests/ui-kit-select.render.tsx` (registered in `test` / `test:unit`) and `src/stories/Select.stories.tsx`.
 - **UI kit Phase 3 — Tooltip on `@ui-sdk/solid/tooltip`.** Added `src/ui/kit/solid/tooltip.tsx` (solid-ui Tooltip composition adapted to AXIS alias slots, smaller Popover shell with `--radius-input`, compact `--ui-space-8`/`--ui-space-4` padding, `--ui-label` above the 10px floor and `--ui-shadow-panel`; MIT attribution + `UPSTREAM.md` row) and the kit `Tooltip` wrapper (`src/ui/kit/Tooltip.tsx`) with `content`/`children`, side/align, shortcut hint, trigger/content test ids and `defaultOpen`. Added `tests/ui-kit-tooltip.render.tsx` (registered in `test` / `test:unit`) and `src/stories/Tooltip.stories.tsx`.
+- **Test/story coverage batch 1 — 10 new render test files, 20 component exports.** Added the shared mini-DOM helper `tests/helpers/render-harness.ts` and behavioral render tests for `ErrorShareToast`, `StorageChangeDialog`, `ScreenshotMenu`, `LanguageFeatureBar`, `BarReplayControls`, `ChartLayoutMenu`, `SystemLogs`, `DsmComposer`, `AlertComposer`, and the drawing-toolbar controls (`StyleDivider`, `SwatchRow`, `WidthChip`, `LineStyleChip`, `ToggleChip`, `ToolRailButton`, `ToolCaret`, `RailSeparator`, `RailBadge`, `DockMenu`, `ToolFlyout`) — 50 tests / 375 expects, all wired into the `test` / `test:unit` render lists. `src/ui` component exports with neither test nor story importer: 172 → 165 of 214.
 
 ### Changed
 
 - **Live indicator deltas over AXB1 are now pinned by a real end-to-end test.** `tests/integration/pyne-live-axb1.e2e.test.ts` (skipped unless `AXIS_PYNE_E2E_URL` is set) drives the real PYNE `/ws/live` socket: subscribes a `plot(close)` script with `encoding: 'axb1-full'`, asserts the binary wire negotiated (statuses ride AXB1), and waits for the slot rollover to receive the engine's binary `PLOT_TIP` — decoded and mapped by AXIS's own `decodeFrame` + `mapAxb1` (the HP ingest-worker path) into a `delta` envelope with `forming: true`, monotonic `seq` after the JSON snapshot, and the plot tip value matching the fake feed's deterministic close. The fake-feed harness (`scripts/e2e/pyne-fake-feed.py`) grew the pieces this needs: the `_make_provider` shim is fixed for PYNE's current `(exchange, credentials, market)` signature (the fetch/tick integration cases were silently broken against current PYNE), and a new `FakeWatchFeed` REST-poll feed is installed in the feed manager so the live hub actually pushes deltas — previously the e2e server had no market stream and `/ws/live` script subscriptions snapshotted but never ticked. Docstring documents the required `PYNE_AXB1_ENABLED=1` (self-hosted PYNE serves JSON without it — statuses and deltas then degrade to the JSON contract, which is the designed fallback, not a defect).
 - **Wake reload is gap-gated.** Returning to a backgrounded AXIS tab no longer refetches the chart unconditionally: the wake path in `src/data/background-catchup.ts` (`visibilitychange` after hidden ≥ `WAKE_RELOAD_MIN_HIDDEN_MS`, plus the paired `focus`) now runs `detectTrailingGap` on the current chart window first and only calls `requestChartReload('wake')` when the tail is stale or fillable holes exist. A fresh tail — live-wire holds frames while hidden and flushes the latest on show, so short hides miss no slots — wakes silently with a `wake.skip` chart-debug note; no refetch, no commit-state clear, no script reapply. bfcache `pageshow` (page was frozen, not hidden) and `online` (network resume) keep the unconditional reload. New pure gate `shouldReloadOnWakeGap` and async `wakeChartReloadIfStale`; pinned in `tests/background-catchup.test.ts`.
 - **Badge and tab button chrome normalized to the 2/4/6 radius ladder.** Converted badge/count/chip pills (`.sc-badge` stays chip, `.axis-draw-badge`, `.axis-draw-count`, `.axis-slot-badge`, `.axis-pane-badge-*`, `.axis-extra-*`, `.ax-layers-badge`, `.ax-cap`, `.ax-theme-preview-badge`, `.ax-theme-tab-count`, `.ax-library-*` counts/chips, `.ax-oc-*` chips/tabs, `.ax-alerts-*` chips/counts, `.ax-dsm-*`, `.ax-results-chip`, `.ax-dataview-*`, `.ax-scripts-*`, `.axis-wl-count`, `.ax-price-change`, `.ax-quote-change`, `.ax-field-tag`, `.axi-tag`, and read-only `span.ax-chip`/`.ax-chip--tag`) onto `--radius-chip`; moved off-scale tab containers/triggers (`.ax-theme-tabs`/`.ax-theme-tab`, `.ax-theme-filterbar`/`.ax-theme-filter`, `.ax-theme-group-tab`, `.ax-library-tabs`/`.ax-library-tab`) onto `--radius-panel`/`--radius-input`; tokenized `.axis-draw-chip`, `.ax-library-chip`, and `.ax-alerts-status`. Added missing 10px type floors to compact badge/tab text and studio theme counts, kept active states footprint-stable (`.ax-tables [role='tab']`, `.ax-tab`, `.ax-chip`), and added `:focus-visible` rings for theme tabs/filters/group tabs. Pinned the invariants in `tests/ui-kit.test.ts`.
-- **UI kit Phase 5 — ScriptLibraryPanel search on `ScInput`; `.ax-library-search` retired.** The library search field now uses kit `ScInput` with `type="search"` and `icon`/`kbd="/"`/`clearable` adornments, keeping the `axis-library-builtin-search` test id, `/` focus binding, and panel-owned Escape-to-clear. Deleted the `.ax-library-search` / `-input` / `-clear` / `-kbd` CSS family (last consumer gone); native storage select stays.
+- **Component-inventory token cleanup: 2/4/6 radii, 10px type floor, no literal hex.** Converted all 55 inventory off-scale `border-radius` declarations (51 across `src/ui/**/*.css`, 4 in `src/index.css`) plus 5 same-class declarations found in `src/indicators/scripts.css` to `--radius-chip` (2px) / `--radius-input` (4px) / `--radius-panel` (6px), keeping true dots/pills as `50%`/`999px`; raised the 11 sub-10px telemetry `font-size` declarations in `src/index.css` (plus two `max(9px, …)` floors) to the `max(10px, calc(… * var(--ui-scale)))` pattern. Replaced literal hex with tokens: added `--color-shadow`, `--color-highlight`, `--color-checker`, and `--color-onchain` (light override `#6d28d9`) to `src/index.css`; moved `alerts.css` on-chain kind, `button-designs.css` inks/sweep, `studio.css` shadows/highlights/checkerboard, `library.css`/`theme-panel.css` shadows, and `src/index.css` fallback hex/SSR/backdrops/diagnostic underlines/custom-swatch gradient onto tokens (residual hex only in token definitions). Added `tests/design-tokens.test.ts` guarding the radius scale, 10px floor, and literal-hex rules.
+- **UI kit Phase 5 — ScriptLibraryPanel search on `ScInput`; `.axis-library-search` retired.** The library search field now uses kit `ScInput` with `type="search"` and `icon`/`kbd="/"`/`clearable` adornments, keeping the `axis-library-builtin-search` test id, `/` focus binding, and panel-owned Escape-to-clear. Deleted the `.ax-library-search` / `-input` / `-clear` / `-kbd` CSS family (last consumer gone); native storage select stays.
 - **UI kit Phase 5 — ScriptSettingsModal search chrome + strategy unit suffixes restored.** The input filter uses `ScInput` adornments (`icon`, `kbd="/"`, `clearable`) while Escape-to-clear stays in its own `onKeyDown`; strategy numeric fields restore the unit-in-suffix rule (`%` margin, `×` leverage, `ticks` slippage). Test ids, `/` focus, and handlers are unchanged.
 - **UI kit Phase 5 — alerts Composer unit suffixes + copyable webhooks restored.** The composer's `ScInput` fields regain their dropped adornments: `%` suffixes on `% move` and `Min |%|`, `s` on Cooldown, and `copyable` on the Webhook URL and L2 webhook fields. Test ids, handlers, and native selects are unchanged.
 - **UI kit Phase 5 wave 2 — Watchlist dense inputs on `ScInput`.** Manager/list rename, add-symbol, and alert-price fields use kit `ScInput` (compact `sm` for the three dense rows, mono for the alert price) with preserved test ids, aria labels, focus/select refs, `autofocus`/`inputmode`, placeholders, and key handlers. `ScInput` gained optional `autofocus` and `inputmode` pass-through to keep those native attributes; native selects stay.
@@ -61,6 +65,13 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 - **UI kit Phase 4 — CompareSymbolControl toggles on `Button`.** Compare and Dual % now use the kit `Button` with `active`/`aria-pressed` wiring, preserving test ids, titles, and the responsive hidden/inline-flex classes.
 - **UI kit Phase 4 — ScreenshotMenu controls on `Button`.** Scope, scale, Copy, and Download actions now use the kit `Button` with preserved test ids, selected tint classes, titles, and disabled states. The popover trigger (button ref + `aria-haspopup`) and dense checkbox rows stay hand-rolled.
 - **UI kit Phase 5 — overlay cleanup audit.** Re-evaluated `@ui-sdk/solid` / `@ui-sdk/core`: pinned `0.1.0-beta.25` is still the npm `latest` (a newer `0.1.0-beta.26` sits on the `beta` tag; both remain pre-release, no upgrade taken). Removed the now-unused `escape: false` branch from `src/ui/dismiss-on-outside.ts` (only the migrated ContextMenu passed it). The remaining hand-rolled overlay helpers (`focus-trap`, `ResizeHandle`, `use-event-listener`, `context-menu` clamping, and the Popover/ContextMenu/Modal shells) stay because they still have live consumers and/or contract tests.
+- **Design follow-up D1/D3/D4 — canonical kit `Sparkline`, overlay a11y contract, field label wiring.** Consolidated both duplicate sparklines into `src/ui/kit/Sparkline.tsx` (exported `Sparkline` + `SparklineProps`; native SVG `.axis-spark*`, null/non-finite drop-and-connect, empty baseline under two finite values, tone/fill/includeZero/height clamp/`aria-hidden`); migrated `ResultsModal` (`height={56}`, tone map, `.ax-plot-spark` 1.75px stroke) and `TelemetryDeck`; deleted `src/ui/results/Sparkline.tsx`, `src/ui/status/Sparkline.tsx`, `.ax-spark*` CSS, and orphan `sparklinePath` + its test block. Overlays now follow the design contract: `Popover` and `LanguageFeatureBar` menu are non-modal dialogs (no `aria-modal`, no trap; focus in/return; LanguageFeatureBar manual Tab wrap removed), `Watchlist` alert pop and `DrawingToolbar` settings pop add focus-in/return and pop-level Escape, `ErrorShareToast` is `role="status"` with Escape dismiss while visible (no focus steal), `MobileShell` Panels/More sheets add `aria-modal`, `installFocusTrap`, and Escape close, and the three global Escape guards match any `[role="dialog"]`. Labels: `TopbarField` auto-generates a control id (static variant uses span label + `aria-labelledby`) and forwards `ariaRequired`/`ariaDescribedBy`; `ScField` publishes `ScFieldContext` with `for`/`id`/`required`/`hint`/`error` props and `.sc-field-error`/`.sc-field-req` recipes, and `ScInput` consumes it for id/`aria-required`/`aria-invalid`/`aria-describedby`. Added `tests/ui-kit-sparkline.render.tsx`, `tests/ui-kit-field.render.tsx`, `tests/ui-mobile-shell.render.tsx`, `tests/ui-a11y-overlays.test.ts`; updated popover/language-bar/error-share-toast/results/topbar-field/ui-kit tests; coined `non-modal dialog`, `ScField`, and `Sparkline` in `GLOSSARY.md`. Kit README D1/D3/D4 wording was synced in the docs reconciliation follow-up below.
+- **Raw `.sc-btn` markup migrated to kit `Button`/`IconButton` across 29 `src/ui` files (84 → 1).** The only remaining raw `.sc-btn` is the external `<a>` link at `src/ui/library/GitForm.tsx:91` (anchor navigation semantics kept). Raw `<input type="checkbox">` rows in `OnChainPanel`, `ResultsModal`, `ScreenshotMenu`, and `ExtraMenu` (5 → 0) moved to kit `Checkbox` (`bare`/`inputClass`); `StrategyReport` switch rows stay untouched (D6.2 non-goal). Kit `Button` gained `ref`/`id`/`role`/`ariaHaspopup`/`ariaPressed`/`ariaBusy`/`onPointerDown`/`onContextMenu`/`labelClass` pass-throughs and `Checkbox` gained `bare`/`inputClass`. Added the ratified compact textarea grammar `.sc-textarea` beside `.sc-input` and moved `ScriptSettingsModal` to `<textarea class="sc-input sc-textarea">`. `TopbarField` callers now pass explicit ids (`axis-compare-mode`, `axis-select-source`, `axis-select-market`, `axis-select-stream`). Added `tests/ui-raw-markup-migration.test.ts` + `.render.tsx`.
+- **Kit README and `GLOSSARY.md` reconciled with the settled component inventory.** `src/ui/kit/README.md` now documents the five CSS scopes (`sc-*`, `ax-*`, `axd-*`, `axis-*`, `axi-*`), the 94 kit value exports, the landed D1–D4 contracts (canonical Sparkline, overlay roles, field label wiring), the D5 "no parallel kit" call-site rule with the six kept below-threshold exports, and the raw-markup migration status; `GLOSSARY.md` drops the seed placeholders, fills the four seat entries, and extends `style layer` and `UI kit`.
+
+### Removed
+
+- **Dead UI-kit exports and components pruned from the component inventory.** Removed the 28 unconsumed solid-ui subpart exports (and their paired prop types) from `src/ui/kit/solid/{dialog,popover,context-menu,tabs,select,tooltip}.tsx` and the `src/ui/kit/index.ts` barrel: `DialogClose/Description/Footer/Header/Trigger`, `PopoverArrow/CloseButton/Description/Header/Title/Trigger`, `ContextMenuGroup/Label/Shortcut/Sub/SubContent/SubTrigger/Trigger`, `TabsContent`, `tabsListClass`, `tabsTriggerClass`, `SelectGroup/GroupLabel/Separator`, `selectContentClass/ItemClass/TriggerClass`, `TooltipArrow` (the internal class constants stay local to their wrappers). Dropped unconsumed exports `McpConnectCta` (keeping `mcpNeedsConnect`), `HooxLoaderXs/M/L`, `IconLabel`, `StyleDividerThin` (+ its orphaned `.axis-draw-style-sep-thin` rule), and unexported internal `ColorSwatch`; removed `STUDIO_PAGE_BY_ID` and `studioHealthLabel` from the studio/kit barrels (`STUDIO_PAGE_BY_ID` is now a private map behind `studioPageMeta`; `studioHealthLabel` stays a module-level helper pinned by `tests/workers-catalog.test.ts`). `StudioTextarea`/`Textarea` stays exported as the studio-layer (`ax-*`) textarea (0 `src/` consumers, story-only) — spec D2 ratified the compact textarea as raw `<textarea class="sc-input sc-textarea">` grammar, not `StudioTextarea`. Updated the `StudioJson` story, `tests/mcp-chip.test.ts`, and the kit README.
 
 ### Fixed
 
@@ -68,6 +79,7 @@ _Generated/updated: 2026-12-16 · 1148 commits · describe-tag: `v2.32.1`_
 - **Error reporting no longer masks the real error or halts reactivity.** Solid 2's `Errored`/`createErrorBoundary` passes the fallback the error as an _accessor_; `errorFallback` treated the accessor itself as the error, so the recoverable error page and the system log showed `function () { [native code] }` instead of the message. `errorFallback`/`ErrorFallback` now resolve the accessor (`resolveBoundaryError`). `reportUiError` also wrote the log ring/status bar from inside the boundary's computation — a `REACTIVE_WRITE_IN_OWNED_SCOPE` in Solid 2 dev that halts the entire reactive system (no further updates processed: dead topbar, unopenable Settings). Store writes from an owned scope now defer to an unowned microtask; unowned callers keep the synchronous path. Behavioral pins: `tests/ui-error-fallback.render.tsx` + `tests/solid2-owned-scope-writes.test.ts`.
 - **Settings page duplicate test ids.** The Keyboard section (`axis-settings-keyboard`), Storage "Script library" section (`axis-settings-storage`), and Notifications root (`axis-settings-notifications`) re-used the `SettingsTabPanel` wrapper test id, so any strict-mode locator on those ids resolved to two elements (e2e breakage class). Renamed to `axis-settings-keyboard-section`, `axis-settings-storage-library`, and `axis-settings-notifications-content`; the `axis-settings-<tab>` panel-wrapper contract stays unique.
 - **Chart scale controls on the kit `Tooltip`.** The A/L/$/N/T/.n/settings cluster used a hand-rolled `data-tip` CSS pseudo-element tooltip (hover-only, `attr()` string, right-aligned). All seven buttons now use the kit `Tooltip` (solid-ui parts over `@ui-sdk/solid/tooltip`) with `side="top"`/`align="end"`, preserved test ids, `aria-pressed`/`aria-expanded` via the new `triggerProps` passthrough, and the same `btnClass` grammar — tips now also open on keyboard focus and render reactive content (decimals mode). Retired the `.axis-chart-scale-controls button[data-tip]` CSS. First app consumer of the kit `Tooltip`; pinned in `tests/ui-kit.test.ts`.
+- **Component-inventory analyzer lint clean.** Fixed the 8 `noAssignInExpressions` biome errors in `.oo/proofs/design-seat-init-inventory.ts` without changing its output (140 `src/ui` tsx, 96 ts, 94 kit value exports, 0 unresolved), so `bun run lint` exits 0 with warnings/infos only.
 
 ## [2.33.0] — 2026-12-16
 
@@ -2729,10 +2741,33 @@ Security and performance release from the multi-agent **harden-perf** audit
 
 ## Full history (recursive)
 
-### 2026-12 (26 commits)
+### 2026-12 (76 commits)
 
 #### Features
 
+- `e35f1aa1` (2026-12-20) — feat(status): WIRE + FPS chips, wire telemetry through MCP stream.get
+- `05025325` (2026-12-19) — feat(ui): chart scale controls on the kit Tooltip
+- `97447695` (2026-12-18) — feat(kit): ScInput adornment slots (icon, suffix, clearable, copyable, kbd)
+- `7a36a516` (2026-12-18) — feat(kit): Checkbox layout variants + trailing + indeterminate
+- `923f85b1` (2026-12-18) — feat(kit): add ScInput (.sc-input-sm, invalid, mono)
+- `7b1896cb` (2026-12-18) — feat(ui): migrate ScreenshotMenu controls to kit Button
+- `8efba820` (2026-12-18) — feat(ui): migrate CompareSymbolControl toggles to kit Button
+- `88fc3e76` (2026-12-18) — feat(ui): migrate FloatableShell close action to kit Button
+- `e390bc01` (2026-12-18) — feat(ui): migrate ChartSettingsPanel controls to kit Button
+- `53028f91` (2026-12-18) — feat(ui): migrate BarReplayControls actions to kit Button
+- `163b7291` (2026-12-18) — feat(ui): migrate ChartLayoutMenu save/delete to kit Button
+- `0cac876e` (2026-12-18) — feat(ui): migrate alerts composer actions to kit Button
+- `dc492265` (2026-12-18) — feat(ui): migrate ScriptSettingsModal actions to kit Button
+- `c0a8db1f` (2026-12-18) — feat(ui): migrate OnChainPanel actions to kit Button
+- `28aa072e` (2026-12-18) — feat(ui): migrate DsmComposer submit to kit Button
+- `240dfb70` (2026-12-18) — feat(ui): migrate DatasetsBrowser actions to kit Button
+- `59601e02` (2026-12-18) — feat(ui): migrate Topbar icon controls to kit IconButton
+- `f6a4f76c` (2026-12-18) — feat(ui): add kit Tooltip over @ui-sdk/solid/tooltip
+- `94aab00e` (2026-12-18) — feat(ui): add kit Select over @ui-sdk/solid/select
+- `e4105136` (2026-12-18) — feat(ui): migrate StudioTabs onto @ui-sdk/solid/tabs
+- `ef2e1193` (2026-12-18) — feat(ui): migrate ContextMenu onto @ui-sdk/solid/menu
+- `7b8c9060` (2026-12-18) — feat(ui): migrate Popover onto @ui-sdk/solid/popover
+- `0b96b3b0` (2026-12-18) — feat(ui): add solid-ui kit layer and migrate Modal to Dialog
 - `92cdba24` (2026-12-16) — feat(ui): polish shared modal shell layout and design
 - `0619dd2f` (2026-12-14) — feat(ui): status bar v3 — minimal signal line
 - `d1a82477` (2026-12-14) — feat(venues): venue manager with first-run availability checker and picker filtering
@@ -2744,6 +2779,7 @@ Security and performance release from the multi-agent **harden-perf** audit
 
 #### Fixes
 
+- `6e8f1251` (2026-12-19) — fix(ui): stop Solid 2 ref-cleanup + error reporting from killing the app
 - `9f3c441f` (2026-12-16) — fix(venue): stop superseded checker runs from overwriting the active scope
 - `7f0b3ade` (2026-12-15) — fix(venues): venue picker keeps its value when the manager mutates the list
 - `df25c28b` (2026-12-15) — fix(ui): venue manager first-run auto-open never ambushes e2e builds
@@ -2751,15 +2787,49 @@ Security and performance release from the multi-agent **harden-perf** audit
 - `02f11a0e` (2026-12-04) — fix(hooks): pre-commit checks only what the author touched
 - `bbbf837a` (2026-12-04) — fix(docker): include Bun patch files in image builds
 
+#### Performance
+
+- `2e0471f7` (2026-12-19) — perf(data): gap-gate the chart wake reload
+
+#### Refactors
+
+- `946b1643` (2026-12-18) — refactor(ui): migrate ScriptLibraryPanel search to ScInput
+- `6b051995` (2026-12-18) — refactor(ui): ScriptSettingsModal — restore search chrome + strategy suffixes
+- `146b5893` (2026-12-18) — refactor(ui): alerts Composer — restore unit suffixes + copyable webhooks
+- `c516e0c0` (2026-12-18) — refactor(ui): Watchlist dense inputs → ScInput
+- `ea90da7e` (2026-12-18) — refactor(ui): ScriptLibraryPanel save inputs → ScInput
+- `5304d60e` (2026-12-18) — refactor(ui): ChartLayoutMenu save-name → ScInput
+- `a5e97c38` (2026-12-18) — refactor(ui): SymbolModal search → ScInput
+- `3cbcedaf` (2026-12-18) — refactor(ui): StatusBar bars input → ScInput
+- `77199b72` (2026-12-18) — refactor(ui): PluginConfigRow → Checkbox inline
+- `72c19a76` (2026-12-18) — refactor(ui): SavedTab → Checkbox indeterminate select-all + row checks
+- `69f77855` (2026-12-18) — refactor(ui): ChartSettingsPanel → Checkbox between
+- `af06dff0` (2026-12-18) — refactor(ui): ScriptSettingsModal bool rows → Checkbox inline; text → ScInput
+- `301623bf` (2026-12-18) — refactor(ui): OnChainPanel → ScInput sm (search) + Checkbox
+- `0e273f7d` (2026-12-18) — refactor(ui): DsmComposer → ScInput + Checkbox inline
+- `afa51277` (2026-12-18) — refactor(ui): alerts Composer → ScInput + Checkbox inline/trailing
+- `0c647076` (2026-12-18) — refactor(ui): DatasetsBrowser dense fields → ScInput
+
 #### Documentation
 
+- `d3417f06` (2026-12-20) — docs(proof): add UI kit Phase 5 and solid-ui design proofs
 - `7c8880d3` (2026-12-15) — docs(okf): refresh bundle to match tree
 - `00df3c6c` (2026-12-14) — docs(okf): refresh bundle to match tree
 - `efcc10da` (2026-12-04) — docs(proof): record TS7 dependency verification
 - `cc4e23df` (2026-12-04) — docs(changelog): record TypeScript 7 and dependency refresh
 
+#### Tests
+
+- `7681c345` (2026-12-20) — test(e2e): pin AXB1 live indicator deltas against real PYNE /ws/live
+- `39c36745` (2026-12-18) — test(ui): pin Phase 5 wave 2 skipped surfaces
+- `819f0ec5` (2026-12-18) — test(ui): align source pins with Phase 4 kit migrations
+
 #### Chores
 
+- `f3e8877c` (2026-12-20) — chore: ignore local agent-context files; point opencode refs at the new checkout
+- `f6d44996` (2026-12-18) — chore(ui): remove dead dismiss-on-outside escape option
+- `7f8ec738` (2026-12-16) — chore(hooks): scope pre-push format gate to changed files
+- `6fbae009` (2026-12-16) — chore(release): 2.33.0 — unified AXIS UI kit, venue manager availability checker, TS 7 / Storybook 11 / dep refresh
 - `037e96e1` (2026-12-04) — chore(deps): patch ccxt ws and refresh @types/bun
 - `96869de6` (2026-12-04) — chore(deps): upgrade lucide-solid to 1.87 and regenerate the Solid 2 patch
 - `28d739d7` (2026-12-04) — chore(storybook): upgrade the Storybook trio to 11
@@ -2768,6 +2838,10 @@ Security and performance release from the multi-agent **harden-perf** audit
 - `88a2a212` (2026-12-04) — chore(worker): move to @cloudflare/workers-types 5 and wrangler 4.171
 - `824a1dfb` (2026-12-04) — chore(deps): upgrade TypeScript to 7.0.2 and refresh minor deps
 - `e2140bff` (2026-12-02) — chore(deps)!: upgrade to SolidJS 2.0
+
+#### Style
+
+- `c529954a` (2026-12-18) — style(ui): normalize badge and tab radii and type floors
 
 ### 2026-11 (242 commits)
 

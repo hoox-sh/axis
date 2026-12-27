@@ -20,7 +20,7 @@
 /**
  * HOOX logo loader — CRT path flicker in three sizes (xs / m / l).
  * Effect inspired by hoox-landing-page logo-flicker + crt-flicker.
- * Layouts: icon only, inline label, or stacked. Aliases: HooxLoaderXs/M/L.
+ * Layouts: icon only, inline label, or stacked.
  */
 
 import { type Component, Show, omit } from 'solid-js';
@@ -83,17 +83,3 @@ export const HooxLoader: Component<HooxLoaderProps> = (props): JSX.Element => {
     </span>
   );
 };
-
-/** Convenience aliases */
-/** Small loader preset (`size="xs"`); all other props pass through. */
-export const HooxLoaderXs: Component<Omit<HooxLoaderProps, 'size'>> = (p): JSX.Element => (
-  <HooxLoader {...p} size="xs" />
-);
-/** Medium loader preset (`size="m"`), the default size. */
-export const HooxLoaderM: Component<Omit<HooxLoaderProps, 'size'>> = (p): JSX.Element => (
-  <HooxLoader {...p} size="m" />
-);
-/** Large loader preset (`size="l"`) for full-page boot states. */
-export const HooxLoaderL: Component<Omit<HooxLoaderProps, 'size'>> = (p): JSX.Element => (
-  <HooxLoader {...p} size="l" />
-);

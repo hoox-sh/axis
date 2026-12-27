@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { StudioJson } from '../ui/studio/StudioJson';
 import { AppPageHeader } from '../ui/studio/AppPageHeader';
-import { STUDIO_PAGE_BY_ID } from '../ui/studio/pages';
+import { studioPageMeta } from '../ui/studio/pages';
 const meta: Meta = {
   title: 'Studio/Json+Header',
   tags: ['autodocs'],
@@ -31,7 +31,7 @@ export const Json: StoryObj = {
 export const Header: StoryObj = {
   render: () => (
     <div style={{ width: '560px', 'max-width': '92vw' }}>
-      <AppPageHeader meta={STUDIO_PAGE_BY_ID.settings} onClose={() => {}} />
+      <AppPageHeader meta={studioPageMeta('settings')} onClose={() => {}} />
     </div>
   ),
 };

@@ -14,8 +14,8 @@
  * (Run). The chip is deliberately compact: the command bar trailing edge has
  * ~100px before it starts to scroll.
  *
- * Purely presentational — `McpHud` owns bridge state, `McpConnectCta` mounts
- * the same chip on the boot splash.
+ * Purely presentational — `McpHud` owns bridge state and mounts the chip in
+ * the command bar.
  *
  * @module ui/McpChip
  */

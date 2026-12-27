@@ -6,6 +6,7 @@ import type { JSX } from '@solidjs/web';
 
 import { Portal } from '@solidjs/web';
 import { dismissOnOutside } from './dismiss-on-outside';
+import { listFocusable } from './focus-trap';
 import { Popover as SolidPopover, PopoverContent } from './kit/solid/popover';
 
 /**
@@ -144,13 +145,44 @@ function PopoverShell(props: PopoverProps) {
     };
   });
 
+  // Non-modal focus rule: move focus into the panel on open, and return it to
+  // the anchor on close only when focus is still inside the panel or on body.
+  createTrackedEffect(() => {
+    if (!props.open) return;
+    queueMicrotask(() => {
+      const panel = panelEl;
+      if (!panel) return;
+      const first =
+        props.role === 'menu'
+          ? (panel.querySelector('[role="menuitem"]') as HTMLElement | null)
+          : (listFocusable(panel)[0] ?? null);
+      try {
+        (first ?? panel).focus();
+      } catch {
+        /* jsdom / unmounted */
+      }
+    });
+    return () => {
+      const panel = panelEl;
+      const active = typeof document !== 'undefined' ? document.activeElement : null;
+      const inside = !!(panel && active && panel.contains(active));
+      const onBody = !active || active === document.body;
+      if (!inside && !onBody) return;
+      try {
+        props.anchor?.focus();
+      } catch {
+        /* ignore */
+      }
+    };
+  });
+
   return (
     <Portal>
       {/* modal={false} + dismissible={false}: the shell keeps its own
-          measure-and-clamp placement, outside-dismiss and Escape handlers
-          (and aria-modal) so existing contracts do not change; the UI SDK
-          Popover supplies the composition, state attributes and inline
-          content shell. */}
+          measure-and-clamp placement, outside-dismiss and Escape handlers so
+          existing contracts do not change; the UI SDK Popover supplies the
+          composition, state attributes and inline content shell. Dialog-role
+          popovers are non-modal: no aria-modal and no focus trap. */}
       <SolidPopover open={true} modal={false} dismissible={false}>
         <PopoverContent
           inline
@@ -167,14 +199,13 @@ function PopoverShell(props: PopoverProps) {
               ...rest
             } = partProps as Record<string, unknown>;
             return (
-              // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is a prop — `menu` and `dialog` both take an accessible name
               <div
                 {...rest}
                 ref={(el) => {
                   if (el) panelEl = el as HTMLDivElement;
                 }}
                 role={props.role ?? 'dialog'}
-                aria-modal={props.role === 'menu' ? undefined : 'true'}
+                tabindex={-1}
               >
                 {props.children}
               </div>

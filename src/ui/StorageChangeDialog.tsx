@@ -40,6 +40,7 @@
 
 import { For, Show, createSignal, type Component, createTrackedEffect } from 'solid-js';
 import { Icons } from './icons';
+import { Button } from './kit';
 import { Spinner } from './Spinner';
 import { Modal } from './Modal';
 import { copyScriptsBetweenStorages } from '../storage/service';
@@ -270,63 +271,49 @@ const StorageChangeDialog: Component<StorageChangeDialogProps> = (props) => {
       <Show
         when={phase() === 'error'}
         fallback={
-          <button
-            type="button"
-            class="sc-btn sc-btn-ghost"
+          <Button
+            variant="ghost"
             onClick={handleCancel}
             disabled={busy()}
-            data-testid="axis-storage-change-cancel"
+            testId="axis-storage-change-cancel"
           >
             Cancel
-          </button>
+          </Button>
         }
       >
-        <button
-          type="button"
-          class="sc-btn sc-btn-ghost"
-          onClick={handleCancel}
-          data-testid="axis-storage-change-discard"
-        >
+        <Button variant="ghost" onClick={handleCancel} testId="axis-storage-change-discard">
           Close
-        </button>
+        </Button>
         <div class="flex-1" />
-        <button
-          type="button"
-          class="sc-btn"
-          onClick={handleRetry}
-          data-testid="axis-storage-change-retry"
-        >
-          <Icons.refresh />
+        <Button onClick={handleRetry} testId="axis-storage-change-retry" icon={<Icons.refresh />}>
           Retry copy
-        </button>
+        </Button>
       </Show>
 
       <Show when={phase() === 'idle'}>
         <div class="flex-1" />
-        <button
-          type="button"
-          class="sc-btn sc-btn-ghost"
+        <Button
+          variant="ghost"
           onClick={() => void handleFresh()}
-          data-testid="axis-storage-change-fresh"
+          testId="axis-storage-change-fresh"
+          icon={<Icons.eraser />}
         >
-          <Icons.eraser />
           Switch without copying
-        </button>
-        <button
-          type="button"
-          class="sc-btn sc-btn-primary"
+        </Button>
+        <Button
+          variant="primary"
           onClick={() => void handleMigrate()}
-          data-testid="axis-storage-change-migrate"
+          testId="axis-storage-change-migrate"
           disabled={targetNeedsKey()}
           title={
             targetNeedsKey()
               ? 'Set the Worker API key in Settings before copying'
               : 'Copy scripts to the new engine (keep the source library)'
           }
+          icon={<Icons.shuffle />}
         >
-          <Icons.shuffle />
           Copy scripts
-        </button>
+        </Button>
       </Show>
     </>
   );

@@ -76,8 +76,17 @@ describe('shared popover shell', () => {
     expect(src).toContain("props.side === 'top'");
   });
 
-  it('dialog popovers are modal so app.escape does not swallow Esc', () => {
+  it('dialog popovers are non-modal and global Escape guards match any role=dialog', () => {
     const src = read('src/ui/Popover.tsx');
-    expect(src).toContain("aria-modal={props.role === 'menu' ? undefined : 'true'}");
+    expect(src).not.toContain('aria-modal=');
+    for (const rel of [
+      'src/ui/presentation.ts',
+      'src/ui/shortcuts/runtime.ts',
+      'src/ui/status/TelemetryDeck.tsx',
+    ]) {
+      const guard = read(rel);
+      expect(guard, rel).toContain('[role="dialog"]');
+      expect(guard, rel).not.toContain('[role="dialog"][aria-modal="true"]');
+    }
   });
 });

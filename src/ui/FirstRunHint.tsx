@@ -20,6 +20,7 @@ import {
   triggerEditorRun,
 } from './first-run';
 import { Icons } from './icons';
+import { Button } from './kit';
 
 /** Exit transition, then unmount. Reduced motion resolves immediately. */
 async function waitForMotion(el: Element | undefined): Promise<void> {
@@ -100,22 +101,22 @@ export const FirstRunHint: Component = () => {
     <Show when={visible()}>
       <div
         ref={rootEl}
-        class={["axis-first-run axis-motion-rise", { 'axis-motion-exit': leaving() }]}
+        class={['axis-first-run axis-motion-rise', { 'axis-motion-exit': leaving() }]}
         data-testid="axis-first-run"
         role="status"
       >
         <p class="axis-first-run-copy">
           Edit a script, then press <strong>Run</strong> to add {label()} to the chart.
         </p>
-        <button
-          type="button"
-          class="sc-btn sc-btn-primary axis-first-run-run"
-          data-testid="axis-first-run-run"
+        <Button
+          variant="primary"
+          class="axis-first-run-run"
+          testId="axis-first-run-run"
+          icon={<Icons.play size={12} />}
           onClick={onRun}
         >
-          <Icons.play size={12} />
           Run
-        </button>
+        </Button>
         <button
           type="button"
           class="axis-first-run-dismiss axis-motion-hit"

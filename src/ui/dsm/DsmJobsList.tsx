@@ -24,6 +24,7 @@ import {
   type DataSourceJob,
 } from '../../data/data-source-manager';
 import { Icons } from '../icons';
+import { Button } from '../kit';
 import { announce } from '../sr-announce';
 import { JobCard } from './JobCard';
 import {
@@ -315,8 +316,8 @@ export const DsmJobsList: Component<DsmJobsListProps> = (props): JSX.Element => 
               {(f) => (
                 <button
                   type="button"
-                  class={["ax-dsm-chip", { 'is-active': jobFilter() === f.id }]}
-                  aria-pressed={(jobFilter() === f.id) ? 'true' : 'false'}
+                  class={['ax-dsm-chip', { 'is-active': jobFilter() === f.id }]}
+                  aria-pressed={jobFilter() === f.id ? 'true' : 'false'}
                   onClick={() => setJobFilter(f.id)}
                   data-testid={tid(`jobs-filter-${f.id}`)}
                 >
@@ -348,13 +349,9 @@ export const DsmJobsList: Component<DsmJobsListProps> = (props): JSX.Element => 
           fallback={
             <div class="ax-dsm-empty" data-testid={tid('no-match')}>
               <p class="ax-dsm-empty-title">No jobs match</p>
-              <button
-                type="button"
-                class="sc-btn sc-btn-ghost ax-dsm-empty-btn"
-                onClick={resetJobFilters}
-              >
+              <Button variant="ghost" class="ax-dsm-empty-btn" onClick={resetJobFilters}>
                 Reset filters
-              </button>
+              </Button>
             </div>
           }
         >

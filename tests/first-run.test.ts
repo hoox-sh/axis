@@ -32,29 +32,21 @@ afterEach(() => {
 
 describe('shouldShowFirstRunHint', () => {
   it('shows with no scripts even before candles arrive', () => {
-    expect(
-      shouldShowFirstRunHint({ barCount: 200, scriptCount: 0, dismissed: false }),
-    ).toBe(true);
-    expect(
-      shouldShowFirstRunHint({ barCount: 0, scriptCount: 0, dismissed: false }),
-    ).toBe(true);
+    expect(shouldShowFirstRunHint({ barCount: 200, scriptCount: 0, dismissed: false })).toBe(true);
+    expect(shouldShowFirstRunHint({ barCount: 0, scriptCount: 0, dismissed: false })).toBe(true);
   });
 
   it('hides with existing scripts or dismiss', () => {
-    expect(
-      shouldShowFirstRunHint({ barCount: 200, scriptCount: 1, dismissed: false }),
-    ).toBe(false);
-    expect(
-      shouldShowFirstRunHint({ barCount: 200, scriptCount: 0, dismissed: true }),
-    ).toBe(false);
+    expect(shouldShowFirstRunHint({ barCount: 200, scriptCount: 1, dismissed: false })).toBe(false);
+    expect(shouldShowFirstRunHint({ barCount: 200, scriptCount: 0, dismissed: true })).toBe(false);
   });
 });
 
 describe('editorRunnableSource', () => {
   it('prefers live pre-eval, then persisted, then default RSI', () => {
-    expect(
-      editorRunnableSource({ preEvalSource: 'plot(1)', persistedDoc: 'plot(2)' }),
-    ).toBe('plot(1)');
+    expect(editorRunnableSource({ preEvalSource: 'plot(1)', persistedDoc: 'plot(2)' })).toBe(
+      'plot(1)',
+    );
     expect(editorRunnableSource({ persistedDoc: 'plot(2)' })).toBe('plot(2)');
     expect(editorRunnableSource({})).toBe(DEFAULT_EDITOR_SCRIPT.trim());
   });
@@ -79,7 +71,7 @@ describe('Run vs Add copy', () => {
     expect(src).not.toMatch(/return 'Add';/);
     expect(src).not.toContain('Add to chart');
     expect(src).toContain("return 'Run'");
-    expect(src).toContain('aria-label="Add instance or built-in"');
+    expect(src).toContain('ariaLabel="Add instance or built-in"');
     expect(src).not.toContain('More add options');
     expect(src).toContain('Add another instance');
     expect(src).toContain('Add built-in script…');
@@ -91,7 +83,7 @@ describe('Run vs Add copy', () => {
     expect(host).toContain('axis-chart-boot');
     const hint = read('src/ui/FirstRunHint.tsx');
     expect(hint).toContain('data-testid="axis-first-run"');
-    expect(hint).toContain('data-testid="axis-first-run-run"');
+    expect(hint).toContain('testId="axis-first-run-run"');
     expect(hint).toContain('Edit a script, then press');
     expect(hint).toContain('Run');
   });

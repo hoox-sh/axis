@@ -37,6 +37,7 @@ import { Portal } from '@solidjs/web';
 import { store } from '../../store';
 import { subscribeFiredAlerts, type Alert, type FiredAlertEvent } from '../../alerts';
 import { installFocusTrap } from '../focus-trap';
+import { Button } from '../kit/Button';
 import { formatExtraPrice } from './format';
 import { cleanupCollector } from '../../store/cleanup-collector';
 
@@ -159,18 +160,18 @@ export const FullscreenAlert: Component = (): JSX.Element => {
                 <div class="axis-extra-alert-sym">{e.symbol}</div>
                 <div class="axis-extra-alert-price">{formatExtraPrice(e.price)}</div>
                 <div class="axis-extra-alert-name">{e.alerts[0]?.name}</div>
-                <button
-                  type="button"
-                  class="sc-btn sc-btn-ghost axis-extra-alert-close"
+                <Button
+                  variant="ghost"
+                  class="axis-extra-alert-close"
                   ref={(el) => el.focus()}
                   onClick={(ev) => {
                     ev.stopPropagation();
                     setEvent(null);
                   }}
-                  data-testid="axis-extra-alert-close"
+                  testId="axis-extra-alert-close"
                 >
                   Dismiss
-                </button>
+                </Button>
               </div>
             </div>
           </Portal>

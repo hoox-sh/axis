@@ -123,7 +123,7 @@ describe('shared modal shell design invariants', () => {
   it('keeps consumer chrome on the shell bands and the 10px text floor', () => {
     const symbol = read('src/ui/SymbolModal.tsx');
     expect(symbol).toContain('footer={');
-    expect(symbol).toContain('data-testid="axis-symbol-modal-apply"');
+    expect(symbol).toContain('testId="axis-symbol-modal-apply"');
     expect(symbol).not.toContain('min-h-[200px]');
     const vm = read('src/ui/VenueManagerPanel.tsx');
     expect(vm).toContain('<div class="axis-vm-scope-wrap">');

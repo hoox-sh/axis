@@ -111,7 +111,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   border: 1px solid currentColor;
-  border-radius: 3px;
+  border-radius: var(--radius-chip);
   padding: 0.1em 0.4em;
   opacity: 0.65;
   line-height: 1.4;
@@ -235,7 +235,7 @@
 .axd-signal.axd-btn--primary {
   background: var(--color-accent);
   border-color: var(--color-accent);
-  color: #0b0d14;
+  color: var(--color-bg-base);
   box-shadow:
     0 1px 2px color-mix(in srgb, var(--color-accent) 40%, transparent),
     0 4px 18px color-mix(in srgb, var(--color-accent) 34%, transparent);
@@ -264,7 +264,7 @@
 .axd-signal.axd-btn--danger {
   background: var(--color-red);
   border-color: var(--color-red);
-  color: #14090b;
+  color: var(--color-bg-base);
   box-shadow: 0 4px 18px color-mix(in srgb, var(--color-red) 34%, transparent);
 }
 .axd-signal.axd-btn--danger:hover:not(:disabled, .is-loading) {
@@ -274,13 +274,13 @@
 .axd-signal.axd-btn--success {
   background: var(--color-accent-2);
   border-color: var(--color-accent-2);
-  color: #07120d;
+  color: var(--color-bg-base);
   box-shadow: 0 4px 18px color-mix(in srgb, var(--color-accent-2) 34%, transparent);
 }
 .axd-signal.axd-btn--warning {
   background: var(--color-accent-3);
   border-color: var(--color-accent-3);
-  color: #14100a;
+  color: var(--color-bg-base);
   box-shadow: 0 4px 18px color-mix(in srgb, var(--color-accent-3) 34%, transparent);
 }
 .axd-signal.axd-btn--warning:hover:not(:disabled, .is-loading) {
@@ -295,7 +295,7 @@
   background: linear-gradient(
     100deg,
     transparent 20%,
-    color-mix(in srgb, #fff 26%, transparent) 50%,
+    color-mix(in srgb, var(--color-highlight) 26%, transparent) 50%,
     transparent 80%
   );
   opacity: 0.5;
@@ -639,7 +639,7 @@
 .axd-signal.axd-btn--primary.is-success {
   background: var(--color-accent-2);
   border-color: var(--color-accent-2);
-  color: #07120d;
+  color: var(--color-bg-base);
 }
 .axd-check {
   display: inline-flex;
@@ -853,7 +853,7 @@
   width: fit-content;
   max-width: 100%;
   border: 1px dashed var(--color-border);
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   background: color-mix(in srgb, var(--color-bg-elev) 70%, transparent);
 }
 .axd-note {
@@ -907,13 +907,13 @@
 }
 
 [data-theme='light'] .axd-signal.axd-btn--primary {
-  color: #fff;
+  color: var(--color-highlight);
   box-shadow:
     0 1px 2px rgba(18, 24, 40, 0.14),
     0 4px 18px color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 [data-theme='light'] .axd-signal.axd-btn--primary.is-success {
-  color: #fff;
+  color: var(--color-highlight);
 }
 
 @media (prefers-reduced-motion: reduce) {

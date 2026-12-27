@@ -165,8 +165,8 @@ describe('telemetry deck source contract', () => {
     expect(src).toContain('useHudSnapshot');
     expect(src).toContain('hud: hud()');
     expect(src).toContain('data-testid="axis-telemetry-compose"');
-    expect(src).toContain('data-testid="axis-telemetry-data"');
-    expect(src).toContain('data-testid="axis-telemetry-studio"');
+    expect(src).toContain('testId="axis-telemetry-data"');
+    expect(src).toContain('testId="axis-telemetry-studio"');
     expect(src).toContain('setDataSourcePanelOpen');
     expect(src).toContain("openStudioPage('wire')");
     // Provider identity facts: venue · market · authMode in the header.

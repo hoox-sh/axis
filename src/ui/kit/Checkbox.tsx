@@ -46,6 +46,10 @@ export type CheckboxProps = {
   disabled?: boolean;
   testId?: string;
   class?: string;
+  /** Class on the native input (e.g. `sr-only` for icon/chip toggles). */
+  inputClass?: string;
+  /** Custom visual toggle: render label + input without `.sc-settings-check` chrome. */
+  bare?: boolean;
   onChange: (checked: boolean) => void;
 };
 
@@ -79,21 +83,35 @@ export function Checkbox(props: CheckboxProps): JSX.Element {
       .filter(Boolean)
       .join(' ');
 
+  const input = () => (
+    <input
+      ref={(el) => {
+        inputEl = el;
+      }}
+      id={inputId()}
+      type="checkbox"
+      class={props.inputClass}
+      checked={props.checked}
+      disabled={props.disabled}
+      aria-describedby={props.hint ? hintId() : undefined}
+      aria-label={props.ariaLabel}
+      data-testid={props.testId}
+      onChange={(e) => props.onChange(e.currentTarget.checked)}
+    />
+  );
+
+  if (props.bare) {
+    return (
+      <label class={props.class} for={inputId()} title={props.title}>
+        {input()}
+        {props.label}
+      </label>
+    );
+  }
+
   return (
     <label class={classes()} for={inputId()} title={props.title}>
-      <input
-        ref={(el) => {
-          inputEl = el;
-        }}
-        id={inputId()}
-        type="checkbox"
-        checked={props.checked}
-        disabled={props.disabled}
-        aria-describedby={props.hint ? hintId() : undefined}
-        aria-label={props.ariaLabel}
-        data-testid={props.testId}
-        onChange={(e) => props.onChange(e.currentTarget.checked)}
-      />
+      {input()}
       <span class="sc-settings-check-text">
         <span class="sc-settings-check-title">{props.label}</span>
         <Show when={props.hint}>

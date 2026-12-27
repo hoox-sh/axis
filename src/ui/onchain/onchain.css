@@ -194,7 +194,7 @@
   min-height: 28px;
   padding: 3px 6px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 5px;
+  border-radius: var(--radius-input);
   background: color-mix(in srgb, var(--color-bg-elev) 70%, transparent);
   color: var(--color-text-dim);
   font: inherit;
@@ -221,7 +221,7 @@
   min-height: 26px;
   padding: 2px 3px;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: var(--radius-input);
   background: color-mix(in srgb, var(--color-bg-elev) 65%, transparent);
 }
 .ax-oc-series-row:hover {
@@ -292,7 +292,7 @@
   padding: 5px 6px;
   border: 1px solid var(--color-border-soft);
   border-left: 2px solid var(--color-accent);
-  border-radius: 5px;
+  border-radius: var(--radius-input);
   background: color-mix(in srgb, var(--color-bg-elev) 70%, transparent);
 }
 .ax-oc-job[data-status='complete'] {
@@ -313,7 +313,7 @@
   padding: 4px 6px;
   border: 1px solid var(--color-border-soft);
   border-left: 2px solid var(--color-up);
-  border-radius: 5px;
+  border-radius: var(--radius-input);
   background: color-mix(in srgb, var(--color-bg-elev) 70%, transparent);
 }
 .ax-oc-event.is-drop {

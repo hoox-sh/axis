@@ -57,12 +57,5 @@ const TabsTrigger = (props: TabsTriggerProps) => (
   <TabsPrimitive.TabsTab {...props} class={cn(tabsTriggerClass, props.class)} />
 );
 
-type TabsContentProps = Omit<ComponentProps<typeof TabsPrimitive.TabsPanel>, 'class'> & {
-  class?: string;
-};
-const TabsContent = (props: TabsContentProps) => (
-  <TabsPrimitive.TabsPanel {...props} class={cn('flex-1 outline-none', props.class)} />
-);
-
-export { Tabs, TabsContent, TabsList, tabsListClass, tabsTriggerClass, TabsTrigger };
-export type { TabsContentProps, TabsListProps, TabsProps, TabsTriggerProps };
+export { Tabs, TabsList, TabsTrigger };
+export type { TabsListProps, TabsProps, TabsTriggerProps };
