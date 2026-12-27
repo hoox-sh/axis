@@ -7,7 +7,7 @@ tags: [code, hp, workers]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:08:12Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "src/hp/workers"
@@ -19,7 +19,7 @@ okf_lock: generated
 # Files
 
 * `host.ts` — IngestHostClient, IngestHostOptions, IngestWorkerFactory, IngestWorkerTransport, cloneForWorker, createLiveWsClient, ingestWorkerAvailable, setIngestWorkerAvailableForTests, setIngestWorkerFactory
-* `ingest-core.ts` — CursorBar, IngestCursorTable, IngestDecode, TipCoalescer, decodeInbound, decodeInboundAsync, mapAxb1, shouldAuthBlock
+* `ingest-core.ts` — CursorBar, IngestCursorTable, IngestDecode, TipCoalescer, WireKind, decodeInbound, decodeInboundAsync, mapAxb1, shouldAuthBlock
 * `ingest.worker.ts`
 * `protocol.ts` — HostToIngest, INGEST_AUTH_WAIT_MS, INGEST_CONNECT_TIMEOUT_MS, INGEST_HEARTBEAT_MS, INGEST_PONG_TIMEOUT_MS, INGEST_TIP_COALESCE_MS, IngestToHost
 
@@ -41,3 +41,4 @@ okf_lock: generated
 * [tests](/code/tests.md)
 * [tests/engine](/code/tests/engine.md)
 * [tests/hp](/code/tests/hp.md)
+* [tests/integration](/code/tests/integration.md)

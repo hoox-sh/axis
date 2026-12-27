@@ -6,10 +6,10 @@
 * [tests/chart](chart.md) - tests/chart contains v1-chart-host.test.ts, v1-invariants.test.ts, v1-paint-action.test.ts.
 * [tests/engine](engine.md) - tests/engine contains apply-bridge.test.ts, apply-extras.test.ts, calculator-profile.test.ts, and 23 more files.
 * [tests/fixtures](fixtures.md) - tests/fixtures contains bars.ts, mock-walk-10s.ts, ta-reference.ts.
-* [tests/helpers](helpers.md) - tests/helpers contains mini-dom.ts, mock-chart-host.ts, mock-fetch.ts, and 5 more files.
+* [tests/helpers](helpers.md) - tests/helpers contains mini-dom.ts, mock-chart-host.ts, mock-fetch.ts, and 7 more files.
 * [tests/hp](hp.md) - AXB1 randomized round-trip fuzz (hp2 E1).
 * [tests/indicators](indicators.md) - tests/indicators contains apply-live.test.ts.
-* [tests/integration](integration.md) - tests/integration contains engine-stream.e2e.test.ts, library-service.test.ts, live-rerun.test.ts, and 6 more files.
+* [tests/integration](integration.md) - tests/integration contains engine-stream.e2e.test.ts, library-service.test.ts, live-rerun.test.ts, and 7 more files.
 * [tests/okf](okf.md) - tests/okf contains bundle.test.ts.
 * [tests/security](security.md) - Client security: untrusted plugin install, storage path isolation, no secret leakage.
 

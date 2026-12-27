@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "src/ui/results"
-description: "src/ui/results contains EventsTab.tsx, SavedTab.tsx, Sparkline.tsx, and 3 more files."
+description: "src/ui/results contains EventsTab.tsx, SavedTab.tsx, format.ts, and 2 more files."
 resource: "src/ui/results"
 tags: [code, results, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-02T05:03:55Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "src/ui/results"
@@ -20,7 +20,6 @@ okf_lock: generated
 
 * `EventsTab.tsx` — EventsTab, EventsTabProps
 * `SavedTab.tsx` — SavedTab, SavedTabProps
-* `Sparkline.tsx` — Sparkline
 * `format.ts` — SavedStatsSummary, defaultSavedLabel, downloadText, formatEventTime, formatFillQty, formatPosPrice, formatSavedAt, formatSavedDuration, formatSavedPct, formatSavedPf, readSavedStats, savedRunMarket
 * `saved-runs.ts` — SavedRuns, SavedRunsSource, SavedRunsState, createSavedRuns
 * `tab-request.ts` — ResultsTabId, installResultsTabRelay, isResultsTab, onResultsTabRequest, resetResultsTabRelay, takePendingResultsTab
@@ -41,6 +40,7 @@ okf_lock: generated
 * [src/storage](/code/src/storage.md)
 * [src/store](/code/src/store.md)
 * [src/ui](/code/src/ui.md)
+* [src/ui/kit](/code/src/ui/kit.md)
 * [src/ui/studio](/code/src/ui/studio.md)
 
 # Used by

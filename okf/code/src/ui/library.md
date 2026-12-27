@@ -7,7 +7,7 @@ tags: [code, library, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:08:12Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "src/ui/library"
@@ -43,6 +43,7 @@ okf_lock: generated
 * [src/storage](/code/src/storage.md)
 * [src/store](/code/src/store.md)
 * [src/ui](/code/src/ui.md)
+* [src/ui/kit](/code/src/ui/kit.md)
 * [src/utils](/code/src/utils.md)
 
 # Used by

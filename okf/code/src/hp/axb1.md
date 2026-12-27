@@ -7,7 +7,7 @@ tags: [axb1, code, hp]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-10-25T18:32:15Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "src/hp/axb1"
@@ -34,4 +34,5 @@ okf_lock: generated
 * [src/hp/calc](/code/src/hp/calc.md)
 * [src/hp/workers](/code/src/hp/workers.md)
 * [tests/hp](/code/tests/hp.md)
+* [tests/integration](/code/tests/integration.md)
 * [worker/tests](/code/worker/tests.md)

@@ -7,7 +7,7 @@ tags: [code, engine]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:08:12Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "src/engine"
@@ -35,7 +35,7 @@ okf_lock: generated
 * `router.ts` — RouteDecision, routeEngineRun
 * `session-broker.ts` — Redesign2Session, Redesign2SessionBroker
 * `session-multiplexer.ts` — Redesign2SessionHandler, Redesign2SessionMultiplexer
-* `wire-bookkeeping.ts` — PendingRequests, ReconnectHandlers, WireStats, wireStats
+* `wire-bookkeeping.ts` — PendingRequests, ReconnectHandlers, WireCounters, WireStats, wireCountersSnapshot, wireStats
 * `ws-client.ts` — Redesign2WsAuth, Redesign2WsClient, Redesign2WsClientOptions, Redesign2WsFrame, Redesign2WsFrameType, endpointToRedesign2WsUrl
 
 # Packages

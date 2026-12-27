@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "src/engines"
-description: "src/engines contains batch.ts, catalog.ts, chart-data-session.ts, and 18 more files."
+description: "src/engines contains batch.ts, catalog.ts, chart-data-session.ts, and 19 more files."
 resource: "src/engines"
 tags: [code, engines]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-02T05:03:55Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "src/engines"
@@ -32,6 +32,7 @@ okf_lock: generated
 * `ownership.ts` — isEngineOwnedLive
 * `prewarm.ts` — MAX_PREWARM_SCRIPTS, PrewarmOptions, PrewarmResult, _resetPrewarmMemoForTests, collectAppliedScriptSources, prewarmAppliedScripts, prewarmEngine
 * `pro.ts` — BacktestSummary, PREVIEW_MAX_BARS, PreviewOptions, PreviewResult, ProCallOptions, QuickBacktestResult, UsageResult, fetchUsage, renderChartPreview, renderIndicatorPreview, runQuickBacktest
+* `pyne-version.ts` — PYNE_VERSION, PYNE_WHEEL_FILE
 * `request-headers.ts` — AXIS_CLIENT_HEADER, AXIS_CLIENT_VALUE, BETA_COPY, engineApiKeyForRequest, engineHeaders
 * `result-mapper.ts` — MapEnginePayloadOptions, OverlayPolicy, ScriptTypePolicy, mapEnginePayload, normalizeOverlayFlag, payloadEngineTimes
 * `runner.ts` — DeployHostedScriptInput, HostedJob, HostedJobCronState, HostedScript, RunnerCallOptions, RunnerResult, deployHostedScript, listHostedJobs, runHostedJobNow, runnerAvailable, setHostedJobEnabled

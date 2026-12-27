@@ -7,7 +7,7 @@ tags: [code, dsm, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-11-04T22:58:58Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "src/ui/dsm"
@@ -45,6 +45,7 @@ okf_lock: generated
 * [src/store](/code/src/store.md)
 * [src/streams](/code/src/streams.md)
 * [src/ui](/code/src/ui.md)
+* [src/ui/kit](/code/src/ui/kit.md)
 * [src/ui/studio](/code/src/ui/studio.md)
 
 # Used by

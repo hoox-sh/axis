@@ -7,7 +7,7 @@ tags: [code, studio, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-14T21:57:03Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "src/ui/studio"
@@ -32,10 +32,10 @@ okf_lock: generated
 * `StudioSection.tsx` — StudioSection
 * `StudioTabs.tsx` — StudioTabs
 * `StudioTextarea.tsx` — StudioTextarea
-* `index.ts` — AppButton, AppPage, AppPageHeader, AppPageProps, ButtonDesign, ButtonShape, ButtonSize, ButtonTone, FeedbackState, STUDIO_PAGES, STUDIO_PAGE_BY_ID, SettingsTabId
+* `index.ts` — AppButton, AppPage, AppPageHeader, AppPageProps, ButtonDesign, ButtonShape, ButtonSize, ButtonTone, FeedbackState, STUDIO_PAGES, SettingsTabId, StudioButton
 * `json-tree.ts` — JSON_EXPAND_MAX, JSON_PAGE, JsonKind, childCount, childEntries, childPath, collectOpenPaths, formatPrimitive, isContainer, jsonKind, jsonStats, keyMatches
 * `open-studio.ts` — OPEN_STUDIO_EVENT, StudioRouter, createStudioRouter, openStudioPage, studioPageFromDetail
-* `pages.ts` — STUDIO_PAGES, STUDIO_PAGE_BY_ID, StudioPageMeta, studioPageMeta
+* `pages.ts` — STUDIO_PAGES, StudioPageMeta, studioPageMeta
 * `step-input.ts` — stepNativeInput
 * `types.ts` — AppPageProps, SettingsTabId, StudioPageId, isSettingsTabId, isStudioPageId
 * `useMicrofeedback.ts` — useMicrofeedback
@@ -56,6 +56,7 @@ okf_lock: generated
 * [src/ui](/code/src/ui.md)
 * [src/ui/debug](/code/src/ui/debug.md)
 * [src/ui/dsm](/code/src/ui/dsm.md)
+* [src/ui/kit/solid](/code/src/ui/kit/solid.md)
 * [src/ui/plugins](/code/src/ui/plugins.md)
 * [src/ui/runtime](/code/src/ui/runtime.md)
 * [src/ui/settings](/code/src/ui/settings.md)
@@ -67,11 +68,11 @@ okf_lock: generated
 * [src](/code/src.md)
 * [src/stories](/code/src/stories.md)
 * [src/ui](/code/src/ui.md)
-* [src/ui/alerts](/code/src/ui/alerts.md)
 * [src/ui/debug](/code/src/ui/debug.md)
 * [src/ui/dsm](/code/src/ui/dsm.md)
 * [src/ui/effects](/code/src/ui/effects.md)
 * [src/ui/extras](/code/src/ui/extras.md)
+* [src/ui/kit](/code/src/ui/kit.md)
 * [src/ui/mobile](/code/src/ui/mobile.md)
 * [src/ui/plugins](/code/src/ui/plugins.md)
 * [src/ui/results](/code/src/ui/results.md)

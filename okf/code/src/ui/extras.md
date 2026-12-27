@@ -7,7 +7,7 @@ tags: [code, extras, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-02T14:42:26Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "src/ui/extras"
@@ -41,6 +41,7 @@ okf_lock: generated
 * [src/store](/code/src/store.md)
 * [src/stores](/code/src/stores.md)
 * [src/ui](/code/src/ui.md)
+* [src/ui/kit](/code/src/ui/kit.md)
 * [src/ui/studio](/code/src/ui/studio.md)
 
 # Used by

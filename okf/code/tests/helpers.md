@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "tests/helpers"
-description: "tests/helpers contains mini-dom.ts, mock-chart-host.ts, mock-fetch.ts, and 5 more files."
+description: "tests/helpers contains mini-dom.ts, mock-chart-host.ts, mock-fetch.ts, and 7 more files."
 resource: "tests/helpers"
 tags: [code, helpers, tests]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:08:12Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "tests/helpers"
@@ -26,10 +26,12 @@ okf_lock: generated
 * `mock-solid.ts`
 * `mock-ws.ts` — MockWebSocket
 * `offline-source.ts` — TEST_OFFLINE_SOURCE_ID, registerTestOfflineSource, testOfflineSource
+* `render-harness.ts` — Mounted, click, fireChange, fireInput, fireKeydown, fireSubmit, flush, installRenderEnv, mount, text
+* `ui-sdk-dom.ts` — installUiSdkDom
 
 # Packages
 
-`@solidjs/h/jsx-dev-runtime`, `bun:test`, `lightweight-charts`, `node:module`, `node:path`, `node:url`
+`@solidjs/h/jsx-dev-runtime`, `@solidjs/web`, `bun:test`, `lightweight-charts`, `node:module`, `node:path`, `node:url`
 
 # Depends on
 

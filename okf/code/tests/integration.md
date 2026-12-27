@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "tests/integration"
-description: "tests/integration contains engine-stream.e2e.test.ts, library-service.test.ts, live-rerun.test.ts, and 6 more files."
+description: "tests/integration contains engine-stream.e2e.test.ts, library-service.test.ts, live-rerun.test.ts, and 7 more files."
 resource: "tests/integration"
 tags: [code, integration, tests]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:08:12Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "tests/integration"
@@ -26,6 +26,7 @@ okf_lock: generated
 * `persist.test.ts`
 * `plugin-install.test.ts`
 * `pyne-data-session.e2e.test.ts`
+* `pyne-live-axb1.e2e.test.ts`
 * `run-pipeline.test.ts`
 
 # Packages
@@ -37,6 +38,8 @@ okf_lock: generated
 * [src/data](/code/src/data.md)
 * [src/engine](/code/src/engine.md)
 * [src/engines](/code/src/engines.md)
+* [src/hp/axb1](/code/src/hp/axb1.md)
+* [src/hp/workers](/code/src/hp/workers.md)
 * [src/indicators](/code/src/indicators.md)
 * [src/onchain](/code/src/onchain.md)
 * [src/plugins](/code/src/plugins.md)

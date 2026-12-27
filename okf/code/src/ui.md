@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "src/ui"
-description: "src/ui contains AboutModal.tsx, AgentPanel.tsx, AlertsPanel.tsx, and 97 more files."
+description: "src/ui contains AboutModal.tsx, AgentPanel.tsx, AlertsPanel.tsx, and 98 more files."
 resource: "src/ui"
 tags: [code, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-14T21:57:03Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "src/ui"
@@ -34,17 +34,17 @@ okf_lock: generated
 * `EditorGitBar.tsx` — EditorGitBar, EditorGitBarProps
 * `EditorProblems.tsx` — EDITOR_PROBLEMS_DEFAULT_HEIGHT, EDITOR_PROBLEMS_HEIGHT_KEY, EDITOR_PROBLEMS_MIN_HEIGHT, EditorProblem, EditorProblems, EditorProblemsProps, clampProblemsHeight, countProblemsBySeverity, diagnosticsToProblems, formatProblemForCopy, formatProblemLine, formatProblemSource
 * `EquityChart.tsx` — EquityChart
-* `ErrorFallback.tsx` — ErrorFallback, ErrorFallbackProps, errorFallback
+* `ErrorFallback.tsx` — ErrorFallback, ErrorFallbackProps, errorFallback, resolveBoundaryError
 * `ErrorShareToast.tsx` — ErrorShareToast
-* `Field.tsx` — ScField
+* `Field.tsx` — ScField, ScFieldContext, ScFieldContextValue
 * `FirstRunHint.tsx` — FirstRunHint
 * `FootprintOverlay.tsx` — FootprintOverlay
-* `HooxLoader.tsx` — HooxLoader, HooxLoaderL, HooxLoaderM, HooxLoaderProps, HooxLoaderXs
+* `HooxLoader.tsx` — HooxLoader, HooxLoaderProps
 * `HooxLogo.tsx` — HooxLogo, HooxLogoPaths, HooxLogoProps, HooxLogoSize, resolveLogoSize
 * `LayerPanel.tsx` — LayerPanel
 * `MaintenancePage.tsx` — MaintenancePage
 * `McpChip.tsx` — McpChip, McpChipProps
-* `McpConnectCta.tsx` — McpConnectCta, mcpNeedsConnect
+* `McpConnectCta.tsx` — mcpNeedsConnect
 * `McpHud.tsx` — MCP_ACTIVITY_WINDOW_MS, McpHud
 * `Modal.tsx` — Modal, ModalProps
 * `OnChainPanel.tsx` — OnChainPanel
@@ -99,10 +99,10 @@ okf_lock: generated
 * `first-run.ts` — FIRST_RUN_HINT_KEY, dismissFirstRunHint, editorRunnableSource, firstRunScriptLabel, isFirstRunHintDismissed, shouldShowFirstRunHint, triggerEditorRun
 * `focus-search.ts` — bindSlashToSearch
 * `focus-trap.ts` — installFocusTrap, listFocusable
-* `hud-model.ts` — EngTopology, ExecMode, FEED_STUCK_MS, FeedChipView, HudChipId, HudInput, HudInspectorEvent, HudSnapshot, LiveArmInput, PathClass, RunClass, deriveHud
+* `hud-model.ts` — EngTopology, ExecMode, FEED_STUCK_MS, FeedChipView, FpsChipView, HudChipId, HudInput, HudInspectorEvent, HudSnapshot, LiveArmInput, PathClass, RunClass
 * `hud-snapshot.ts` — useHudSnapshot
 * `icon-map.ts` — ICON_MAP, IconName, PANEL_ICON, findDuplicateIconGlyphs
-* `icons.tsx` — ICON_MAP, IconLabel, IconProps, Icons, PANEL_ICON, findDuplicateIconGlyphs
+* `icons.tsx` — ICON_MAP, IconProps, Icons, PANEL_ICON, findDuplicateIconGlyphs
 * `live-arm.ts` — readLiveArm
 * `plugin-badges-utils.ts` — CAP_META, CapKey, capabilityKeys, engineOptionLabel
 * `plugin-badges.tsx` — CapKey, CapabilityBadges, capabilityKeys, engineOptionLabel
@@ -115,6 +115,7 @@ okf_lock: generated
 * `telemetry.ts` — classifyTransport, connDotClass, formatLatency, formatTickAge, idlePlane, latencySampleStats, pushSample, transportLabel
 * `ui-scale.ts` — UI_SCALE_PRESETS, formatUiScalePct
 * `use-event-listener.ts` — attachEventListener, useEventListener
+* `use-fps.ts` — FpsSample, _resetFpsSampler, fpsSnapshot, useFps
 * `venue-manager-signals.ts` — _resetVenueManagerSignalsForTests, applyVenueOutcomesAndNotify, closeVenueManager, disabledVenueKeys, isVenueManagerOpen, maybeAutoOpenVenueManager, openVenueManager, refreshVenueManagerSignals, setVenueEnabledAndNotify, venueManagerScope, writeVenueCheckScopeAndNotify
 * `watchlist-row.ts` — bigPriceSizeClass, formatCompactVolume, rangePercent
 * `watchlist-spark.ts` — SPARK_LIMIT, SPARK_MIN_INTERVAL_MS, noteSparkPrice, resetWatchlistSparks, seedSpark, sparkPath, sparkSeries
@@ -157,6 +158,8 @@ okf_lock: generated
 * [src/ui/dsm](/code/src/ui/dsm.md)
 * [src/ui/effects](/code/src/ui/effects.md)
 * [src/ui/extras](/code/src/ui/extras.md)
+* [src/ui/kit](/code/src/ui/kit.md)
+* [src/ui/kit/solid](/code/src/ui/kit/solid.md)
 * [src/ui/layers](/code/src/ui/layers.md)
 * [src/ui/library](/code/src/ui/library.md)
 * [src/ui/panels](/code/src/ui/panels.md)
@@ -186,6 +189,7 @@ okf_lock: generated
 * [src/ui/debug](/code/src/ui/debug.md)
 * [src/ui/dsm](/code/src/ui/dsm.md)
 * [src/ui/extras](/code/src/ui/extras.md)
+* [src/ui/kit](/code/src/ui/kit.md)
 * [src/ui/layers](/code/src/ui/layers.md)
 * [src/ui/library](/code/src/ui/library.md)
 * [src/ui/mobile](/code/src/ui/mobile.md)
@@ -211,6 +215,7 @@ okf_lock: generated
 * [src/ui/dsm](/code/src/ui/dsm.md)
 * [src/ui/effects](/code/src/ui/effects.md)
 * [src/ui/extras](/code/src/ui/extras.md)
+* [src/ui/kit](/code/src/ui/kit.md)
 * [src/ui/layers](/code/src/ui/layers.md)
 * [src/ui/library](/code/src/ui/library.md)
 * [src/ui/mobile](/code/src/ui/mobile.md)

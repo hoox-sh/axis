@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "tests"
-description: "tests contains a11y-chrome.test.ts, alerts-engine.test.ts, alerts-form.test.ts, and 400 more files."
+description: "tests contains a11y-chrome.test.ts, alerts-engine.test.ts, alerts-form.test.ts, and 431 more files."
 resource: "tests"
 tags: [code, tests]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-15T22:47:13Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "tests"
@@ -46,9 +46,11 @@ okf_lock: generated
 * `builtin-scripts.test.ts`
 * `cfg-fixture.test.ts`
 * `changelog-extract.test.ts`
+* `chart-bar-replay-controls.render.tsx`
 * `chart-boot.test.ts`
 * `chart-context-menu.test.ts`
 * `chart-data-session.test.ts`
+* `chart-drawing-toolbar.render.tsx`
 * `chart-engine-bind.test.ts`
 * `chart-layout.test.ts`
 * `chart-readiness-mcp.test.ts`
@@ -90,6 +92,7 @@ okf_lock: generated
 * `dataview-display.test.ts`
 * `dataview-live-merge.test.ts`
 * `debug-pins.test.ts`
+* `design-tokens.test.ts`
 * `desktop-shell.test.ts`
 * `dock-layout.test.ts`
 * `document-title.test.ts`
@@ -333,6 +336,7 @@ okf_lock: generated
 * `signed-fetch.test.ts`
 * `slot-live-append.test.ts`
 * `slot-live-mux.test.ts`
+* `solid2-owned-scope-writes.test.ts`
 * `solid2-resources.test.ts`
 * `sources-catalog.test.ts`
 * `spinner.test.ts` — Spinner
@@ -386,13 +390,40 @@ okf_lock: generated
 * `tool-settings.test.ts`
 * `toolbar-drag.test.ts`
 * `topbar-field.test.ts`
+* `ui-a11y-overlays.test.ts`
+* `ui-alert-composer.render.tsx`
+* `ui-chart-layout-menu.render.tsx`
 * `ui-clock.test.ts`
 * `ui-datasets-open.test.ts`
+* `ui-dsm-composer.render.tsx`
 * `ui-effects.test.ts`
+* `ui-error-fallback.render.tsx`
+* `ui-error-share-toast.render.tsx`
+* `ui-kit-checkbox.render.tsx`
+* `ui-kit-context-menu.render.tsx`
+* `ui-kit-dialog.render.tsx`
+* `ui-kit-field.render.tsx`
+* `ui-kit-input.render.tsx`
+* `ui-kit-popover.render.tsx`
+* `ui-kit-select.render.tsx`
+* `ui-kit-sparkline.render.tsx`
+* `ui-kit-tabs.render.tsx`
+* `ui-kit-tooltip.render.tsx`
+* `ui-kit.test.ts` — CheckboxLayout, ScFieldContext, ScInput, ScInputSize
+* `ui-language-feature-bar.render.tsx`
+* `ui-mobile-shell.render.tsx` — MobileOverlays
 * `ui-modal-shell.test.ts`
+* `ui-phase4-migrations.test.ts`
+* `ui-phase5-migrations.test.ts`
+* `ui-phase5-wave2-migrations.test.ts`
 * `ui-popover-shell.test.ts`
+* `ui-raw-markup-migration.render.tsx`
+* `ui-raw-markup-migration.test.ts`
 * `ui-results-structure.test.ts` — AlertComposer, AlertRow, EventsTab, SavedTab, Sparkline, formatEventTime, installPanelWindowBridge, openCompanionWindow, readSavedStats
 * `ui-scale.test.ts`
+* `ui-screenshot-menu.render.tsx`
+* `ui-storage-change-dialog.render.tsx`
+* `ui-system-logs.render.tsx`
 * `update-manager.test.ts`
 * `use-event-listener.test.ts`
 * `utils-bounded-map.test.ts`
@@ -424,7 +455,7 @@ okf_lock: generated
 
 # Packages
 
-`@codemirror/language`, `@codemirror/state`, `@codemirror/view`, `@solidjs/web`, `\.\.\/store`, `\.\.\/store\/index`, `\.\/ui\/AgentPanel`, `\.\/ui\/ResultsModal`, `\.\/ui\/Watchlist`, `bun:test`, `lightweight-charts`, `node:child_process`, `node:fs`, `node:os`, `node:path`, `node:url`
+`@codemirror/language`, `@codemirror/state`, `@codemirror/view`, `@solidjs/web`, `@ui-sdk/solid/dialog`, `\.\.\/store`, `\.\.\/store\/index`, `\.\/ui\/AgentPanel`, `\.\/ui\/ResultsModal`, `\.\/ui\/Watchlist`, `bun:test`, `lightweight-charts`, `node:child_process`, `node:fs`, `node:os`, `node:path`
 
 # Depends on
 
@@ -461,10 +492,12 @@ okf_lock: generated
 * [src/sw](/code/src/sw.md)
 * [src/theme](/code/src/theme.md)
 * [src/ui](/code/src/ui.md)
+* [src/ui/alerts](/code/src/ui/alerts.md)
 * [src/ui/architecture](/code/src/ui/architecture.md)
 * [src/ui/dsm](/code/src/ui/dsm.md)
 * [src/ui/effects](/code/src/ui/effects.md)
 * [src/ui/extras](/code/src/ui/extras.md)
+* [src/ui/kit](/code/src/ui/kit.md)
 * [src/ui/layers](/code/src/ui/layers.md)
 * [src/ui/library](/code/src/ui/library.md)
 * [src/ui/mobile](/code/src/ui/mobile.md)

@@ -7,7 +7,7 @@ tags: [chart, code]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-02T14:42:26Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "src/chart"
@@ -95,6 +95,7 @@ okf_lock: generated
 * [src/streams](/code/src/streams.md)
 * [src/theme](/code/src/theme.md)
 * [src/ui](/code/src/ui.md)
+* [src/ui/kit](/code/src/ui/kit.md)
 * [src/ui/panels](/code/src/ui/panels.md)
 * [src/ui/shortcuts](/code/src/ui/shortcuts.md)
 * [src/utils](/code/src/utils.md)

@@ -7,7 +7,7 @@ tags: [code, streams]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:08:12Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "src/streams"
@@ -62,6 +62,7 @@ okf_lock: generated
 * [src/ui/mobile](/code/src/ui/mobile.md)
 * [src/ui/plugins](/code/src/ui/plugins.md)
 * [src/ui/settings](/code/src/ui/settings.md)
+* [src/ui/status](/code/src/ui/status.md)
 * [tests](/code/tests.md)
 * [tests/engine](/code/tests/engine.md)
 * [tests/integration](/code/tests/integration.md)

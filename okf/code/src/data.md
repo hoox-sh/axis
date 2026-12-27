@@ -7,7 +7,7 @@ tags: [code, data]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-14T21:57:03Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "src/data"
@@ -18,7 +18,7 @@ okf_lock: generated
 
 # Files
 
-* `background-catchup.ts` — BACKGROUND_CATCHUP_THROTTLE_MS, TrailingGap, WAKE_RELOAD_MIN_HIDDEN_MS, _resetBackgroundCatchupForTests, _resetBackgroundCatchupListenersForTests, _setBackgroundCatchupLastRepairForTests, detectTrailingGap, repairChartGapsAfterBackground, shouldReloadOnWake, startBackgroundCatchup
+* `background-catchup.ts` — BACKGROUND_CATCHUP_THROTTLE_MS, TrailingGap, WAKE_RELOAD_MIN_HIDDEN_MS, _resetBackgroundCatchupForTests, _resetBackgroundCatchupListenersForTests, _setBackgroundCatchupLastRepairForTests, detectTrailingGap, repairChartGapsAfterBackground, shouldReloadOnWake, shouldReloadOnWakeGap, startBackgroundCatchup, wakeChartReloadIfStale
 * `bars-cache.ts` — BARS_CACHE_MAX, BARS_CACHE_MAX_SERIES, BarLoadWindow, BarsCacheMeta, BarsCacheRecord, BarsKeyLock, _resetBarsCacheForTests, barsCacheKey, clearAllCachedBars, clearCachedBars, countBarsForLoad, flushPendingIdbPuts
 * `bars-gaps.ts` — BarGap, CoverageReport, CoverageSegment, alignDown, buildCoverageMap, expectedBarsInSpan, findBarGaps, intervalToSec, mergeGaps, validateBarCoverage
 * `binance-http.ts` — BINANCE_INVERSE_REST_HOSTS, BINANCE_LINEAR_REST_HOSTS, BINANCE_REST_HOSTS, BinanceFetchOpts, BinanceRestPath, DEFAULT_MARKET_WORKER_BASE, _resetBinanceHttpWarnForTests, binanceCombinedStreamUrls, binanceKlineWsUrls, binanceTickerWsUrls, fetchBinanceJson, isBrowserCorsSafeBinanceHost

@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "e2e"
-description: "e2e contains alerts-panel.spec.ts, charts.ts, colors.spec.ts, and 29 more files."
+description: "e2e contains alerts-panel.spec.ts, charts.ts, colors.spec.ts, and 30 more files."
 resource: "e2e"
 tags: [code, e2e]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-15T22:47:13Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "e2e"
@@ -48,6 +48,7 @@ okf_lock: generated
 * `studio.ts` — StudioRailPage, openDockedEditor, openStudio
 * `v1-chart.spec.ts`
 * `venue-defects.spec.ts`
+* `venue-scope-switch.spec.ts`
 * `watchlist-actions.spec.ts`
 * `watchlist-manager.spec.ts`
 

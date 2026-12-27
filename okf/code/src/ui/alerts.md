@@ -7,7 +7,7 @@ tags: [alerts, code, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:08:12Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "src/ui/alerts"
@@ -35,8 +35,9 @@ okf_lock: generated
 * [src/chart/drawings](/code/src/chart/drawings.md)
 * [src/store](/code/src/store.md)
 * [src/ui](/code/src/ui.md)
-* [src/ui/studio](/code/src/ui/studio.md)
+* [src/ui/kit](/code/src/ui/kit.md)
 
 # Used by
 
 * [src/ui](/code/src/ui.md)
+* [tests](/code/tests.md)

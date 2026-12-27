@@ -7,7 +7,7 @@ tags: [code, panels, ui]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-02T12:53:35Z
+  at: 2026-12-27T12:14:54Z
 sources:
   - id: tree
     resource: "src/ui/panels"
@@ -38,6 +38,7 @@ okf_lock: generated
 * [src/store](/code/src/store.md)
 * [src/ui](/code/src/ui.md)
 * [src/ui/effects](/code/src/ui/effects.md)
+* [src/ui/kit](/code/src/ui/kit.md)
 
 # Used by
 
