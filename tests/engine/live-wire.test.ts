@@ -1076,7 +1076,10 @@ describe('live-wire diagnostics (MCP stream.get / stream.reset)', () => {
     ]);
     const json = JSON.stringify(state);
     expect(json).not.toContain('"bars"');
-    expect(json).not.toContain('close');
+    // OHLCV payload keys must never ride the snapshot. Quoted so the wire
+    // counter `closes` and the socket `open` flag do not trip the invariant.
+    expect(json).not.toContain('"close"');
+    expect(json).not.toContain('"volume"');
   });
 
   test('script subscriptions report kind script + merged applier', async () => {
