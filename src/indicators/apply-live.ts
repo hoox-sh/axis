@@ -61,7 +61,7 @@ import { extractShippedEngineTimes } from './run-helpers';
 import { appliedScriptStillOnChart, applyDrawings } from './apply-drawings';
 import { applyPlotsAndMarkers } from './apply-mutations';
 import { buildOverlayPayloads, type OverlayLine, type OverlayOhlc } from './apply-overlays';
-import { ensureApplyPane } from './apply-pane';
+import { ensureApplyPane, releaseIndicatorPane } from './apply-pane';
 import { updateIndicatorStore } from './apply-store';
 import { currentRunEpoch, formatRunError, isRunEpochCurrent } from './run-helpers';
 import type { RunOptions, RunResult } from './runner';
@@ -70,6 +70,12 @@ import type { RunOptions, RunResult } from './runner';
 export type ApplyLiveOpts = {
   silent?: boolean;
   liveTick?: boolean;
+  /**
+   * Replay-prefix repaint: paint a clipped/full stored result without touching
+   * `lastRun`, `runResults`, `indicatorSeries`, Pine alerts, the engine-hole
+   * guard, or the live tip cache. Used by `indicators/replay-sync`.
+   */
+  replayPaint?: boolean;
 };
 
 /** Test seams — production callers omit this. */
@@ -612,6 +618,7 @@ export function applyPrecomputedChart(
 ): RunResult {
   const silent = opts.silent !== false;
   const liveTick = opts.liveTick !== false;
+  const replayPaint = opts.replayPaint === true;
   // Live ticks must not bump the global run epoch — that cancelled in-flight
   // catalog adds with "Run superseded" and skipped their first paint.
   const epoch = currentRunEpoch();
@@ -636,7 +643,7 @@ export function applyPrecomputedChart(
   const formingTip = liveTick && execCtx === 'tip';
   const id = cacheKey(indicatorId);
 
-  if (!liveTick && !isRunEpochCurrent(epoch)) {
+  if (!replayPaint && !liveTick && !isRunEpochCurrent(epoch)) {
     return { ...result, meta: { ...result.meta, superseded: true } };
   }
 
@@ -648,7 +655,7 @@ export function applyPrecomputedChart(
   // chart guard withholds must not land in Results / the Data Window either.
   // Forming tips keep the cache fast path (no O(n) align) and only reach the
   // guard below when the cache misses.
-  if (result.status !== 'error' && !formingTip) {
+  if (result.status !== 'error' && !formingTip && !replayPaint) {
     const shippedTimes = extractShippedEngineTimes(result);
     if (!liveTick && shippedTimes && shippedTimes.length > 1) {
       // The repair must be in flight before the hold decision.
@@ -668,7 +675,7 @@ export function applyPrecomputedChart(
   // Forming tips already have a run slot from the snapshot / last append —
   // rewriting runResults every tick is a Solid store write of the full series.
   const haveRun = (store.runResults as Record<string, unknown> | undefined)?.[id] != null;
-  if (!formingTip || !haveRun) {
+  if (!replayPaint && (!formingTip || !haveRun)) {
     writeLastRun(withAxisSource(result, script), {
       scriptId: id,
       focus: !silent,
@@ -682,28 +689,32 @@ export function applyPrecomputedChart(
     return { ...result, meta: { ...result.meta, skipped: 'hidden' } };
   }
 
-  try {
-    const last = bars.length ? bars[bars.length - 1] : undefined;
-    const lastClose = last && Number.isFinite(Number(last.close)) ? Number(last.close) : undefined;
-    notifyPineAlertsFromRun(result, {
-      indicatorId: id,
-      lastBarIndex: bars.length ? bars.length - 1 : undefined,
-      price: lastClose,
-      symbol: store.symbol,
-    });
-  } catch {
-    /* Pine alerts must not break chart apply */
+  if (!replayPaint) {
+    try {
+      const last = bars.length ? bars[bars.length - 1] : undefined;
+      const lastClose =
+        last && Number.isFinite(Number(last.close)) ? Number(last.close) : undefined;
+      notifyPineAlertsFromRun(result, {
+        indicatorId: id,
+        lastBarIndex: bars.length ? bars.length - 1 : undefined,
+        price: lastClose,
+        symbol: store.symbol,
+      });
+    } catch {
+      /* Pine alerts must not break chart apply */
+    }
   }
 
   const manager = resolveManager();
   if (!manager) return result;
 
-  if (!liveTick && !isRunEpochCurrent(epoch)) {
+  if (!replayPaint && !liveTick && !isRunEpochCurrent(epoch)) {
     return { ...result, meta: { ...result.meta, superseded: true } };
   }
 
   const t = tipTime(bars);
-  const holeHold = isEngineHoleHolding(indicatorId);
+  const holeHold = !replayPaint && isEngineHoleHolding(indicatorId);
+  const replayMaxTime = replayPaint && Number.isFinite(t) ? t : undefined;
   if (formingTip && !holeHold) {
     const cache = tipCaches.get(id);
     const seriesLen = maxSeriesLen(result.series as Record<string, unknown>);
@@ -883,7 +894,7 @@ export function applyPrecomputedChart(
   if ('superseded' in overlayBuilt && overlayBuilt.superseded) {
     return { ...result, meta: { ...result.meta, superseded: true } };
   }
-  if (!liveTick && !isRunEpochCurrent(epoch)) {
+  if (!replayPaint && !liveTick && !isRunEpochCurrent(epoch)) {
     return { ...result, meta: { ...result.meta, superseded: true } };
   }
   const { overlayLines, overlayOhlc } = overlayBuilt as {
@@ -898,7 +909,7 @@ export function applyPrecomputedChart(
 
   let chartPainted = false;
   try {
-    if (!liveTick && !isRunEpochCurrent(epoch)) {
+    if (!replayPaint && !liveTick && !isRunEpochCurrent(epoch)) {
       return { ...result, meta: { ...result.meta, superseded: true } };
     }
     if (!manager.getPane(paneId)) {
@@ -926,14 +937,22 @@ export function applyPrecomputedChart(
           forceFull: !liveTick,
           gapTimes,
         },
-        strategy: { manager, result, scriptType, silent, indicatorId, bars },
+        strategy: {
+          manager,
+          result,
+          scriptType,
+          silent,
+          indicatorId,
+          bars,
+          replace: replayPaint,
+        },
       });
       if (!painted.ok) {
         throw new Error(`Chart apply aborted (${painted.reason})`);
       }
       chartPainted = true;
       // Pins off is the hot path; skip getManager + clearDebugPinMarkers.
-      if (store.debugPinsEnabled) paintPins();
+      if (store.debugPinsEnabled && !replayPaint) paintPins();
     }
   } catch (e: unknown) {
     const msg = formatRunError(e);
@@ -948,13 +967,28 @@ export function applyPrecomputedChart(
 
   // Forming tips omit drawings → leave the gallery alone (no layer lookup).
   if (!formingTip || resultDrawings(result) !== undefined) {
-    paintDrawings({ epoch, indicatorId, result, script, bars, overlay, paneId, silent });
+    paintDrawings({
+      epoch,
+      indicatorId,
+      result,
+      script,
+      bars,
+      overlay,
+      paneId,
+      silent,
+      ...(replayMaxTime != null ? { maxTime: replayMaxTime } : {}),
+      ...(replayPaint ? { replace: true } : {}),
+    });
   }
 
   // Tip path: script card + series cache wait for append / snapshot. A new
   // editor-owned apply (no indicatorId) still needs addIndicator.
+  // Replay paint is a read-only repaint of the stored full result: never
+  // overwrite `runResults` / `indicatorSeries` with a replay-clipped copy.
   const skipStore = formingTip && !!indicatorId;
-  if (!skipStore) {
+  if (replayPaint) {
+    releaseIndicatorPane(paneId);
+  } else if (!skipStore) {
     if (
       !writeStore({
         epoch,
@@ -984,7 +1018,7 @@ export function applyPrecomputedChart(
   // These plots are now the ones a later hold may protect. Marked after the
   // store write: `writeStore` re-persists the script source, and a first apply
   // of an edited script legitimately resets the guard.
-  if (chartPainted) markEngineHolePainted(indicatorId, holeIdentity);
+  if (chartPainted && !replayPaint) markEngineHolePainted(indicatorId, holeIdentity);
 
   if (liveTick && Number.isFinite(t)) {
     const tipCache: LiveTipCache = {

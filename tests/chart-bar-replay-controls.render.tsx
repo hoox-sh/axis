@@ -58,6 +58,18 @@ mock.module('../src/streams/multiplex', () => ({
   stopLive: () => {},
 }));
 
+const paintCalls: Array<{ kind: string; bars: number; force?: boolean }> = [];
+mock.module('../src/indicators/replay-sync', () => ({
+  paintReplayScripts: async (prefix: unknown[], opts?: { force?: boolean }) => {
+    paintCalls.push({ kind: 'paint', bars: prefix.length, force: opts?.force });
+    return 1;
+  },
+  restoreReplayScripts: async (full: unknown[], opts?: { force?: boolean }) => {
+    paintCalls.push({ kind: 'restore', bars: full.length, force: opts?.force });
+    return 1;
+  },
+}));
+
 const { BarReplayControls, startBarReplay, exitBarReplay } =
   await import('../src/ui/BarReplayControls');
 const replay = await import('../src/chart/bar-replay');
@@ -70,9 +82,14 @@ function mountControls() {
 describe('BarReplayControls', () => {
   beforeEach(() => {
     replay.stopReplaySession();
-    barPlane.bars = barPlane.bars.slice(0, 3);
+    barPlane.bars = [
+      { time: 1, open: 1, high: 1, low: 1, close: 1, volume: 1 },
+      { time: 2, open: 1, high: 1, low: 1, close: 1, volume: 1 },
+      { time: 3, open: 1, high: 1, low: 1, close: 1, volume: 1 },
+    ];
     barPlane.length = 3;
     chartCalls.length = 0;
+    paintCalls.length = 0;
     setStore('live', 'active', false);
   });
 
@@ -187,5 +204,33 @@ describe('BarReplayControls', () => {
     barPlane.length = 0;
     barPlane.bars = [];
     expect(startBarReplay()).toBe(false);
+  });
+
+  it('repaints indicators/strategies for the visible prefix on replay transitions and restores full on exit', async () => {
+    expect(startBarReplay()).toBe(true);
+    const view = mountControls();
+    await flush();
+    expect(paintCalls[paintCalls.length - 1]).toMatchObject({
+      kind: 'paint',
+      bars: 3,
+      force: true,
+    });
+
+    click(view.host.querySelector('[data-testid="axis-bar-replay-step-back"]'));
+    await flush();
+    expect(paintCalls[paintCalls.length - 1]).toMatchObject({ kind: 'paint', bars: 2 });
+
+    fireInput(view.host.querySelector('[data-testid="axis-bar-replay-scrub"]'), '0');
+    await flush();
+    expect(paintCalls[paintCalls.length - 1]).toMatchObject({ kind: 'paint', bars: 1 });
+
+    click(view.host.querySelector('[data-testid="axis-bar-replay-exit"]'));
+    await flush();
+    expect(paintCalls[paintCalls.length - 1]).toMatchObject({
+      kind: 'restore',
+      bars: 3,
+      force: true,
+    });
+    view.dispose();
   });
 });

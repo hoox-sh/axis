@@ -46,7 +46,6 @@
  * @module streams/multiplex
  */
 
-
 import type { Bar } from '../store/types';
 import {
   chartWindowLimit,
@@ -66,6 +65,7 @@ import {
 import { setDataToChart } from '../chart/manager-access';
 import { appendLiveBar } from '../chart/live-append';
 import { isReplayActive, stopReplaySession } from '../chart/bar-replay';
+import { restoreReplayScripts } from '../indicators/replay-sync';
 import { isInteractiveRunInFlight, runAndApply, currentRunEpoch } from '../indicators/runner';
 import { groupIndicatorsByPlotDepLevel, mapWithConcurrencyLimit } from '../results/plot-sources';
 import { detectScriptKind } from '../indicators/script-meta';
@@ -609,6 +609,7 @@ export function startLive(
     stopReplaySession();
     if (store.bars.length) {
       setDataToChart(store.bars, { fit: false, clearMarkers: false });
+      void restoreReplayScripts(store.bars, { force: true });
     }
   }
 

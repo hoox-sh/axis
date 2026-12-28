@@ -52,6 +52,7 @@ import {
 } from '../store';
 
 import { getManager, setDataToChart } from '../chart/manager-access';
+import { getVisibleBars, isReplayActive } from '../chart/bar-replay';
 import {
   _resetChartReadinessForTests,
   beginChartReadiness,
@@ -584,7 +585,11 @@ export async function loadSymbolData(
           if (!stillCurrent()) return false;
           const view = loadBars(bars, sym, iv, exchangeForSource(srcId));
           const manager = getManager();
-          if (manager) setDataToChart(view, { fit: true });
+          if (manager) {
+            setDataToChart(isReplayActive() ? getVisibleBars(view) : view, {
+              fit: !isReplayActive(),
+            });
+          }
           setTelemetryState('source', 'open', {
             latencyMs: performance.now() - t0,
             detail: `${view.length} bars · ${label} (engine)`,
@@ -964,7 +969,9 @@ export async function loadSymbolData(
     if (manager) {
       try {
         // fit:true → full chart refresh (markers, Pine drawings, overlays, per-symbol user drawings)
-        setDataToChart(painted, { fit: true });
+        setDataToChart(isReplayActive() ? getVisibleBars(painted) : painted, {
+          fit: !isReplayActive(),
+        });
       } catch (chartErr: unknown) {
         // Chart paint failure should not leave status as "loading" forever
         console.error('setDataToChart failed:', chartErr);
@@ -1045,7 +1052,9 @@ export async function loadSymbolData(
         const manager = getManager();
         if (manager) {
           try {
-            setDataToChart(view, { fit: true });
+            setDataToChart(isReplayActive() ? getVisibleBars(view) : view, {
+              fit: !isReplayActive(),
+            });
           } catch (chartErr: unknown) {
             console.error('setDataToChart failed (cached fallback):', chartErr);
           }

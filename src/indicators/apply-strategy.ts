@@ -55,6 +55,12 @@ export interface StrategyApplyContext {
    * early and compute the PnL from the wrong bars.
    */
   bars?: Bar[];
+  /**
+   * Replace the owner's trade markers even on a silent apply (replay repaint /
+   * full restore). A silent live tick keeps merging, but a replay prefix
+   * repaint must drop markers that sit in the hidden future.
+   */
+  replace?: boolean;
 }
 
 /** Pure strategy-marker payload. Chart mutations happen in {@link applyStrategyMarkers}. */
@@ -95,7 +101,7 @@ export function buildStrategyMarkerPlan(
       isStrategy,
       eventsLength: 0,
       markers: [],
-      merge: !!ctx.silent,
+      merge: ctx.replace ? false : !!ctx.silent,
       normalizedLength: 0,
       report: null,
     };
@@ -119,7 +125,7 @@ export function buildStrategyMarkerPlan(
     isStrategy,
     eventsLength: events.length,
     markers,
-    merge: !!ctx.silent,
+    merge: ctx.replace ? false : !!ctx.silent,
     normalizedLength: normalized.length,
     report: buildStrategyReport(events, bars, { fillMode, axis }),
   };
@@ -188,11 +194,12 @@ export function applyStrategyMarkers(ctx: StrategyApplyContext, plan?: StrategyM
       merge: built.merge,
     });
     logStrategyPlan(ctx, built);
-  } else if (!ctx.silent) {
+  } else if (!ctx.silent || ctx.replace) {
     // Interactive run with no strategy events — clear trade markers.
     // Silent live re-runs of pure indicators must NOT wipe another script's
-    // strategy markers (multi-indicator live thrash).
-    if (built.isStrategy) {
+    // strategy markers (multi-indicator live thrash). Replay repaint/replace
+    // must clear markers that only existed in the hidden future.
+    if (built.isStrategy && !ctx.silent) {
       appendLog(
         'warn',
         'Strategy run returned 0 events — broker never filled (check entry conditions / bars)',

@@ -40,6 +40,7 @@ import { chartWindowLimit, HISTORY_BARS_MAX, loadBars, store } from '../store';
 import { pluginKey } from '../plugins/types';
 import type { SourcePlugin } from '../plugins/types';
 import { getManager, setDataToChart } from '../chart/manager-access';
+import { getVisibleBars, isReplayActive } from '../chart/bar-replay';
 import { getSource, sourcePageLimit } from '../sources/catalog';
 import {
   DATA_MANAGER_SOURCE_ID,
@@ -351,14 +352,11 @@ const dismissedJobs = new BoundedSet<string>(DISMISSED_JOB_MEMO_MAX);
 function syncJob(j: InternalJob): void {
   if (dismissedJobs.has(j.id)) return;
   const pub = publicJob(j);
-  setManagerState(
-    'jobs',
-    (list) => {
-      const i = list.findIndex((x) => x.id === j.id);
-      if (i >= 0) list[i] = pub;
-      else if (internals.has(j.id)) list.unshift(pub);
-    },
-  );
+  setManagerState('jobs', (list) => {
+    const i = list.findIndex((x) => x.id === j.id);
+    if (i >= 0) list[i] = pub;
+    else if (internals.has(j.id)) list.unshift(pub);
+  });
   if (isTerminalStatus(j.status)) pruneJobList();
 }
 
@@ -621,13 +619,10 @@ export function dismissJob(jobId: string): void {
   // the job and would otherwise re-publish it on its next `syncJob`.
   dismissedJobs.add(jobId);
   internals.delete(jobId);
-  setManagerState(
-    'jobs',
-    (list) => {
-      const i = list.findIndex((x) => x.id === jobId);
-      if (i >= 0) list.splice(i, 1);
-    },
-  );
+  setManagerState('jobs', (list) => {
+    const i = list.findIndex((x) => x.id === jobId);
+    if (i >= 0) list.splice(i, 1);
+  });
 }
 
 function pumpQueue(): void {
@@ -1331,7 +1326,9 @@ async function applyCachedToChartInner(
   const manager = getManager();
   if (manager) {
     try {
-      setDataToChart(painted, { fit: true });
+      setDataToChart(isReplayActive() ? getVisibleBars(painted) : painted, {
+        fit: !isReplayActive(),
+      });
     } catch (err) {
       console.error('applyCachedToChart setDataToChart failed:', err);
     }

@@ -24,10 +24,19 @@
  * @module ui/BarReplayControls
  */
 
-import { type Component, For, Show, createSignal, createTrackedEffect, onSettled } from 'solid-js';
+import {
+  type Component,
+  For,
+  Show,
+  createSignal,
+  createTrackedEffect,
+  onSettled,
+  untrack,
+} from 'solid-js';
 import { store } from '../store';
 import type { Bar } from '../store/types';
 import { snapChartToRecentBars, setDataToChart } from '../chart/manager-access';
+import { paintReplayScripts, restoreReplayScripts } from '../indicators/replay-sync';
 import {
   REPLAY_SPEEDS,
   REPLAY_TICK_MS,
@@ -63,11 +72,16 @@ function applyVisibleToChart(fit = false) {
   // bars paint off-screen right while the viewport sits still (replay walk
   // would look frozen). fit=true already re-anchors; do the same otherwise.
   if (!fit) snapChartToRecentBars(vis.length);
+  // Repaint active indicators/strategies for this prefix. `fit` clears the
+  // script state first, so force a fresh paint; other steps dedupe by prefix.
+  void paintReplayScripts(vis, { force: fit });
 }
 
 function restoreFullChart() {
   if (barPlane.length) {
-    setDataToChart(barPlane.bars as Bar[], { fit: false, clearMarkers: false });
+    const full = barPlane.bars as Bar[];
+    setDataToChart(full, { fit: false, clearMarkers: false });
+    void restoreReplayScripts(full, { force: true });
   }
 }
 
@@ -168,6 +182,21 @@ export const BarReplayControls: Component = (): JSX.Element => {
     setReplayBarsLength(n);
     setState(getReplayState());
     applyVisibleToChart(false);
+  });
+
+  // Script list / stored run results changed while replaying (indicator added,
+  // script edited, history reload reapply landed): repaint the clipped prefix.
+  createTrackedEffect(() => {
+    if (!isReplayActive()) return;
+    const scripts = store.scripts || [];
+    const results = store.runResults || {};
+    void scripts.map((s) => `${s.id}:${s.visible}:${String(s.code || '').length}`).join('|');
+    for (const s of scripts) void results[s.id];
+    const full = barPlane.bars as Bar[];
+    if (!full.length) return;
+    untrack(() => {
+      void paintReplayScripts(getVisibleBars(full), { force: true });
+    });
   });
 
   const onStep = (delta: number) => {

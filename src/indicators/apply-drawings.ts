@@ -30,7 +30,9 @@
 import { appendLog, store, EDITOR_RUN_KEY } from '../store';
 import { getActiveDrawingLayer } from '../chart/drawing-layer';
 import { getDrawingLayer, ensureScriptPaneLayer } from '../chart/manager-access';
+import { getVisibleBars, isReplayActive } from '../chart/bar-replay';
 import {
+  clipScriptDrawingsToMaxTime,
   garbageCollectScriptDrawings,
   normalizeScriptDrawings,
   resolveDrawingLimits,
@@ -54,6 +56,10 @@ export interface DrawingsApplyContext {
   paneId: string;
   silent: boolean;
   opts?: RunOptions;
+  /** Clip drawings after this bar time (replay cursor). */
+  maxTime?: number;
+  /** Replace the owner's drawing gallery instead of commit-merging it. */
+  replace?: boolean;
 }
 
 /** Applied script is still present and visible (hide/detach mid-flight). */
@@ -102,13 +108,36 @@ export function applyDrawings(ctx: DrawingsApplyContext): void {
           barSample,
           windowAxisFromMeta(ctx.result.meta),
         );
-        const kept = garbageCollectScriptDrawings(normalized, limits);
+        let replayMaxTime = ctx.maxTime;
+        if (replayMaxTime == null && isReplayActive()) {
+          const full = store.bars || [];
+          const visible = full.length ? getVisibleBars(full) : [];
+          const last = visible.length ? Number(visible[visible.length - 1]?.time) : Number.NaN;
+          if (Number.isFinite(last)) replayMaxTime = last;
+        }
+        const clipped =
+          replayMaxTime != null && Number.isFinite(replayMaxTime)
+            ? clipScriptDrawingsToMaxTime(normalized, replayMaxTime)
+            : normalized;
+        const kept = garbageCollectScriptDrawings(clipped, limits);
         // Non-ctx.overlay scripts: force_overlay → price pane; rest → indicator pane Y
         let keptCount = 0;
         if (!ctx.overlay && ctx.paneId !== 'price') {
           const onPrice = kept.filter((d) => d.forceOverlay);
           const onPane = kept.filter((d) => !d.forceOverlay);
           const paneLayer = ensureScriptPaneLayer(ctx.paneId);
+          if (ctx.replace) {
+            try {
+              priceLayer?.clearScriptDrawings(ctx.indicatorId ?? EDITOR_RUN_KEY);
+            } catch {
+              /* optional */
+            }
+            try {
+              paneLayer?.clearScriptDrawings(ctx.indicatorId ?? EDITOR_RUN_KEY);
+            } catch {
+              /* optional */
+            }
+          }
           if (paneLayer) {
             keptCount =
               priceLayer?.setScriptDrawings(onPrice, limits, ctx.indicatorId ?? EDITOR_RUN_KEY) ??
@@ -127,11 +156,18 @@ export function applyDrawings(ctx: DrawingsApplyContext): void {
               priceLayer?.setScriptDrawings(kept, limits, ctx.indicatorId ?? EDITOR_RUN_KEY) ?? 0;
           }
         } else {
+          if (ctx.replace) {
+            try {
+              priceLayer?.clearScriptDrawings(ctx.indicatorId ?? EDITOR_RUN_KEY);
+            } catch {
+              /* optional */
+            }
+          }
           keptCount =
             priceLayer?.setScriptDrawings(kept, limits, ctx.indicatorId ?? EDITOR_RUN_KEY) ?? 0;
         }
         if (!ctx.silent) {
-          const dropped = normalized.length - kept.length;
+          const dropped = clipped.length - kept.length;
           if (!priceLayer && kept.length) {
             appendLog(
               'warn',

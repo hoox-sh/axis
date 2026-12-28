@@ -9,9 +9,17 @@ humans **must keep it updated** on every release (see `AGENTS.md` § Changelog &
 Format roughly follows [Keep a Changelog](https://keepachangelog.com/) with
 commit SHAs for traceability.
 
-_Generated/updated: 2026-12-27 · 1198 commits · describe-tag: `v2.33.0`_
+_Generated/updated: 2026-12-28 · 1202 commits · describe-tag: `v2.34.0`_
 
 ---
+
+## [2.34.1] — 2026-12-28
+
+Tag `v2.34.1` · 2026-12-28.
+
+### Fixed
+
+- **Bar replay now repaints active indicators and strategies in sync with the replay cursor.** Entering replay used to clear script state and repaint only candles/price, while stepping/scrubbing left stale full-history script paint untouched. `src/indicators/replay-sync.ts` now clips each visible script's stored full-history run result by bar time (series/plots, strategy events, drawings, and the `windowT0`/`windowSpan`/`windowCount` stamp) and repaints it through the normal apply pipeline on every replay transition (start, step ±, play tick, scrub, history reload re-clamp), and restores the unclipped full-history paint on exit (including live-start exits). Replay paints are read-only (`replayPaint` skips `runResults` / `indicatorSeries` / Pine-alert / engine-hole-guard writes), so replay-clipped results are never cached as the live run; strategy markers replace rather than merge during replay, and future drawings are clipped. Pinned by `tests/replay-indicator-sync.test.ts` and the replay control render suite.
 
 ## [2.34.0] — 2026-12-27
 
@@ -2741,10 +2749,11 @@ Security and performance release from the multi-agent **harden-perf** audit
 
 ## Full history (recursive)
 
-### 2026-12 (76 commits)
+### 2026-12 (80 commits)
 
 #### Features
 
+- `afff5868` (2026-12-27) — feat(ui): ship component-inventory follow-ups + design a11y contract (v2.34.0)
 - `e35f1aa1` (2026-12-20) — feat(status): WIRE + FPS chips, wire telemetry through MCP stream.get
 - `05025325` (2026-12-19) — feat(ui): chart scale controls on the kit Tooltip
 - `97447695` (2026-12-18) — feat(kit): ScInput adornment slots (icon, suffix, clearable, copyable, kbd)
@@ -2820,12 +2829,15 @@ Security and performance release from the multi-agent **harden-perf** audit
 
 #### Tests
 
+- `9dec4451` (2026-12-27) — test(live-wire): quote snapshotState keys in close assertion
 - `7681c345` (2026-12-20) — test(e2e): pin AXB1 live indicator deltas against real PYNE /ws/live
 - `39c36745` (2026-12-18) — test(ui): pin Phase 5 wave 2 skipped surfaces
 - `819f0ec5` (2026-12-18) — test(ui): align source pins with Phase 4 kit migrations
 
 #### Chores
 
+- `2f4b684c` (2026-12-27) — chore(ci): fail verify.sh on stale OKF bundle
+- `698883e5` (2026-12-27) — chore(okf): refresh knowledge bundle for v2.34.0 follow-ups
 - `f3e8877c` (2026-12-20) — chore: ignore local agent-context files; point opencode refs at the new checkout
 - `f6d44996` (2026-12-18) — chore(ui): remove dead dismiss-on-outside escape option
 - `7f8ec738` (2026-12-16) — chore(hooks): scope pre-push format gate to changed files

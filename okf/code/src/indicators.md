@@ -1,13 +1,13 @@
 ---
 type: "Code Module"
 title: "src/indicators"
-description: "src/indicators contains IndicatorCard.tsx, IndicatorPanel.tsx, apply-context.ts, and 18 more files."
+description: "src/indicators contains IndicatorCard.tsx, IndicatorPanel.tsx, apply-context.ts, and 19 more files."
 resource: "src/indicators"
 tags: [code, indicators]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-01T23:08:12Z
+  at: 2026-12-28T15:44:23Z
 sources:
   - id: tree
     resource: "src/indicators"
@@ -33,6 +33,7 @@ okf_lock: generated
 * `engine-hole-state.ts` — ENGINE_HOLE_HOLD_MAX, ENGINE_HOLE_HOLD_MS, ENGINE_HOLE_WARN_MS, EngineHoleIdentityInput, _resetEngineHoleGuardForTests, engineHoleIdentity, engineHoleOwner, engineHolePaintedIdentity, engineHoleTimes, isEngineHoleHolding, markEngineHolePainted, noteEngineHole
 * `plot-prefs.ts` — PANEL_DISPLAY_MASK, PLOT_LINE_STYLES, PLOT_LINE_STYLE_LABELS, PlotLineStyle, PlotPrefs, effectivePlotDisplay, effectivePlotLineStyle, effectivePlotWidth, formatPlotDisplay, formatPlotDisplayCompact, hasDisplayOverride, normalizePlotLineStyle
 * `reapply.ts` — REAPPLY_MAX_CONCURRENT, ReapplyChartScriptsOpts, _resetBatchRouteMemoForTests, _resetReapplyGuardForTests, listReapplicableScripts, reapplyChartScripts
+* `replay-sync.ts` — _resetReplaySyncForTests, clipRunResultToPrefix, paintReplayScripts, restoreReplayScripts
 * `run-cache.ts` — buildRunCacheKey, fingerprintValue, getRunCache, hashString, resetRunCache, runCacheEnabled, setRunCache, setRunCacheOptions
 * `run-helpers.ts` — NormalizedRunResult, _resetRunEpochForTests, beginRunEpoch, claimRunStatus, coercePlotSample, coerceSeriesSample, currentRunEpoch, extractEngineResultTimes, extractShippedEngineTimes, formatRunError, getRunStatusEpoch, isInteractiveRunInFlight
 * `run-target.ts` — EditorRunMode, countChartScriptsForEditor, editorHasChartInstance, extractScriptTitle, findChartScriptForEditor, normalizeScriptSource, pickPreferredScript, resolveScriptDisplayName, runFromEditor

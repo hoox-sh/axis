@@ -952,6 +952,50 @@ export function scriptDrawingLastTime(d: ScriptDrawing): number {
 }
 
 /**
+ * Clip normalized script drawings to a maximum bar time (bar-replay cursor).
+ *
+ * Drawings anchored entirely after `maxTime` are dropped; a drawing that
+ * starts at/before the cursor but extends into the future has its future
+ * anchors clamped to `maxTime` so no future bars leak on the replay chart.
+ */
+export function clipScriptDrawingsToMaxTime(
+  drawings: readonly ScriptDrawing[],
+  maxTime: number,
+): ScriptDrawing[] {
+  if (!Number.isFinite(maxTime)) return drawings.slice();
+  const clampT = (t: number | undefined): number | undefined => {
+    if (t == null || !Number.isFinite(t)) return t;
+    return t > maxTime ? maxTime : t;
+  };
+  const out: ScriptDrawing[] = [];
+  for (const d of drawings) {
+    if (Number.isFinite(d.t1) && d.t1 > maxTime) continue;
+    if (d.type === 'polyline') {
+      const points = (d.points ?? []).filter(
+        (p) => p && Number.isFinite(p.time) && p.time <= maxTime,
+      );
+      if (points.length < 2) continue;
+      out.push({
+        ...d,
+        points,
+        t1: points[0]!.time,
+        p1: points[0]!.price,
+        t2: points[points.length - 1]!.time,
+        p2: points[points.length - 1]!.price,
+      });
+      continue;
+    }
+    const next: ScriptDrawing = { ...d };
+    if (next.t1 != null) next.t1 = clampT(next.t1)!;
+    if (next.t2 != null) next.t2 = clampT(next.t2);
+    if (next.t3 != null) next.t3 = clampT(next.t3);
+    if (next.t4 != null) next.t4 = clampT(next.t4);
+    out.push(next);
+  }
+  return out;
+}
+
+/**
  * Merge a run's drawings into the owner's committed gallery.
  *
  * Sealed drawings (last anchor before `tipTime`) are kept **exactly as

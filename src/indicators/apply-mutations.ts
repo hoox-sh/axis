@@ -28,9 +28,10 @@
  * @module indicators/apply-mutations
  */
 
-import { appendLog, EDITOR_RUN_KEY } from '../store';
+import { appendLog, EDITOR_RUN_KEY, store } from '../store';
 import { getActiveDrawingLayer } from '../chart/drawing-layer';
 import { ensureScriptPaneLayer } from '../chart/manager-access';
+import { getVisibleBars, isReplayActive } from '../chart/bar-replay';
 import type { PaneManager } from '../chart/pane-manager';
 import {
   barcolorSeriesToMap,
@@ -280,9 +281,22 @@ export function applyChartMutations(ctx: ChartMutationContext, sample?: SyncSamp
     }
     if (layer?.setPlotFills) {
       if (fillBands.length) {
-        const times: number[] = new Array(ctx.ohlcvTimes.length);
+        let keepCount = ctx.ohlcvTimes.length;
+        if (isReplayActive()) {
+          const visible = getVisibleBars(store.bars || []);
+          const cutoff = visible.length ? Number(visible[visible.length - 1]?.time) : Number.NaN;
+          if (Number.isFinite(cutoff)) {
+            keepCount = 0;
+            while (keepCount < ctx.ohlcvTimes.length) {
+              const t = Number(ctx.ohlcvTimes[keepCount]);
+              if (!Number.isFinite(t) || t > cutoff) break;
+              keepCount += 1;
+            }
+          }
+        }
+        const times: number[] = new Array(keepCount);
         let tn = 0;
-        for (let i = 0; i < ctx.ohlcvTimes.length; i++) {
+        for (let i = 0; i < keepCount; i++) {
           const t = ctx.ohlcvTimes[i];
           const n = typeof t === 'number' ? t : Number(t);
           if (!Number.isFinite(n)) continue;
@@ -291,20 +305,26 @@ export function applyChartMutations(ctx: ChartMutationContext, sample?: SyncSamp
         times.length = tn;
         const axisLen = times.length;
         layer.setPlotFills(
-          fillBands.map((f) => ({
-            name: f.name,
-            times,
-            // Keep a short band as a prefix; null the unevaluated tip. Tail-pin
-            // head-pads and slides the cloud; hold-forward paints a stale tip.
-            upper: extendSeriesToWindow(f.upper, axisLen) as (number | null)[],
-            lower: extendSeriesToWindow(f.lower, axisLen) as (number | null)[],
-            colors: f.colors
-              ? (extendSeriesToWindow(f.colors, axisLen) as (string | null)[])
-              : f.colors,
-            color: f.color,
-            plot1: f.plot1,
-            plot2: f.plot2,
-          })),
+          fillBands.map((f) => {
+            const upper = keepCount < f.upper.length ? f.upper.slice(0, keepCount) : f.upper;
+            const lower = keepCount < f.lower.length ? f.lower.slice(0, keepCount) : f.lower;
+            const colors =
+              f.colors && keepCount < f.colors.length ? f.colors.slice(0, keepCount) : f.colors;
+            return {
+              name: f.name,
+              times,
+              // Keep a short band as a prefix; null the unevaluated tip. Tail-pin
+              // head-pads and slides the cloud; hold-forward paints a stale tip.
+              upper: extendSeriesToWindow(upper, axisLen) as (number | null)[],
+              lower: extendSeriesToWindow(lower, axisLen) as (number | null)[],
+              colors: colors
+                ? (extendSeriesToWindow(colors, axisLen) as (string | null)[])
+                : colors,
+              color: f.color,
+              plot1: f.plot1,
+              plot2: f.plot2,
+            };
+          }),
           ctx.indicatorId ?? EDITOR_RUN_KEY,
         );
         if (!ctx.silent) {
