@@ -9,11 +9,13 @@ humans **must keep it updated** on every release (see `AGENTS.md` § Changelog &
 Format roughly follows [Keep a Changelog](https://keepachangelog.com/) with
 commit SHAs for traceability.
 
-_Generated/updated: 2026-12-28 · 1202 commits · describe-tag: `v2.34.0`_
+_Generated/updated: 2026-12-28 · 1204 commits · describe-tag: `v2.34.1`_
 
 ---
 
-## [Unreleased]
+## [2.34.2] — 2026-12-28
+
+Tag `v2.34.2` · 2026-12-28.
 
 ### Fixed
 
@@ -2755,7 +2757,7 @@ Security and performance release from the multi-agent **harden-perf** audit
 
 ## Full history (recursive)
 
-### 2026-12 (80 commits)
+### 2026-12 (82 commits)
 
 #### Features
 
@@ -2794,6 +2796,8 @@ Security and performance release from the multi-agent **harden-perf** audit
 
 #### Fixes
 
+- `3c397511` (2026-12-28) — fix(live-wire): send resolved Pine libraries on script subscribe
+- `1fe6ad66` (2026-12-28) — fix(chart): sync indicators and strategies during bar replay (v2.34.1)
 - `6e8f1251` (2026-12-19) — fix(ui): stop Solid 2 ref-cleanup + error reporting from killing the app
 - `9f3c441f` (2026-12-16) — fix(venue): stop superseded checker runs from overwriting the active scope
 - `7f0b3ade` (2026-12-15) — fix(venues): venue picker keeps its value when the manager mutates the list
