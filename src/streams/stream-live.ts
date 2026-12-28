@@ -34,7 +34,6 @@
  * @module streams/stream-live
  */
 
-
 import { getManager, setDataToChart } from '../chart/manager-access';
 import { snapshot } from 'solid-js';
 
@@ -59,6 +58,7 @@ import { createLiveWsClient } from '../hp/workers/host';
 import { routeEngineRun } from '../engine/router';
 import { getCachedEngineCapabilities } from '../engines/catalog';
 import type { DataSeriesKey } from '../engines/data-sessions';
+import type { EngineLibrarySource } from '../plugins/types';
 import { invalidateDataSessions } from '../engines/data-sessions';
 import { invalidateLiveSessionsForSeries } from '../engines/live-sessions';
 import { driveEngineSeries } from '../engines/series-drive';
@@ -265,6 +265,37 @@ const tabSockets = new SocketPool<StreamLiveWire>(TAB_SOCKET_CAP, evictWire);
 /** Cap on remembered bar-close verifiers — one per (engine + series) pair. */
 const VERIFIER_MEMO_MAX = 32;
 const verifiers = new BoundedMap<string, Redesign2BarCloseVerifier>(VERIFIER_MEMO_MAX);
+
+/** Resolved Pine library sources per script source (bounded memo). */
+const SCRIPT_LIBRARIES_MAX = 64;
+const scriptLibrariesMemo = new BoundedMap<string, Promise<EngineLibrarySource[] | undefined>>(
+  SCRIPT_LIBRARIES_MAX,
+);
+
+/**
+ * Resolve `import ns/Name/ver` sources for a script before a live script
+ * subscribe. The engine needs the library source at subscribe time — without
+ * it an import resolves to an empty stub and stateful library calls return
+ * `na` (AXIS EMA's `axis/AxisMa/1` chain), so every forming-bar delta falls
+ * back to JSON instead of binary AXB1. Memoized by script source; a script
+ * with no imports skips the resolver entirely.
+ */
+async function resolvedScriptLibraries(code: string): Promise<EngineLibrarySource[] | undefined> {
+  if (!code || !code.includes('import ')) return undefined;
+  const cached = scriptLibrariesMemo.get(code);
+  if (cached) return cached;
+  const work = (async () => {
+    try {
+      const { resolveLibrariesForScript } = await import('../storage/library-publish-io');
+      const resolved = await resolveLibrariesForScript(code);
+      return resolved.libraries.length ? resolved.libraries : undefined;
+    } catch {
+      return undefined;
+    }
+  })();
+  scriptLibrariesMemo.set(code, work);
+  return work;
+}
 
 function wireFingerprint(): string {
   const cfg = getActiveEngineConfig();
@@ -820,6 +851,7 @@ export async function streamEvalScript(ind: Indicator): Promise<void> {
     const plainInputs = ind.inputValues
       ? (snapshot(ind.inputValues) as Record<string, unknown>)
       : undefined;
+    const libraries = await resolvedScriptLibraries(String(ind.code || ''));
     await w.evalScript({
       subId: ind.id,
       script: ind.code,
@@ -829,6 +861,10 @@ export async function streamEvalScript(ind: Indicator): Promise<void> {
       // The engine evaluates the subscribed script with these values — the
       // script's defaults otherwise, which makes an input change a no-op.
       inputs: plainInputs,
+      // Library sources must travel with the subscribe: the live session is
+      // created from this frame, so an omitted import resolves to an empty
+      // stub and stateful library output is `na` (JSON delta fallback).
+      ...(libraries?.length ? { libraries } : {}),
     });
     // Solid merges nested status — clear message or `released` sticks.
     setScriptStatus(ind.id, 'live', '');

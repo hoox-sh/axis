@@ -13,6 +13,12 @@ _Generated/updated: 2026-12-28 · 1202 commits · describe-tag: `v2.34.0`_
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- **Live indicator scripts now receive their Pine library sources on the live WebSocket subscribe.** `src/streams/stream-live.ts` resolves `import ns/Name/ver` sources (`resolveLibrariesForScript`, memoized by script source) and `src/engine/live-wire.ts` carries `libraries` in the script subscribe payload (initial, history-growth/input resubscribe, and tip-lag/gap fresh subscribe; a changed library source also forces a resubscribe). Without them PYNE's live session resolved the import to an empty stub, so stateful library output such as `AXIS EMA` (`var axisMa.MaChain` + `axis/AxisMa/1`) was `na` on the forming bar and every delta fell back to JSON instead of binary AXB1 `PLOT_TIP`. Pinned by `tests/streams-stream-live-wire.test.ts` and `tests/engine/live-wire.test.ts`; PYNE regression in its `tests/test_axb1.py`.
+
 ## [2.34.1] — 2026-12-28
 
 Tag `v2.34.1` · 2026-12-28.

@@ -461,6 +461,131 @@ describe('redesign2 live-wire (F-19)', () => {
     expect(h.wire.cooledDown).toBe(false);
   });
 
+  test('script subscribe carries resolved libraries and keeps them across resubscribe', async () => {
+    const h = makeHarness();
+    const lib = {
+      namespace: 'axis',
+      name: 'AxisMa',
+      version: 1,
+      source: '//@version=6\nlibrary("AxisMa")\nexport f() => 1\n',
+    };
+    const script = 'import axis/AxisMa/1 as ma\nplot(close)';
+    const first = h.wire.evalScript({
+      subId: 's-lib',
+      script,
+      meta: {},
+      bars: BARS,
+      libraries: [lib],
+    });
+    await tick();
+    await tick();
+    h.emit({
+      type: 'full',
+      id: 's-lib',
+      seq: 1,
+      payload: { count: 1, plots: [[1]], series: { a: [1] } },
+    });
+    await first;
+    const subs1 = h.sent.filter((s) => s.kind === 'subscribe:script');
+    expect(subs1).toHaveLength(1);
+    expect(subs1[0]?.opts?.libraries).toEqual([lib]);
+
+    // History growth resubscribes — libraries must travel again (the live
+    // session is recreated from this subscribe frame).
+    const second = h.wire.evalScript({
+      subId: 's-lib',
+      script,
+      meta: { history_bars: 50 },
+      bars: BARS,
+      libraries: [lib],
+    });
+    await tick();
+    await tick();
+    h.emit({
+      type: 'full',
+      id: 's-lib',
+      seq: 2,
+      payload: { count: 1, plots: [[2]], series: { a: [2] } },
+    });
+    await second;
+    const subs2 = h.sent.filter((s) => s.kind === 'subscribe:script');
+    expect(subs2).toHaveLength(2);
+    expect(subs2[1]?.opts?.libraries).toEqual([lib]);
+
+    // A changed library source re-subscribes with the new source.
+    const lib2 = { ...lib, source: `${lib.source}// v2\n` };
+    const third = h.wire.evalScript({
+      subId: 's-lib',
+      script,
+      meta: { history_bars: 50 },
+      bars: BARS,
+      libraries: [lib2],
+    });
+    await tick();
+    await tick();
+    h.emit({
+      type: 'full',
+      id: 's-lib',
+      seq: 3,
+      payload: { count: 1, plots: [[3]], series: { a: [3] } },
+    });
+    await third;
+    const subs3 = h.sent.filter((s) => s.kind === 'subscribe:script');
+    expect(subs3).toHaveLength(3);
+    expect(subs3[2]?.opts?.libraries).toEqual([lib2]);
+  });
+
+  test('tip-lag resubscribe keeps the resolved libraries from script context', async () => {
+    setStore('interval', '1m');
+    const h = makeHarness();
+    const t0 = 1_700_000_000;
+    const lib = {
+      namespace: 'axis',
+      name: 'AxisMa',
+      version: 1,
+      source: '//@version=6\nlibrary("AxisMa")\nexport f() => 1\n',
+    };
+    const script = 'import axis/AxisMa/1 as ma\nplot(close)';
+    const snapBars: Bar[] = [{ time: t0, open: 1, high: 1, low: 1, close: 1, volume: 1 }];
+    const first = h.wire.evalScript({
+      subId: 's-lib-lag',
+      script,
+      meta: {},
+      bars: snapBars,
+      libraries: [lib],
+    });
+    await tick();
+    await tick();
+    h.emit({
+      type: 'full',
+      id: 's-lib-lag',
+      seq: 1,
+      payload: { count: 1, plots: [[10]], series: { EMA: [10] }, bar_times: [t0] },
+    });
+    await first;
+    const ahead: Bar[] = Array.from({ length: 8 }, (_, i) => ({
+      time: t0 + i * 60,
+      open: 1,
+      high: 1,
+      low: 1,
+      close: 1,
+      volume: 1,
+    }));
+    setStore('bars', ahead);
+    const r2 = (await h.wire.evalScript({
+      subId: 's-lib-lag',
+      script,
+      meta: {},
+      bars: ahead,
+      libraries: [lib],
+    })) as RunResult;
+    expect(r2.status).toBe('success');
+    const subs = h.sent.filter((s) => s.kind === 'subscribe:script');
+    expect(subs.length).toBeGreaterThanOrEqual(2);
+    expect(subs[subs.length - 1]?.opts?.libraries).toEqual([lib]);
+    setStore('bars', []);
+  });
+
   test('evalScript subscribes once; healthy re-eval leaves tip paints to deltas', async () => {
     const h = makeHarness();
     const first = h.wire.evalScript({

@@ -7,7 +7,7 @@ tags: [code, tests]
 status: stable
 generated:
   by: process:axis-okf/1
-  at: 2026-12-28T15:44:23Z
+  at: 2026-12-28T15:51:06Z
 sources:
   - id: tree
     resource: "tests"
@@ -369,7 +369,7 @@ okf_lock: generated
 * `streams-catalog.test.ts`
 * `streams-multiplex.test.ts`
 * `streams-slot-sockets.test.ts`
-* `streams-stream-live-wire.test.ts`
+* `streams-stream-live-wire.test.ts` — EmaState
 * `studio-input.test.ts`
 * `studio-json.test.ts`
 * `studio-open-routing.test.ts`

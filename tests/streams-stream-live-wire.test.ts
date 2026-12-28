@@ -409,6 +409,46 @@ describe('the engine socket wire', () => {
     }
   });
 
+  it('subscribes AXIS EMA with its resolved AxisMa library', async () => {
+    // The live session is created from the subscribe frame: without the
+    // library source PYNE resolves the import to an empty stub and the EMA
+    // tip is null (JSON delta fallback instead of binary AXB1 PLOT_TIP).
+    const { getBuiltinScript } = await import('../src/indicators/builtins');
+    const code = getBuiltinScript('ema')!.code;
+    const evalPromise = streamEvalScript({ id: 'ind-ema-lib', code } as never);
+    await until(() => ManualSocket.instances.length > 0);
+    ManualSocket.instances[0]!.open();
+    await until(() =>
+      ManualSocket.instances[0]!.frames().some(
+        (f) =>
+          f.type === 'subscribe' && (f.payload as { kind?: string } | undefined)?.kind === 'script',
+      ),
+    );
+    const frame = ManualSocket.instances[0]!.frames().find(
+      (f) =>
+        f.type === 'subscribe' && (f.payload as { kind?: string } | undefined)?.kind === 'script',
+    );
+    const payload = frame?.payload as
+      | { libraries?: Array<{ namespace: string; name: string; version: number; source: string }> }
+      | undefined;
+    expect(payload?.libraries).toHaveLength(1);
+    expect(payload?.libraries?.[0]).toMatchObject({
+      namespace: 'axis',
+      name: 'AxisMa',
+      version: 1,
+    });
+    expect(payload?.libraries?.[0]?.source).toContain('export type EmaState');
+    const scriptSub = String(frame?.id ?? '');
+    ManualSocket.instances[0]!.push({
+      type: 'full',
+      id: scriptSub,
+      sessionId: 's-ema-lib',
+      seq: 1,
+      payload: { seriesKey: scriptSub, count: 1, closed_upto: 1, plots: { plot_0: [1.5] } },
+    });
+    await evalPromise;
+  });
+
   it('re-subscribes when the script inputs change', async () => {
     const first = streamEvalScript({
       id: 'ind-inputs-2',

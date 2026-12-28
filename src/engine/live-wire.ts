@@ -36,7 +36,7 @@
  * @module engine/live-wire
  */
 
-import type { RunResult } from '../plugins/types';
+import type { EngineLibrarySource, RunResult } from '../plugins/types';
 import { snapshot } from 'solid-js';
 
 import { store } from '../store';
@@ -196,6 +196,15 @@ export interface EvalScriptInput {
    * chart: the live subscription keeps the values it was created with.
    */
   inputs?: Record<string, unknown>;
+  /**
+   * Resolved Pine library sources for `import ns/Name/ver` in the script.
+   *
+   * The engine evaluates the subscribed script with **these** libraries —
+   * without them an import resolves to an empty stub and every stateful
+   * library call (e.g. `axis/AxisMa/1` EMA chain) yields `na`, so the live
+   * forming-bar delta falls back to JSON instead of binary AXB1.
+   */
+  libraries?: EngineLibrarySource[];
 }
 
 /**
@@ -345,6 +354,29 @@ function inputSignature(inputs: Record<string, unknown> | undefined): string {
         .sort()
         .map((k) => [k, inputs[k]]),
     );
+  } catch {
+    return '';
+  }
+}
+
+/** Plain clone of library sources (store proxies cannot cross postMessage). */
+function plainLibraries(
+  libraries: EngineLibrarySource[] | undefined,
+): EngineLibrarySource[] | undefined {
+  if (!Array.isArray(libraries) || libraries.length === 0) return undefined;
+  return libraries.map((l) => ({
+    namespace: String(l.namespace ?? ''),
+    name: String(l.name ?? ''),
+    version: Number(l.version ?? 1),
+    source: String(l.source ?? ''),
+  }));
+}
+
+/** Signature of the resolved libraries so a changed source re-subscribes. */
+function librarySignature(libraries: EngineLibrarySource[] | undefined): string {
+  if (!libraries || libraries.length === 0) return '';
+  try {
+    return JSON.stringify(libraries.map((l) => [l.namespace, l.name, l.version, l.source]));
   } catch {
     return '';
   }
@@ -711,6 +743,7 @@ export class StreamLiveWire {
       bars: Bar[];
       meta: Record<string, unknown>;
       inputs?: Record<string, unknown>;
+      libraries?: EngineLibrarySource[];
     }
   >();
   /** Last tryResume while the tip cell is still null (RMA/Stoch after grow). */
@@ -1363,7 +1396,10 @@ export class StreamLiveWire {
 
   /** Evaluate a script over the latest merged stream state (no re-run). */
   async evalScript(input: EvalScriptInput): Promise<RunResult> {
-    const sig = inputSignature(input.inputs);
+    const libraries = plainLibraries(input.libraries);
+    const libsSig = librarySignature(libraries);
+    const inputsSig = inputSignature(input.inputs);
+    const sig = libsSig ? `${inputsSig}|${libsSig}` : inputsSig;
     const depth = historyBarsOf(input.meta);
     engineDebugSample(
       'wire.script.paint',
@@ -1388,6 +1424,7 @@ export class StreamLiveWire {
       bars: input.bars,
       meta: plainMeta,
       ...(plainInputs ? { inputs: plainInputs } : {}),
+      ...(libraries ? { libraries } : {}),
     });
     // A changed input must re-subscribe: the engine evaluates the script with
     // the values it was subscribed with, so the cached state (and every delta
@@ -1454,6 +1491,7 @@ export class StreamLiveWire {
           this.client.subscribe(input.subId, 'script', plainMeta, {
             script: input.script,
             ...(plainInputs ? { inputs: plainInputs } : {}),
+            ...(libraries ? { libraries } : {}),
             ...(encoding ? { encoding } : {}),
           });
         };
@@ -1498,6 +1536,7 @@ export class StreamLiveWire {
           bars: input.bars,
           meta: plainMeta,
           ...(plainInputs ? { inputs: plainInputs } : {}),
+          ...(libraries ? { libraries } : {}),
         });
         const fallbackTimes = this.scriptCtx.get(input.subId)?.bars.map((b) => b.time) ?? null;
         applier.applyFull(scriptFullForApplier(payload, full.seq, fallbackTimes));
@@ -2387,6 +2426,7 @@ export class StreamLiveWire {
         this.client.subscribe(subId, 'script', ctx.meta, {
           script: ctx.script,
           ...(ctx.inputs ? { inputs: ctx.inputs } : {}),
+          ...(ctx.libraries ? { libraries: ctx.libraries } : {}),
           ...(encoding ? { encoding } : {}),
         });
       } catch {
